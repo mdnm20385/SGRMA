@@ -1,0 +1,65 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SGRMA.BLL.Servico.Interface;
+using System.Threading.Tasks;
+using System;
+using SGRMA.Api.Utilitario;
+using SGRMA.DTO;
+using System.Collections.Generic;
+
+namespace SGRMA.Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AntigoSistemaController : ControllerBase
+    {
+        private readonly IAntigoSistemaService _antigoSistemaService;
+
+        public AntigoSistemaController(IAntigoSistemaService antigoSistemaService)
+        {
+            _antigoSistemaService = antigoSistemaService;
+        }
+        
+
+        [HttpGet]
+        [Route("GetAntigoSistema")]
+        public async Task<IActionResult> GetDataAntigoSistema(string nimnome,string login, string bd)
+        {
+            var rsp = new Response<List<CadastroDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _antigoSistemaService.GetDataAntigoSistema(nimnome, login, bd);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpGet]
+        [Route("GetCadastroAntigoSistema")]
+        public async Task<IActionResult> GetCadastroAntigoSistemas(string nim,string nome, string cprm, string login)
+        {
+            var rsp = new Response<CadastroSituacaoDto>();
+            try
+            {
+                rsp.Value = await _antigoSistemaService.GetCadastroAntigoSistemas(nim,nome,cprm,login);
+                rsp.Status = true;
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
+
+
+    }
+}

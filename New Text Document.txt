@@ -1,0 +1,592 @@
+ng add @angular/material@14.2.7
+npm uninstall --save @angular/material
+ng add @angular/material@15.2.3
+npm install @angular/material
+
+-----------Dependencia do Flex Layout deve Instalar--------
+npm i @angular/cdk@15.2.9
+ng add @angular/material@15.2.9
+npm install @angular/flex-layout@15.0.0-beta.42
+npm i @angular/material-moment-adapter@15.2.9
+-----------Dependencia do Flex Layout deve Instalar--------
+
+ng generate @angular/material:navigation app-navigation
+ng generate @angular/material:tree app-navigationtree
+ng generate @angular/material:dashboard home
+npm i -g express-generator
+express market-service
+npm start app.js
+nodemon --exec npm start app.js
+
+npm install @capacitor/cli --save-dev
+npx cap init
+npm install @capacitor/core @capacitor/ios @capacitor/android
+npx cap add android
+
+
+npm update @angular/material@15.2.3
+
+npm install --save-dev @angular-devkit/build-angular
+npm uninstall --save-dev @angular-devkit/build-angular
+
+
+npm config set registry https://registry.npmjs.org/sidenavbar1
+
+https://registry.npmjs.org/sidenavbar1
+
+npm install devexpress-reporting-angular
+
+npm uninstall devexpress-reporting-angular --save 
+npm uninstall devexpress-reporting-angular devextreme @devexpress/analytics-core
+
+
+
+
+npm install sweetalert2@11.6.16
+
+npm install moment@2.29.4 --save
+
+npm i @angular/material-moment-adapter@14.2.7
+npm i @angular/material-moment-adapter@15.2.9
+
+
+npm install chart.js@3.9.1
+
+npm i xlsx@0.18.5
+
+npm install mat-select-filter -- force
+
+npm i --save mat-select-filter  --legacy-peer-deps
+
+npm i mat-select-filter@2.4.1
+npm i mat-select-filter@2.4.0
+npm i mat-select-filter@2.3.9
+npm i mat-select-filter@2.3.8
+npm i mat-select-filter@2.3.7
+npm i mat-select-filter@2.3.6
+npm i mat-select-filter@2.3.5
+npm i mat-select-filter@2.3.4
+npm i mat-select-filter@2.3.3
+npm i mat-select-filter@2.3.2
+npm i mat-select-filter@2.3.1
+npm i mat-select-filter@2.3.0
+npm i mat-select-filter@2.3.0
+npm install mat-select-filter@2.4.0 --force
+npm install mat-select-filter@2.3.9 --force
+npm uninstall mat-select-filter@2.3.9 --force
+
+
+npm uninstall mat-select-filter@1.8.0 --force
+
+ npm i mat-select-filter@2.3.9
+
+npm i mat-select-filter@0.3.0
+
+ng g i Interfaces/ResponseApi
+ng g i Interfaces/Login
+ng g i Interfaces/Sessao
+ng g i Interfaces/Rol
+ng g i Interfaces/Usuar
+ng g i Interfaces/Controlo
+ng g i Interfaces/Distrito
+ng g i Interfaces/Pad
+ng g i Interfaces/Localidade
+ng g i Interfaces/Pic
+ng g i Interfaces/Prov
+ng g i Interfaces/Situacao
+ng g i Interfaces/DashBoard
+ng g i Interfaces/Mancebo
+ng g i Interfaces/Menu
+ng g i Interfaces/Auxiliar
+ng g i Interfaces/Recen
+ng g i Interfaces/ResponseApi
+ng g i Interfaces/Pais
+ng g i Interfaces/Orgao
+ng g i Interfaces/Sit
+ng g i Interfaces/Nivel
+ng g i Interfaces/Curso
+ng g i Interfaces/Unidade 
+ng g i Interfaces/Regime
+ng g i Interfaces/Documento
+ng g i Interfaces/Especialidade
+ng g i Interfaces/ConfiguracaoMapaSituacao
+ng g i Interfaces/TipoGraficoSituacao
+ng g i Interfaces/ControloUserFormulario
+ng g i Interfaces/LocalizaCprm
+ng g i Interfaces/MensagemSms
+ng g i Interfaces/DispositivoInformatico
+ng g i Interfaces/UnidadeOrgao
+ng g i Interfaces/Contrato
+ng g i Interfaces/Genero
+ng g i Interfaces/EstadoCivil
+ng g i Interfaces/Mancdoc
+ng g i Interfaces/Formac
+ng g i Interfaces/AnoFormacao
+ng g i Interfaces/Formac
+ng g i Interfaces/Manclingua
+ng g i Interfaces/Mancfam
+ng g i Interfaces/PcsMancebo
+ng g i Interfaces/ExmeMedicAux
+ng g i Interfaces/Orient
+ng g i Interfaces/CromFonaAuditiva
+ng g i Interfaces/Junta
+ng g i Interfaces/ConheTecnico
+ng g i Interfaces/ConheDesportivo
+ng g i Interfaces/ManceboConvocacao
+ng g i Interfaces/ConvocacaoIncorp
+ng g i Interfaces/Sitl
+ng g i Interfaces/Relatorio
+ng g i Interfaces/Declaracao
+ng g i Interfaces/Funcao
+ng g i Interfaces/Telefone
+ng g i Interfaces/Email
+ng g i Interfaces/Cadastro
+ng g i Interfaces/CadastroSituacao
+
+
+
+
+ng g s Services/ControlarFirmPcsIntroduzida
+ng g s Services/ControlarUtilizador
+ng g s Services/DashBoard
+ng g s Services/Distrito
+ng g s Services/Localidade
+ng g s Services/Menu
+ng g s Services/PostoAdministrativo
+ng g s Services/Prov
+ng g s Services/Rol
+ng g s Services/Usuar
+ng g s Services/Mancebo
+ng g s Services/Pcs
+ng g s Services/Auxiliar
+ng g s Services/Recen
+ng g s Services/Pais
+ng g s Services/Orgao
+ng g s Services/Sit
+ng g s Services/Nivel
+ng g s Services/Curso
+ng g s Services/Unidade 
+ng g s Services/Regime
+ng g s Services/Documento
+ng g s Services/Especialidade
+ng g s Services/ConfiguracaoMapaSituacao
+ng g s Services/TipoGraficoSituacao
+ng g s Services/ControloUserFormulario
+ng g s Services/LocalizaCprm
+ng g s Services/MensagemSms
+ng g s Services/DispositivoInformatico
+ng g s Services/Imenu
+ng g s Services/UnidadeOrgao
+ng g s Services/Relatorio
+ng g s Services/Declaracao
+ng g s Services/Funcao
+ng g s Services/AntigoSistema
+
+ng g m Reutilizavel/Shared
+ng g s Reutilizavel/Utilidade
+
+ng g c Components/Login
+ng g c Components/Layout
+ng g m Components/Layout --routing
+
+ng g c Components/Layout/Pages/DashBoard
+ng g c Components/Layout/Pages/Utilizador
+ng g c Components/Layout/Pages/Rol
+ng g c Components/Layout/Pages/Prov
+ng g c Components/Layout/Pages/PostoAdministrativo
+ng g c Components/Layout/Pages/Menu
+ng g c Components/Layout/Pages/Localidade
+ng g c Components/Layout/Pages/Distrito
+ng g c Components/Layout/Pages/ControlarUtilizador
+ng g c Components/Layout/Pages/Sidebar
+ng g c Components/Layout/Pages/Mancebo
+ng g c Components/Layout/Pages/Pcs
+ng g c Components/Layout/Pages/Auxiliar
+ng g c Components/Layout/Pages/Recen
+ng g c Components/Layout/Pages/Pais
+ng g c Components/Layout/Pages/Orgao
+ng g c Components/Layout/Pages/Sit
+ng g c Components/Layout/Pages/Nivel
+ng g c Components/Layout/Pages/Curso
+ng g c Components/Layout/Pages/Unidade 
+ng g c Components/Layout/Pages/Regime
+ng g c Components/Layout/Pages/Documento
+ng g c Components/Layout/Pages/Especialidade
+ng g c Components/Layout/Pages/ConfiguracaoMapaSituacao
+ng g c Components/Layout/Pages/TipoGraficoSituacao
+ng g c Components/Layout/Pages/ControlarFirmPcsIntroduzida
+ng g c Components/Layout/Pages/ControloUserFormulario
+ng g c Components/Layout/Pages/ControlarRecenseador
+ng g c Components/Layout/Pages/LocalizaCprm
+ng g c Components/Layout/Pages/MensagemSms
+ng g c Components/Layout/Pages/MarcarCompilidoRefratario
+ng g c Components/Layout/Pages/DispositivoInformatico
+ng g c Components/Layout/Pages/Imenu
+ng g c Components/Layout/Pages/UnidadeOrgao
+ng g c Components/Layout/Pages/Desmobilizacao
+ng g c Components/Layout/Pages/ConvocacaoPcs 
+ng g c Components/Layout/Pages/ConvocacaoDirectaPcs
+ng g c Components/Layout/Pages/ConvocacaoIncorporacao
+ng g c Components/Layout/Pages/ConvocacaoDirectaIncorporacao
+ng g c Components/Layout/Pages/Transferencia
+ng g c Components/Layout/Pages/SituacaoAdiamento
+ng g c Components/Layout/Pages/IncorporarMancebo 
+ng g c Components/Layout/Pages/ConvocadoPcs
+ng g c Components/Layout/Pages/ControlIncorporacao
+ng g c Components/Layout/Pages/JustificacaoFalta
+ng g c Components/Layout/Pages/Adiamento
+ng g c Components/Layout/Pages/EnvioSms
+ng g c Components/Layout/Pages/ControlUtilizador
+ng g c Components/Layout/Pages/RelatorioDiverso
+ng g c Components/Layout/Pages/MostrarRelatorio
+ng g c Components/Layout/Pages/Declaracao
+ng g c Components/Layout/Pages/Funcao
+ng g c Components/Layout/Pages/MatSelectSearch
+ng g c Components/Layout/Pages/AntigoSistema
+
+ng g c Components/Layout/Pages/RelatorioDiverso
+ng g c Components/Layout/Pages/TesteFormarray
+
+
+ng g c admin/layout/side-nav-left/SideNav
+ng g c admin/layout/side-nav-left/SideNavClosed
+
+
+ng g c Components/Layout/Modals/modalMenu
+ng g c Components/Layout/Modals/modalMenuItem
+ng g c Components/Layout/Modals/modalPais
+ng g c Components/Layout/Modals/modalProv
+ng g c Components/Layout/Modals/modalDistrito
+ng g c Components/Layout/Modals/modalPostoAdministrativo
+ng g c Components/Layout/Modals/modalLocalidade
+ng g c Components/Layout/Modals/modalOrgao
+ng g c Components/Layout/Modals/modalSit
+ng g c Components/Layout/Modals/modalNivel
+ng g c Components/Layout/Modals/modalUnidadeOrgao
+ng g c Components/Layout/Modals/modalCurso
+ng g c Components/Layout/Modals/modalUnidade
+ng g c Components/Layout/Modals/modalRegime
+ng g c Components/Layout/Modals/modalDocumento
+ng g c Components/Layout/Modals/modalEspecialidade
+ng g c Components/Layout/Modals/modalAuxiliar
+ng g c Components/Layout/Modals/modalConfiguracaoMapaSituacao
+ng g c Components/Layout/Modals/modalTipoGraficoSituacao
+ng g c Components/Layout/Modals/modalDispositivoInformatico
+ng g c Components/Layout/Modals/modalMensagemSms
+ng g c Components/Layout/Modals/modalLocalizaCprm
+ng g c Components/Layout/Modals/modalDesmobilizacao
+ng g c Components/Layout/Modals/modalFichaRecenseador
+ng g c Components/Layout/Modals/modalTecnicoCprm
+ng g c Components/Layout/Modals/modalEsqueceSenha
+ng g c Components/Layout/Modals/modalMancebo
+ng g c Components/Layout/Modals/modalPcs
+ng g c Components/Layout/Modals/modalConvocacaoPcs
+ng g c Components/Layout/Modals/modalConvocacaoDirectaPcs
+ng g c Components/Layout/Modals/modalConvocacaoIncorporacao
+ng g c Components/Layout/Modals/modalConvocacaoDirectaIncorporacao
+ng g c Components/Layout/Modals/modalIncorporarMancebo 
+ng g c Components/Layout/Modals/modalConvocadoPcs
+ng g c Components/Layout/Modals/modalControlIncorporacao
+ng g c Components/Layout/Modals/modalRelatorioListaMancebosProntoClassificar
+ng g c Components/Layout/Modals/modalRelatorioEditalPCSPorDistrito
+ng g c Components/Layout/Modals/modalRelatorioEditalPCSPorProvincia
+ng g c Components/Layout/Modals/modalRelatorioListaMancebosProntoIncorporar
+ng g c Components/Layout/Modals/modalRelatorioEditalIncorporacaoPorDistrito
+ng g c Components/Layout/Modals/modalRelatorioEditalIncorporacaoPorProvincia
+ng g c Components/Layout/Modals/modalRelatorioEstatisticaIncorporacaoPorEspecialidade
+ng g c Components/Layout/Modals/modalRelatorioListaMancebosInaptos
+ng g c Components/Layout/Modals/modalMostrarRelatorioEditalPCSPorProvincia
+ng g c Components/Layout/Modals/modalProcuraDeclacacao
+ng g c Components/Layout/Modals/modalDeclaracaoNoActualSistema
+ng g c Components/Layout/Modals/modalDeclaracaoNoAntigoSistema
+ng g c Components/Layout/Modals/modalOutraDeclaracao
+ng g c Components/Layout/Modals/modalUtilizador
+ng g c Components/Layout/Modals/modalFuncao
+ng g c Components/Layout/Modals/modalAssociarFuncaoUtilizador
+ng g c Components/Layout/Modals/modalMudarsenha
+ng g c Components/Layout/Modals/modalControlarUtilizador
+ng g c Components/Layout/Modals/modalAntigoSistema
+
+
+
+
+ng g c Components/Layout/Pages/TesteFormarray
+
+	
+ng g guard Reutilizavel/Guard/AuthGuard
+
+//Book for angular
+angularjswiki.com/angular/angular-material-icons-list-mat-icon-list
+
+
+85D20179SGRM1395747
+373D20179SGRM1310525
+729990
+
+https://www.angularjswiki.com/angular/error-this-command-is-not-available-when-running-the-angular-cli-outside-a-workspace/
+retornar valor dentro de subscribe em angular
+109D201710SGRM214426
+ 
+27/06/2023
+11/08/2023
+
+
+//Send Email install packages:
+MimeKit
+MailKit
+
+IEmailService
+EmailService
+
+
+
+
+
+
+
+unidadeOrgao
+
+
+login
+nomeCompleto
+
+
+mat-raised-button color="accent"
+
+https://fonts.google.com/icons?selected=Material+Symbols+Rounded:checklist_rtl:FILL@0;wght@400;GRAD@0;opsz@48&icon.style=Rounded
+
+
+
+ [ngStyle]="{element.estabelecimentEnsino?'green':'red'}"
+
+
+the easiest way to add a search bar
+
+<mat-nav-list>
+
+mat-sidenav
+
+D:\Disk D\Gaspar\2023\Cafe Management
+C:\Users\Gaspar\Downloads\Angular University\2021
+C:\Users\Gaspar\Downloads\Cafe Management
+
+
+https://www.google.com/search?q=beautiful+form+in+angular+material&sxsrf=APwXEdf-r1xeyvUXAxGRXnU-Ug2yDSzXdg:1681884344334&source=lnms&tbm=isch&sa=X&ved=2ahUKEwj8xpa3o7X-AhUdQ0EAHRfsDicQ_AUoAnoECAEQBA&biw=1536&bih=731&dpr=1.25
+
+https://angularscript.com/json-schema-form-builder/
+
+https://therichpost.com/how-to-make-user-registration-form-with-angular-material/
+
+https://tomastrajan.medium.com/angular-reactive-sub-forms-type-safe-without-duplication-dbd24225e1e8
+
+https://www.skypack.dev/view/ngx-mat-form-model
+
+https://www.lemonandthesea.com/blog/styling-squarespace-forms
+
+
+
+192.168.100.102
+
+
+https://stackblitz.com/edit/angular-table-data-swap-chusj2?file=app%2Ftable.component.ts
+
+https://stackblitz.com/edit/angular-material2-grid-example?embed=1&file=app/app.component.html&hideNavigation=1
+
+https://stackblitz.com/edit/angular-pt2kha?file=app%2Fgrid-list-overview-example.html
+
+https://stackblitz.com/edit/angular-table-data-swap-chusj2?file=app%2Ftable.component.ts
+
+
+
+
+Administrador
+
+
+
+
+
+
+
+
+
+https://stackoverflow.com/questions/53007272/transferring-row-data-from-between-two-tables-in-angular-using-angular-material
+
+https://stackblitz.com/edit/angular-table-data-swap-chusj2?file=app%2Ftable.component.ts
+
+https://www.google.com/search?q=beautiful+form+in+angular+material&sxsrf=APwXEdf-r1xeyvUXAxGRXnU-Ug2yDSzXdg:1681884344334&source=lnms&tbm=isch&sa=X&ved=2ahUKEwj8xpa3o7X-AhUdQ0EAHRfsDicQ_AUoAnoECAEQBA&biw=1536&bih=731&dpr=1.25
+
+https://m2.material.io/components/text-fields#outlined-text-field
+
+https://m2.material.io/components/text-fields#behavior
+
+https://www.google.com/search?q=angular+table+data+swap&sxsrf=APwXEdd8S4Nd8GtaMSjZYsL4S55G3htplw%3A1682506360771&source=hp&ei=eAJJZNqfLbXC8gKC2bDQBw&iflsig=AOEireoAAAAAZEkQiIC6egNqujhPModJ8OWX8GgRf0vO&ved=0ahUKEwjau9vPsMf-AhU1oVwKHYIsDHoQ4dUDCAg&uact=5&oq=angular+table+data+swap&gs_lcp=Cgdnd3Mtd2l6EANQAFgAYIEGaABwAHgAgAEAiAEAkgEAmAEAoAECoAEB&sclient=gws-wiz
+
+
+https://stackblitz.com/edit/angular-table-data-swap-mlqthx?file=main.ts
+
+https://stackblitz.com/@heenakarajagi
+
+https://stackblitz.com/edit/angular-table-data-swap-qjpnfh?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-j8naek?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-uzbwdu?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-asr1of?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-me4msm?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-prrqbb?file=main.ts
+
+https://stackblitz.com/edit/angular-grid-list-by-heena?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-jhcra2?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-dsysac?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-bqvby1?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-chusj2?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-gnhq6e?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap-gnhq6e?file=main.ts
+
+https://stackblitz.com/edit/angular-table-data-swap?file=main.ts
+
+
+https://www.google.com/search?q=pass+data+from+md-table+to+another+table+in+angular&sxsrf=APwXEde6WMoZ9_K6mZuklqJdM_5IzG70Aw%3A1682412387122&source=hp&ei=Y5NHZOWfBcm8gQanv5FY&iflsig=AOEireoAAAAAZEehcwb4nR2m-V9NJbFXYIRN7e93jONQ&ved=0ahUKEwil3crF0sT-AhVJXsAKHadfBAsQ4dUDCAg&uact=5&oq=pass+data+from+md-table+to+another+table+in+angular&gs_lcp=Cgdnd3Mtd2l6EAMyBQghEKABMgUIIRCgAToECCMQJzoLCAAQgAQQsQMQgwE6CwgAEIoFELEDEIMBOgQIABADOgsILhCABBCxAxCDAToICAAQgAQQsQM6BQgAEIAEOgUILhCABDoICAAQgAQQywE6BwgAEIAEEAo6DgguEIAEEMcBEK8BEMsBOggIIRAWEB4QHVAAWPiYAmDDmgJoAXAAeACAAaUHiAHylgGSAQ0yLTEwLjI4LjguMi4zmAEAoAEB&sclient=gws-wiz
+
+
+
+ng g c listing
+ng g c createinvoice
+ng g s service/master
+npm install bootstrap
+npm install ngx-toastr
+ng add @ng-bootstrap/ng-bootstrap
+npm i ngx-extended-pdf-viewer
+
+npm install jquery --save
+npm install datatables.net --save
+npm install datatables.net-dt --save
+npm install angular-datatables --save
+npm install @types/jquery --save-dev
+npm install @types/datatables.net --save-dev
+
+this project is configured to use SSL in asp.net core
+
+
+Teste Teste
+INV004
+
+
+
+
+https://www.youtube.com/watch?v=PdLpeXd5plc
+https://www.youtube.com/@letsprogram30
+https://www.youtube.com/watch?v=-sNxjNeEEUs
+https://www.youtube.com/@WorldGyan/videos
+https://www.youtube.com/watch?v=62JNAasgclE&list=PLaMbwDs23r4KXoMucJEyUAvamQ-kFNBvC
+https://www.youtube.com/watch?v=ibn2yAomxp8
+
+
+
+https://www.youtube.com/watch?v=IJNIYbpzlvk
+https://www.youtube.com/watch?v=uZPEjKk5SOo&list=PLzHIrc5EQ2stzRHbwGuwDjZhXhcwuEmpm
+https://www.youtube.com/@ASPNETMVCCORE/videos
+https://www.youtube.com/watch?v=0_gUz5s1CiA&list=PLBpH5WxSM4d3jNSwb0qzN5RJwcjrkAy-7
+https://www.youtube.com/watch?v=RCoH3s8sAu4&list=PLzHIrc5EQ2ssSJafgcf6JnfLx2wgOuIsh&index=12
+
+Antonio Alberto Cumbe
+https://stackblitz.com/edit/angular-material-inline-form?file=src%2Fapp%2Finline-form-example.html
+
+
+
+
+Flex Layout
+
+https://stackblitz.com/edit/angular-mat-select-in-form-array-uildjq?file=src%2Fapp%2Fapp.component.html
+https://stackblitz.com/edit/formarray-mat-select-srb1?file=app%2Fapp.component.ts,app%2Fapp.module.ts,app%2Fapp.component.html
+https://stackblitz.com/edit/angular-material-design-w5sewp?file=src%2Fapp%2Fwithmaterial%2Fwithmaterial.component.html
+
+
+
+www.aqi.co.mz
+
+1910005393
+
+1909007498
+1811065230
+
+https://docs.devexpress.com/XtraReports/401914/web-reporting/javascript-reporting/angular
+
+https://docs.devexpress.com/XtraReports/402406/web-reporting/asp-net-core-reporting/tasks-and-solutions-for-asp-net-core-applications#document-viewer
+
+https://docs.devexpress.com/XtraReports/402505/web-reporting/asp-net-core-reporting/document-viewer-in-asp-net-applications/open-a-report
+
+https://docs.devexpress.com/XtraReports/119431/web-reporting/javascript-reporting/angular/report-designer/quick-start/report-designer-integration-in-angular
+
+
+
+
+https://github.com/aspnetzero/documents/blob/master/docs/en/DevExpress-Reporting-Implementation-Angular.md
+
+https://supportcenter.devexpress.com/ticket/details/t819561/could-not-load-file-or-assembly-devexpress-data-v18-2-or-one-of-its-dependencies-strong
+
+
+
+
+
+
+https://github.com/DevExpress-Examples/AspNetCore.Reporting.BestPractices
+
+https://github.com/search?q=aspnetcore+devexpress&type=repositories&p=1
+
+https://github.com/DevExpress-Examples/Reporting_how-to-use-reporting-controls-in-aspnet-core-applications-t577088
+
+https://www.google.com/search?q=how+to+configure+devexpress+report+in+asp.net+core+web+api&sxsrf=AB5stBitVsTJB687HZB40PYcyxO5fisl8Q%3A1691559816011&source=hp&ei=hyfTZKj9O7qthbIP_96zmAg&iflsig=AD69kcEAAAAAZNM1mK73JM5Y81kGKaGPe2wBqAgXn0yN&oq=how+to+configure+devexpress+report+in+asp.net+core+web&gs_lp=Egdnd3Mtd2l6IjZob3cgdG8gY29uZmlndXJlIGRldmV4cHJlc3MgcmVwb3J0IGluIGFzcC5uZXQgY29yZSB3ZWIqAggAMgUQIRigATIFECEYoAEyBRAhGKABSPzMClAAWKm7CnACeACQAQCYAcYDoAHifqoBCTItNDEuMTAuNLgBAcgBAPgBAcICBBAjGCfCAgsQABiABBixAxiDAcICCxAuGIoFGLEDGIMBwgILEAAYigUYsQMYgwHCAggQABiABBixA8ICBBAuGAPCAgUQABiABMICBRAuGIAEwgIIEAAYgAQYywHCAgwQIxiKBRgTGIAEGCfCAgcQABgNGIAEwgIGEAAYHhgNwgIGEAAYFhgewgIIEAAYFhgeGA_CAgQQIRgV&sclient=gws-wiz
+
+
+https://github.com/aspnetzero/documents/blob/master/docs/en/DevExpress-Reporting-Implementation-Angular.md
+
+https://docs.devexpress.com/XtraReports/401914/web-reporting/javascript-reporting/angular
+
+
+
+
+
+
+
+https://www.google.com/search?q=how+to+install+import+%7B+DxReportViewerModule%2C+DxReportDesignerModule+%7D+from+%27devexpress-reporting-angular%27+in+angular&sxsrf=AB5stBhkuH67xyYO3w2rkc2ORfaMfQBQBw%3A1691578039665&source=hp&ei=t27TZIKEJsO58gLe1LOgAg&iflsig=AD69kcEAAAAAZNN8xzq8Ibnq_KoZEd9SkQ5N-yAwbuKj&ved=0ahUKEwjCu6Whs8-AAxXDnFwKHV7qDCQQ4dUDCAg&uact=5&oq=how+to+install+import+%7B+DxReportViewerModule%2C+DxReportDesignerModule+%7D+from+%27devexpress-reporting-angular%27+in+angular&gs_lp=Egdnd3Mtd2l6InVob3cgdG8gaW5zdGFsbCBpbXBvcnQgeyBEeFJlcG9ydFZpZXdlck1vZHVsZSwgRHhSZXBvcnREZXNpZ25lck1vZHVsZSB9IGZyb20gJ2RldmV4cHJlc3MtcmVwb3J0aW5nLWFuZ3VsYXInIGluIGFuZ3VsYXIyBBAjGCcyBxAjGIoFGCcyBBAjGCcyBRAAGIAEMgUQABiABDIFEAAYgAQyBRAAGIAEMggQABiABBjLATIIEAAYgAQYywEyCBAAGIAEGMsBSIBaUABY01RwAHgAkAEAmAGmA6ABoiKqAQgyLTEyLjIuMbgBA8gBAPgBAfgBAsICCxAAGIAEGLEDGIMBwgILEC4YigUYsQMYgwHCAgsQABiKBRixAxiDAcICCBAAGIoFGLEDwgIIEAAYgAQYsQPCAgQQABgDwgIUEC4YgAQYxwEYrwEYmAUYngUYmQXCAgUQLhiABMICDBAjGIoFGBMYgAQYJw&sclient=gws-wiz
+
+
+
+https://npm.io/package/devexpress-reporting-angular
+
+https://www.google.com/search?q=how+to+install+import+%7B+ReportViewerComponent+%7D+from+%27.%2Freportviewer%2Freport-viewer%27+in+angular&sxsrf=AB5stBi7-BBkCwlHzHNGUMW8CN-R-44VbA%3A1691578515251&source=hp&ei=k3DTZLq-DLKMhbIP87-x8Ag&iflsig=AD69kcEAAAAAZNN-o3YEf6nvSkrxD0eFehea1WTGqZP1&ved=0ahUKEwj604iEtc-AAxUyRkEAHfNfDI4Q4dUDCAg&uact=5&oq=how+to+install+import+%7B+ReportViewerComponent+%7D+from+%27.%2Freportviewer%2Freport-viewer%27+in+angular&gs_lp=Egdnd3Mtd2l6Il5ob3cgdG8gaW5zdGFsbCBpbXBvcnQgeyBSZXBvcnRWaWV3ZXJDb21wb25lbnQgfSBmcm9tICcuL3JlcG9ydHZpZXdlci9yZXBvcnQtdmlld2VyJyBpbiBhbmd1bGFyMgQQIxgnMgQQIxgnMgcQIxiKBRgnMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIIEAAYgAQYywEyCBAAGIAEGMsBMggQABiABBjLAUidvgFQAFj5uAFwAHgAkAEAmAHKA6AB_CSqAQcyLTkuNS4xuAEDyAEA-AEB-AECwgILEAAYgAQYsQMYgwHCAgsQLhiKBRixAxiDAcICCxAAGIoFGLEDGIMBwgIIEAAYigUYsQPCAggQABiABBixA8ICBBAAGAPCAgUQLhiABA&sclient=gws-wiz
+
+https://www.grapecity.com/blogs/how-to-add-an-angular-report-viewer-to-your-web-application
+
+https://dev.to/boldreports/how-to-add-report-viewer-to-an-angular-application-5h44
+
+https://www.google.com/search?q=npm+install+devexpress-reporting-angular+--save&sxsrf=AB5stBhP2lzp7YaKN7SPuSOlDfc-RyRA9w%3A1691578961302&source=hp&ei=UXLTZJjnD-6lhbIPq6CSOA&iflsig=AD69kcEAAAAAZNOAYXiVnO_zVKnkWT-5T41Fc2x1NNdU&ved=0ahUKEwjY0-HYts-AAxXuUkEAHSuQBAcQ4dUDCAg&uact=5&oq=npm+install+devexpress-reporting-angular+--save&gs_lp=Egdnd3Mtd2l6Ii9ucG0gaW5zdGFsbCBkZXZleHByZXNzLXJlcG9ydGluZy1hbmd1bGFyIC0tc2F2ZUj9BlAAWABwAHgAkAEAmAHHAqABxwKqAQMzLTG4AQPIAQD4AQL4AQE&sclient=gws-wiz
+
+
+
+https://www.npmjs.com/package/devexpress-reporting-angular?activeTab=readme
+
+https://www.google.com/search?q=unistall+devexpress-reporting-angular++in+angular&sxsrf=AB5stBhbWYjJOXsH3iQtcwNy5MVdLo3gaw%3A1691579025315&ei=kXLTZNfpEorcgAa8ipfABA&ved=0ahUKEwiX9qb3ts-AAxUKLsAKHTzFBUgQ4dUDCA4&uact=5&oq=unistall+devexpress-reporting-angular++in+angular&gs_lp=Egxnd3Mtd2l6LXNlcnAiMXVuaXN0YWxsIGRldmV4cHJlc3MtcmVwb3J0aW5nLWFuZ3VsYXIgIGluIGFuZ3VsYXIyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsAMyChAAGEcY1gQYsANIxwZQiAVYiAVwAXgBkAEAmAEAoAEAqgEAuAEDyAEA-AEB4gMEGAAgQYgGAZAGCA&sclient=gws-wiz-serp
+
+https://www.npmjs.com/package/devexpress-reporting-angular
+
+https://www.google.com/search?q=how+to+install+devexpress-reporting-angular+in+angular+15&sxsrf=AB5stBgP5oFdBfxkxH9YWxPwqVfdpksBXQ%3A1691579727526&source=hp&ei=T3XTZJCsHsPd5OUPmM6ImAM&iflsig=AD69kcEAAAAAZNODX5s6X-PKsa3AWIYXU8t_F8ZMGLpq&ved=0ahUKEwjQj5HGuc-AAxXDLrkGHRgnAjMQ4dUDCAg&uact=5&oq=how+to+install+devexpress-reporting-angular+in+angular+15&gs_lp=Egdnd3Mtd2l6Ijlob3cgdG8gaW5zdGFsbCBkZXZleHByZXNzLXJlcG9ydGluZy1hbmd1bGFyIGluIGFuZ3VsYXIgMTUyBRAhGKABMgUQIRigAUiqiQFQAFisgQFwAHgAkAEAmAGDA6AByTqqAQcyLTE0LjExuAEDyAEA-AEB-AECwgIEECMYJ8ICCxAAGIAEGLEDGIMBwgILEC4YigUYsQMYgwHCAgsQABiKBRixAxiDAcICCBAAGIoFGLEDwgIIEAAYgAQYsQPCAgQQABgDwgIFEAAYgATCAgUQLhiABMICCBAAGIAEGMsBwgIIECEYFhgeGB0&sclient=gws-wiz
+
+https://docs.devexpress.com/XtraReports/119430/web-reporting/javascript-reporting/angular/document-viewer/quick-start/document-viewer-integration-in-angular
+
+	/pages/antigosistema
+
+layers
+
+https://www.youtube.com/watch?v=CgCPP2KO5ds
+https://www.concretepage.com/ngrx/ngrx-store-example

@@ -1,0 +1,60 @@
+
+
+insert into IMenu (text,icon,routerLink) values('Dashboard','dashboard','/pages/dashboard')
+
+
+insert into IMenu (text,icon,routerLink) values('Cadastro','inventory_2','')
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Ficha do Recenseamento','category','/pages/mancebo',2)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Ficha do Recenseador','layers','/pages/recen/1',2)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Técnico do CPRM','all_inbox','/pages/recen/0',2)
+
+
+insert into IMenu (text,icon,routerLink) values('Programas','inventory_2','')
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Introdução de PCS','category','/product/category',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Convocação Para PCS','layers','/product/sub-category',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Convocação Para Incorporação','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Transferência de Recrutas','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Convocação Directa Para PCS','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Convocação Directa Para Incorporação','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Situação de Adiamento','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Convocados Para PCS','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Marcar Incorporado/Refratário','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Control de Incorporação','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Justificação de Faltas','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Adiamento','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Envio de SMS','all_inbox','/product/manage',3)
+insert into IMenuItem (text,icon,routerLink,IMenuStamp)  values ('Controlar Utilizador(FIRM/PCS)','all_inbox','/product/manage',3)
+
+
+insert into IMenu (text,icon,routerLink) values('Tabelas','receipt','')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

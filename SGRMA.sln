@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.6.33815.320
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.DAL", "SGRMA.DAL\SGRMA.DAL.csproj", "{102E66C0-3013-4B04-BBD8-23888420B579}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.DTO", "SGRMA.DTO\SGRMA.DTO.csproj", "{660BFF38-55A5-48B3-A577-2C79CB8B2D97}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.IOC", "SGRMA.IOC\SGRMA.IOC.csproj", "{C3521A68-BF14-4122-90D2-8AB404B35542}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.Model", "SGRMA.Model\SGRMA.Model.csproj", "{50873D27-082E-4891-B261-6947B1A9765E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.Utility", "SGRMA.Utility\SGRMA.Utility.csproj", "{F6A7953A-C82A-4CF6-B67D-D5BD59889372}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.BLL", "SGRMA.BLL\SGRMA.BLL.csproj", "{3056F1BB-04CB-44D0-972E-4405BB3EEE67}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SGRMA.Api", "SGRMA.Api\SGRMA.Api.csproj", "{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{102E66C0-3013-4B04-BBD8-23888420B579}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{102E66C0-3013-4B04-BBD8-23888420B579}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{102E66C0-3013-4B04-BBD8-23888420B579}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{102E66C0-3013-4B04-BBD8-23888420B579}.Release|Any CPU.Build.0 = Release|Any CPU
+		{660BFF38-55A5-48B3-A577-2C79CB8B2D97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{660BFF38-55A5-48B3-A577-2C79CB8B2D97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{660BFF38-55A5-48B3-A577-2C79CB8B2D97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{660BFF38-55A5-48B3-A577-2C79CB8B2D97}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3521A68-BF14-4122-90D2-8AB404B35542}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3521A68-BF14-4122-90D2-8AB404B35542}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3521A68-BF14-4122-90D2-8AB404B35542}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3521A68-BF14-4122-90D2-8AB404B35542}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50873D27-082E-4891-B261-6947B1A9765E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50873D27-082E-4891-B261-6947B1A9765E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50873D27-082E-4891-B261-6947B1A9765E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50873D27-082E-4891-B261-6947B1A9765E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F6A7953A-C82A-4CF6-B67D-D5BD59889372}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F6A7953A-C82A-4CF6-B67D-D5BD59889372}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F6A7953A-C82A-4CF6-B67D-D5BD59889372}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F6A7953A-C82A-4CF6-B67D-D5BD59889372}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3056F1BB-04CB-44D0-972E-4405BB3EEE67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3056F1BB-04CB-44D0-972E-4405BB3EEE67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3056F1BB-04CB-44D0-972E-4405BB3EEE67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3056F1BB-04CB-44D0-972E-4405BB3EEE67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4DFB3586-3391-48D1-8F9A-FF6D682D6A4C}
+	EndGlobalSection
+EndGlobal

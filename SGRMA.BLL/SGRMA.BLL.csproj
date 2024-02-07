@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Hosting" Version="2.2.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.24" />
+    <PackageReference Include="MimeKit" Version="4.1.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SGRMA.DAL\SGRMA.DAL.csproj" />
+    <ProjectReference Include="..\SGRMA.DTO\SGRMA.DTO.csproj" />
+    <ProjectReference Include="..\SGRMA.Model\SGRMA.Model.csproj" />
+    <ProjectReference Include="..\SGRMA.Utility\SGRMA.Utility.csproj" />
+  </ItemGroup>
+
+</Project>

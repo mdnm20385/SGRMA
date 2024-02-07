@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Controller_SelectedScaffolderID>ApiControllerEmptyScaffolder</Controller_SelectedScaffolderID>
+    <Controller_SelectedScaffolderCategoryPath>root/Common/Api</Controller_SelectedScaffolderCategoryPath>
+    <NameOfLastUsedPublishProfile>D:\Users\Gaspar\source\repos\SGRMA\SGRMA.Api\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Update="Reports\DevReport\ControloUserFormulario\RelatorioControloUserFormulario.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ControlRegistoUtilizador\RelatorioControlUtilizadorSistema.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ControlRegistoUtilizador\ReportControlRegistoUtilizador.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\RelatotioConvocacaoPcs.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\RelatotioListaMancebosInaptos.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\RelatotioListaMancebosProntoClassif.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\RelatotioListaMancebosProntoClassificar.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\RelatotioListaMancebosProntoIncorporar.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ConvocacaoPCS\XtraReport1.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\DadosRestritos\RelatorioManceboRestrito.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoCompelido.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoEmprego.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoEstrangeiro.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoMenorIdades.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoRefratario.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoMaiorIdades.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Desmobilizado\RelatorioManceboDesmobilizado.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Estatisticas\MapaEstatisticaSituacao\MapaEstatisticoEstadoMancebo.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Estatisticas\MapaEstatisticoGeralCprm\MapaEstatisticoGeralCprm.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Estatisticas\RelatorioTestSpreadsheet.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Incorporacao\RelatorioIncorporacao.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Incorporacao\RelatotioEstatisticaIncorporacao.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\ManceboPorProvincia\RelatorioManceboProvincia.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\DevReport\Reservista\RelatorioManceboReservista.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+    <Compile Update="Reports\TesteReport.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>

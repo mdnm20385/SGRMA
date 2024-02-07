@@ -1,0 +1,215 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using SGRMA.Api.Utilitario;
+using SGRMA.BLL.Servico.Interface;
+using SGRMA.DTO;
+
+namespace SGRMA.Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ImenuController : ControllerBase
+    {
+        private readonly IImenuService _imenuService;
+        private readonly IImenuItemService _iimenuItemService;
+
+        public ImenuController(IImenuService imenuService, IImenuItemService iimenuItemService)
+        {
+            _imenuService = imenuService;
+            _iimenuItemService = iimenuItemService;
+        }
+
+        //[HttpGet]
+        //[Route("Lista")]
+        //public async Task<IActionResult> Lista()
+        //{
+        //    var rsp = new Response<List<ImenuDto>>();
+        //    try
+        //    {
+        //        rsp.Status = true;
+        //        rsp.Value = await _imenuService.Lista();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        rsp.Status = false;
+        //        rsp.Msg = ex.Message;
+        //    }
+
+        //    return Ok(rsp.Value);
+        //}
+
+        [HttpGet]
+        [Route("Lista")]
+        public async Task<IActionResult> Lista(string userchave)
+        {
+            var rsp = new Response<List<ImenuDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _imenuService.Lista(userchave);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp.Value);
+        }
+
+        [HttpGet]
+        [Route("GetLista")]
+        public async Task<IActionResult> GetLista()
+        {
+            var rsp = new Response<List<ImenuDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _imenuService.GetLista();
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpGet]
+        [Route("GetMenu")]
+        public async Task<IActionResult> GetMenus(string descricao, int currentNumber, int pagesize)
+        {
+            BLL.Servico.PaginationResponse<List<ImenuDto>> rsp = null;
+            try
+            {
+                rsp = await _imenuService.GetMenu(descricao, currentNumber, pagesize);
+                rsp.Status = true;
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [HttpPost]
+        [Route("Gravar")]
+        public async Task<IActionResult> Gravar([FromBody] ImenuDto menu)
+        {
+            var rsp = new Response<ImenuDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _imenuService.Criar(menu);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpPost]
+        [Route("GravarSubmenu")]
+        public async Task<IActionResult> GravarSubmenus([FromBody] ImenuItemDto submenu)
+        {
+            var rsp = new Response<ImenuItemDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _iimenuItemService.CriarSubmenu(submenu);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp); 
+        }
+
+        [HttpPut]
+        [Route("Editar")]
+        public async Task<IActionResult> Editar([FromBody] ImenuDto menu)
+        {
+            var rsp = new Response<bool>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _imenuService.Editar(menu);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpPut]
+        [Route("EditarSubmenu")]
+        public async Task<IActionResult> EditarSubmenus([FromBody] ImenuItemDto submenu)
+        {
+            var rsp = new Response<bool>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _iimenuItemService.EditarSubmenu(submenu);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
+        [HttpDelete]
+        [Route("Eliminar/{id:int}")]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            var rsp = new Response<bool>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _imenuService.Eliminar(id);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpDelete]
+        [Route("EliminarSubmenu/{id:int}")]
+        public async Task<IActionResult> EliminarSubmenus(int id)
+        {
+            var rsp = new Response<bool>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _iimenuItemService.EliminarSubmenu(id);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+    }
+}

@@ -1,0 +1,55 @@
+SGRMA.Api
+SGRMA.BLL
+SGRMA.DAL
+SGRMA.DTO
+SGRMA.IOC
+SGRMA.Model
+SGRMA.Utility
+
+
+
+Scaffold-DbContext "Server=DESKTOP-EHGO3KB\GASPARNOVELE;Initial Catalog=SGRM;MultipleActiveResultSets=true;User ID=sa;Password=Gaspar123" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models
+
+Scaffold-DbContext "Server=(192.168.100.85); DataBase=SGRM; Trusted_Connection=True; TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer
+
+
+Repository
+Interfaces
+
+RolService
+IUsuarService
+
+========================Teste===========================
+
+https://ng.ant.design/docs/introduce/en
+
+ng new Project
+ng add ng-zorro-antd
+
+========================End Teste=======================
+
+GetDataBaseSGRM
+
+npm uninstall @angular-devkit/build-angular
+
+npm install --save-dev @angular-devkit/build-angular
+//OR
+npm install @angular-devkit/build-angular
+
+
+
+ng update @angular/cli @angular/core --allow-dirty --force
+
+npm install @angular-devkit/build-angular --force
+
+
+ https://update.angular.io/?v=7.2-15.0
+
+
+Can't find stylesheet to import '~@angular/material/theming';
+
+
+
+
+
+GenerateMenuDbContext
