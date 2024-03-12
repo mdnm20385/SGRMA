@@ -298,5 +298,12 @@ namespace SGRMA.BLL.Servico
                 return padDto;
             }
         }
+
+        public async Task<string> GetPadByStamps(string padchave)
+        {
+            var qry = $"select * from pad where lTrim(rTrim(padchave))='{padchave}'";
+            var contratoDt = await _padRepository.GetDataTable(qry);
+            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["pad"].ToString();
+        }
     }
 }

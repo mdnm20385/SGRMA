@@ -56,7 +56,24 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+        [HttpGet]
+        [Route("GetPadByStamp")]
+        public async Task<IActionResult> GetPadByStamp(string padchave)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _padService.GetPadByStamps(padchave);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
 
+            return Ok(rsp);
+        }
 
         [HttpGet]
         [Route("GetPad/{id}")]

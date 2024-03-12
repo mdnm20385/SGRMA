@@ -198,5 +198,12 @@ namespace SGRMA.BLL.Servico
             int codlocalid = await _orgaoRepository.Maxiomo("Orgao", "codOrgao", condicao);
             return codlocalid;
         }
+
+        public async Task<string> GetOrgaoByStamp(string orgaoStamp)
+        {
+            var qry = $"select * from orgao where lTrim(rTrim(orgaoStamp))='{orgaoStamp}'";
+            var contratoDt = await _orgaoRepository.GetDataTable(qry);
+            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["orgaoDescricao"].ToString();
+        }
     }
 }

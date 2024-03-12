@@ -12,5 +12,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Editar(OrgaoDto modelo);
         Task<bool> Eliminar(string id);
         Task<int> GetMaxCodigo(string codOrgao);
+        Task<string> GetOrgaoByStamp(string orgaoStamp);
     }
 }

@@ -18,5 +18,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<DistritoDto>> GetDistByProvDesc(string prov);
         Task<string> GetDistchave(string dist);
         DistritoDto GetDistByChave(string distchave);
+        Task<string> GetDistByStamp(string distchave);
     }
 }

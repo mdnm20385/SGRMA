@@ -72,8 +72,20 @@ namespace SGRMA.Api.Controllers
             }
             catch (Exception ex)
             {
-                rsp.Status = false;
-                rsp.Msg = ex.Message;
+                if (rsp!=null)
+                {
+                    rsp.Status = false;
+                    rsp.Msg = ex.Message;
+                }
+                else
+                {
+                     rsp = new BLL.Servico.PaginationResponse<List<RecenDto>>(0,null,0,0)
+                     {
+                         Status = false,
+                         Msg = ex.Message
+                     };
+                }
+                
             }
             return Ok(rsp);
         }

@@ -227,5 +227,12 @@ namespace SGRMA.BLL.Servico
                 return provDto;
             }
         }
+
+        public async Task<string> GetProvByStamp(string provchave)
+        {
+            var qry = $"select * from prov where lTrim(rTrim(provchave))='{provchave}'";
+            var contratoDt = await _provRepository.GetDataTable(qry);
+            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["descricao"].ToString();
+        }
     }
 }

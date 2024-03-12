@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
+using SGRMA.BLL.Servico;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using System;
@@ -47,6 +48,24 @@ namespace SGRMA.Api.Controllers
             {
                 rsp.Status = true;
                 rsp.Value = await _distService.GetMaxCodigo(provchave);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+        [HttpGet]
+        [Route("GetDistByStamp")]
+        public async Task<IActionResult> GetDistByStamp(string distchave)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _distService.GetDistByStamp(distchave);
             }
             catch (Exception ex)
             {

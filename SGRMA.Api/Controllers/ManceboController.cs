@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using SGRMA.BLL.Servico;
 
 namespace SGRMA.Api.Controllers
 {
@@ -28,6 +29,26 @@ namespace SGRMA.Api.Controllers
             {
                 rsp.Status = true;
                 rsp.Value = await _manceboService.Lista();
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpGet]
+        [Route("CheckNumeroDocumento")]
+        public async Task<IActionResult> CheckNumeroDocumentos(string numdoc)
+        {
+            var rsp = new Response<bool>();
+            try
+            {
+                rsp.Status = true;
+                var test= await _manceboService.CheckNumeroDocumentos(numdoc);
+                rsp.Value = await _manceboService.CheckNumeroDocumentos(numdoc);
             }
             catch (Exception ex)
             {

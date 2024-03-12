@@ -207,9 +207,9 @@ namespace SGRMA.BLL.Servico
                 var result = await ConvertToPaginationManceboDto(manceboDt);
                 return  result;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -315,19 +315,28 @@ namespace SGRMA.BLL.Servico
             }
 
             var bi = numBi.Trim();
-            var bia = Convert.ToInt64(bi.Remove(12));
-            if (Convert.ToInt64(bi.Remove(12)) != bia)
+            if (bi.Length==13)
             {
-                resultado = false;
-            }else if (!list.Contains(bi.Substring(12).ToUpper()))
-            {
-                resultado = false;
+                var bia = Convert.ToInt64(bi.Remove(12));
+                if (Convert.ToInt64(bi.Remove(12)) != bia)
+                {
+                    resultado = false;
+                }
+                else if (!list.Contains(bi.Substring(12).ToUpper()))
+                {
+                    resultado = false;
+                }
+                else
+                {
+                    var bii = bi.Remove(12) + bi.Substring(12).ToUpper();
+                    resultado = true;
+                }
             }
             else
             {
-                var bii = bi.Remove(12) + bi.Substring(12).ToUpper();
-                resultado = true;
+                resultado = false;
             }
+            
 
             return resultado;
 
@@ -2313,6 +2322,13 @@ namespace SGRMA.BLL.Servico
             {
                 throw;
             }
+        }
+        
+        public async Task<bool> CheckNumeroDocumentos(string numdoc)
+        {
+            var qry = $"select numdoc from mancdoc where lTrim(rTrim(numdoc))='{numdoc}'";
+            var mancDt = await _mancdocRepository.GetDataTable(qry);
+            return mancDt.Rows.Count != 0;
         }
 
         private List<ManceboDto> GetManceboConvocadoPcs(DataTable manceboDt)

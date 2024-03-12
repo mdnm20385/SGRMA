@@ -239,6 +239,11 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-
+        public async Task<string> GetDistByStamp(string distchave)
+        {
+            var qry = $"select * from dist where lTrim(rTrim(distchave))='{distchave}'";
+            var contratoDt = await _distRepository.GetDataTable(qry);
+            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["descricao"].ToString();
+        }
     }
 }

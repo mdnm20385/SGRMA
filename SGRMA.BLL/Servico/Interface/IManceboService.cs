@@ -44,5 +44,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<ManceboDto>> GetConvocadoPcs(ManceboConvocacaoDto mancConvocacao);
         Task<List<ManceboDto>> GetControlIncorporacao(string prov, string turno, string sexo, string nivelAcademico, DateTime dataIncorpInicio, DateTime dataIncorpFim, bool intervaloAnos, string situacao);
         Task<ManceboDto> GetManceboDeclaracao(string nimNome);
+        Task<bool> CheckNumeroDocumentos(string numdoc);
     }
 }

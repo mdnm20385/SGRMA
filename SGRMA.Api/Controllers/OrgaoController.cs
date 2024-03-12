@@ -58,6 +58,25 @@ namespace SGRMA.Api.Controllers
         }
 
         [HttpGet]
+        [Route("GetOrgaoByStamp")]
+        public async Task<IActionResult> GetOrgaoByStamp(string orgaoStamp)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _orgaoService.GetOrgaoByStamp(orgaoStamp);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpGet]
         [Route("GetOrgao")]
         public async Task<IActionResult> GetOrgaos(string orgaoDescricao, int currentNumber, int pagesize)
         {

@@ -17,5 +17,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<PadDto>> GetPadByDistDesc(string dist);
         Task<string> GetPadchaveByPad(string pad);
         PadDto GetPadByChave(string recpadchave);
+        Task<string> GetPadByStamps(string padchave);
     }
 }

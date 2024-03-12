@@ -5,10 +5,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.DTO;
+using SGRMA.DTO.MenuCore;
 using SGRMA.Model;
+using SGRMA.Model.MenuCore;
 
 namespace SGRMA.BLL.Servico
 {
@@ -73,10 +76,10 @@ namespace SGRMA.BLL.Servico
             return menuList;
         }
 
+        
         private List<ImenuItemDto> GetImenuItem(int imenuStamp,string rolStamp)
         {
             var lista = new List<ImenuItemDto>();
-            //var qry = $"select * from IMenuItem where imenuStamp={imenuStamp}";
             var qry = $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'";
             var listaImenuItem =  _imenuRepository.GetDataTable(qry)!.Result;
             foreach (var listaMenu in listaImenuItem.AsEnumerable())
@@ -86,6 +89,65 @@ namespace SGRMA.BLL.Servico
                 imenuDto.Text = listaMenu["text"].ToString();
                 imenuDto.Icon = listaMenu["icon"].ToString();
                 imenuDto.RouterLink = listaMenu["routerLink"].ToString();
+                lista.Add(imenuDto);
+            }
+
+            return lista;
+        }
+
+        public async Task<List<NavDataDto>> ListaCoreMenu(string userchave, bool develop)
+        {
+            try
+            {
+                var qry = $"select * from usuar u join MenuRol mr on u.rolStamp=mr.rolStamp join IMenu im on mr.IMenuStamp=im.IMenuStamp where userchave='{userchave!.Trim()}'";
+                var listaMenu = await _imenuRepository.GetDataTable(qry);
+                var listaImenu = DataTableToListaCoreMenu(listaMenu,develop);
+
+                return listaImenu;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        private List<NavDataDto> DataTableToListaCoreMenu(DataTable listaMenus, bool develop)
+        {
+            var navDataList = new List<NavDataDto>();
+
+            foreach (var listaMenu in listaMenus.AsEnumerable())
+            {
+                var navDataDto = new NavDataDto();
+                navDataDto.Name = listaMenu["text"].ToString();
+                navDataDto.Url = listaMenu["routerLink"].ToString();
+                navDataDto.Icon= listaMenu["icon"].ToString();
+                if (navDataDto.Name!.Contains("Dashboard"))
+                {
+                    navDataDto.IconComponent = new IconComponentDto { Name = "cil-speedometer" };
+                    navDataDto.Badge = new BadgeDto { Color = "info" };
+                }
+                else
+                {
+                    //navDataDto.IconComponent = new IconComponentDto { Name = listaMenu["icon"].ToString() };
+                }
+
+                navDataDto.Children = GetNavDataItem(Convert.ToInt32(listaMenu["IMenuStamp"]), listaMenu["rolStamp"].ToString(),develop);
+                navDataList.Add(navDataDto);
+            }
+
+            return navDataList;
+        }
+
+        private List<NavDataItemDto> GetNavDataItem(int imenuStamp, string rolStamp,bool develop)
+        {
+            var lista = new List<NavDataItemDto>();
+            string qry = develop ? $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'" : $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}' and text<>'Menu'";
+            var listaNavDataItem = _imenuRepository.GetDataTable(qry)!.Result;
+            foreach (var listaMenu in listaNavDataItem.AsEnumerable())
+            {
+                var imenuDto = new NavDataItemDto();
+                imenuDto.Name = listaMenu["text"].ToString();
+                imenuDto.Url = listaMenu["routerLink"].ToString();
+                imenuDto.Icon = listaMenu["icon"].ToString();
                 lista.Add(imenuDto);
             }
 

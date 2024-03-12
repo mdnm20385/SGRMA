@@ -79,6 +79,25 @@ namespace SGRMA.Api.Controllers
         }
 
         [HttpGet]
+        [Route("GetProvByStamp")]
+        public async Task<IActionResult> GetProvByStamp(string provchave)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _provService.GetProvByStamp(provchave);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [HttpGet]
         [Route("GetProvchave")]
         public async Task<IActionResult> GetProvchaves(string prov)
         {

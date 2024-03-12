@@ -16,5 +16,6 @@ namespace SGRMA.BLL.Servico.Interface
         ProvDto GetProvDesc(string recenMorprov);
         Task<string> GetProvchaves(string prov);
         ProvDto GetProvByChave(string recprovchave);
+        Task<string> GetProvByStamp(string provchave);
     }
 }

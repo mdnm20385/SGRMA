@@ -184,6 +184,7 @@ ng g s Services/AntigoSistema
 
 ng g m Reutilizavel/Shared
 ng g s Reutilizavel/Utilidade
+ng g m Reutilizavel/CoreUi
 
 ng g c Components/Login
 ng g c Components/Layout
@@ -314,6 +315,71 @@ ng g c Components/Layout/Pages/TesteFormarray
 
 	
 ng g guard Reutilizavel/Guard/AuthGuard
+
+
+npm i @coreui/angular@4.4.9
+npm i @coreui/angular-chartjs@4.4.0
+npm i @coreui/icons@2.1.0
+npm i @coreui/icons-angular@4.4.7
+npm i @coreui/utils@2.0.0
+npm i ngx-scrollbar@11.0.0
+npm i font-awesome
+
+
+npm uninstall @coreui/angular@4.4.9
+npm uninstall @coreui/icons@3.0.1
+npm uninstall @coreui/icons-angular@4.4.7
+npm uninstall @coreui/angular-chartjs@4.4.7
+npm uninstall @coreui/utils@2.0.2
+
+
+ng g m dashboard
+ng g m dashboard-routing --flat
+ng g c dashboard --skip-tests --flat
+
+
+
+ng g m Components/Layout/LayoutDefault/LayoutDefault --flat
+ng g m Components/Layout/LayoutDefault/LayoutDefault-routing --flat
+ng g c Components/Layout/LayoutDefault/LayoutDefaultFooter --skip-tests
+ng g c Components/Layout/LayoutDefault/LayoutDefaultHeader --skip-tests
+ng g c Components/Layout/LayoutDefault/LayoutDefault  --skip-tests --flat
+
+
+ng g c Components/Home --skip-tests
+npm i ngx-bootstrap@10.3.0
+
+ng g m Components/login/login --flat
+ng g m Components/login/login-routing --flat
+
+
+git add .
+git commit -m "Limpeza do Codigo"
+git commit -m "Actualizacao Layout"
+git push -u origin main
+
+Funciona
+git push -u origin master
+
+git pull --rebase
+git push
+
+https://dev.to/prayatna/create-dynamic-nested-menu-items-in-angular-11hm
+https://dev.to/prayatna/create-dynamic-nested-menu-items-in-angular-11hm
+https://github.com/ColorlibHQ/AdminLTE/issues/2448
+
+https://github.com/search?q=breadcrumb+angular&type=repositories&s=updated&o=desc
+https://github.com/AhmedSamy16/05-Navbar-Angular/tree/master
+https://github.com/RahulBihan/breadcrumb-Angular
+https://github.com/Mikearaya/angular-breadcrumb
+https://github.com/theanuraggupta/Routing-In-Angular-with-Breadcrumb
+https://github.com/VamsiPendyala/mat-breadcrumb
+
+
+https://stackoverflow.com/questions/68233888/angular-how-to-create-a-dynamic-menu-in-angular-from-database-data-asp-net-co
+
+
+
 
 //Book for angular
 angularjswiki.com/angular/angular-material-icons-list-mat-icon-list
