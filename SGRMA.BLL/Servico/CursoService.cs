@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -38,46 +39,61 @@ namespace SGRMA.BLL.Servico
        
 
 
-        public async Task<PaginationResponse<List<CursoDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<CursoDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from curso where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
-
-                            select * from curso where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from curso where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from curso where descricao<>''
-
-                            select * from curso where descricao<>''
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from curso where descricao<>''
+                            order by codigo ";
                 }
 
-                var cursoDto = await _cursoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationCursoDto(cursoDto);
-                return await result;
+                //var cursoDto = await _cursoRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationCursoDto(cursoDto);
+                var cursoDt = await _cursoRepository.GetDataTable(qry);
+                var result = await GetCursDt(cursoDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<CursoDto>> GetCursDt(DataTable cursoDt)
+        {
+            var cursoList=new List<CursoDto>();
+            foreach (var dr in cursoDt.AsEnumerable())
+            {
+                var curso=GetCursoDr(dr);
+                cursoList.Add(curso);
+            }
+            return cursoList;
+        }
+
+        private CursoDto GetCursoDr(DataRow dr)
+        {
+            var curso = new CursoDto();
+            curso.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToDecimal(dr["codigo"]) : 0;
+            curso.Cursochave = dr["cursochave"].ToString();
+            curso.Descricao = dr["descricao"].ToString();
+            curso.Militar = Convert.ToBoolean(dr["militar"]);
+            return curso;
+        }
+
+        private async Task<PaginationResponse<List<CursoDto>>> GetCursoDto(DataTable cursoDt)
+        {
+            throw new NotImplementedException();
+        }
+
         private async Task<PaginationResponse<List<CursoDto>>> ConvertToPaginationCursoDto(DAL.Repository.PaginationResponse<List<Curso>> curso)
         {
             var data = GetConvertToCursoDto(curso.Data);

@@ -11,6 +11,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Editar(RolDto modelo);
         Task<bool> Eliminar(string id);
         Task<int> GetMaxCodigo();
-        Task<PaginationResponse<List<RolDto>>> GetFuncao(string nome, int currentNumber, int pagesize);
+        Task<List<RolDto>> GetFuncao(string nome);
     }
 }

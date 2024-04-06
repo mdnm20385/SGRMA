@@ -7,7 +7,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface IMensagemSmsService
     {
         Task<List<MensagemSmsDto>> Lista();
-        Task<PaginationResponse<List<MensagemSmsDto>>> Lista(string situacao, int currentNumber, int pagesize);
+        Task<List<MensagemSmsDto>> Lista(string situacao);
         Task<MensagemSmsDto> Criar(MensagemSmsDto modelo);
         Task<bool> Editar(MensagemSmsDto modelo);
         Task<bool> Eliminar(string id);

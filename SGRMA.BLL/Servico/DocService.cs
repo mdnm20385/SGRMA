@@ -47,46 +47,56 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<DocDto>>> Lista(string descricao,string tabela, int currentNumber, int pagesize)
+        public async Task<List<DocDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from docs where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-
-                            select * from docs where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from docs where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from docs
-
-                            select * from docs
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from docs
+                            order by codigo";
                 }
 
-                var docDto = await _docRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationDocDto(docDto);
-                return await result;
+                //var docDto = await _docRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationDocDto(docDto);
+                var docDt = await _docRepository.GetDataTable(qry);
+                var result = await GetDocDt(docDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<DocDto>> GetDocDt(DataTable docDt)
+        {
+            var docList=new List<DocDto>();
+            foreach (var dr in docDt.AsEnumerable())
+            {
+                var doc=GetDocDr(dr);
+                docList.Add(doc);
+            }
+            return docList;
+        }
+
+        private DocDto GetDocDr(DataRow dr)
+        {
+            var doc = new DocDto();
+            doc.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToInt32(dr["codigo"]) : 0;
+            doc.Descricao = dr["descricao"].ToString()!.Trim();
+            doc.Docchave = dr["docchave"].ToString()!.Trim();
+            doc.Bi = Convert.ToBoolean(dr["bi"]);
+            return doc;
+        }
+
         private async Task<PaginationResponse<List<DocDto>>> ConvertToPaginationDocDto(DAL.Repository.PaginationResponse<List<Doc>> doc)
         {
             var data = GetConvertToDocDto(doc.Data);

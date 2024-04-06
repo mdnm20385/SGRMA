@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SGRMA.DTO;
+using SGRMA.Model;
 
 namespace SGRMA.BLL.Servico.Interface
 {
@@ -14,13 +15,13 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Editar(ManceboDto modelo);
         Task<bool> Eliminar(string id);
         Task<PaginationResponse<List<ManceboDto>>> GetMancebos(string nimNome, int currentNumber, int pagesize);
-        Task<PaginationResponse<List<ManceboDto>>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao, DateTime dataInicio, DateTime dataFim, int currentNumber, int pagesize);
+        Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao, DateTime dataInicio, DateTime dataFim);
 
-        Task<PaginationResponse<List<ManceboDto>>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim, int currentNumber, int pagesize);
+        Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim);
         Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim);
 
         //Task<ManceboDto> Desmobilizacao(ManceboDto manceboDto);
-        Task<PaginationResponse<List<ManceboDto>>> GetRecrutaIncoporados(string nimNome, int currentNumber, int pagesize);
+        Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome);
         Task<bool> Desmobilizacao(ManceboDto manceboDto);
         Task<string> RemoverMancdoc(string mancdocchave);
         Task<string> RemoverFormacao(string formacchave);
@@ -32,7 +33,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<string> ConvocarManceboPcs(string prprov, string prdist, string prpadm, string prlocalid,string tipoconvocacao, DateTime dataApresentacao, string especialidade,string sessao, List<ManceboDto> mancebolist);
         Task<ManceboDto> GetConvocacaoDirectaPcs(string nimNome);
         Task<string> ConvocacaoDirectaManceboPcs(string tipoconvocacao, DateTime dataApresentacao, string especialidade, string sessao, ManceboDto mancebo);
-        Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist, string prpadm, string prlocalid, DateTime dataNascInicio, DateTime dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, DateTime dataRealizPcsInicio, DateTime dataRealizPcsFim, bool intervaloData);
+        Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist, string prpadm, string prlocalid, string dataNascInicio, string dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, string dataRealizPcsInicio, string dataRealizPcsFim, bool intervaloData);
         Task<List<PicDto>> GetConvocacaoIncorporacao(ConvocacaoIncorpDto convocacaoIncorp);
         Task<string> ConvocacaoIncorporacaoMancebo(string especialidade, string destino, string cib, string turno,string sessao, List<PicDto> picList);
         Task<ManceboDto> GetConvocacaoDirectaIncorporacao(string nimNome);
@@ -40,10 +41,19 @@ namespace SGRMA.BLL.Servico.Interface
         Task<ManceboDto> GetIncorporarMancebo(string nimNome);
 
         Task<string> IncorporarMancebo(string situacao, DateTime anoincorp, string centronstrucaobasica, string sessao,ManceboDto mancebo);
-        Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia);
+        Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia,string dataOcorrencia);
         Task<List<ManceboDto>> GetConvocadoPcs(ManceboConvocacaoDto mancConvocacao);
-        Task<List<ManceboDto>> GetControlIncorporacao(string prov, string turno, string sexo, string nivelAcademico, DateTime dataIncorpInicio, DateTime dataIncorpFim, bool intervaloAnos, string situacao);
-        Task<ManceboDto> GetManceboDeclaracao(string nimNome);
+        Task<List<ManceboDto>> GetControlIncorporacao(string prov, string turno, string sexo, string nivelAcademico, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos, string situacao);
+        Task<List<ManceboDto>> GetManceboDeclaracao(string nimNome);
         Task<bool> CheckNumeroDocumentos(string numdoc);
+        Task<ManceboDto> GetManceb(long nim);
+        Task<List<List<ManceboPcs>>> RelatorioListaMancebosProntoClassificars(string cprm, string sexo, string dataRecencInicio, string dataRecenFim, bool intervaloAnos);
+        Task<List<List<ManceboPcs>>> EditalPcsPorDistrito(string prov, string dist, string postoadmin, string localid, string sexo, string dataApresInicio, string dataApresFim, bool intervaloAnos);
+        Task<List<List<ManceboPcs>>> EditalPcsProvincias(string prov, string sexo, string dataApresInicio, string dataApresFim, bool intervaloAnos);
+        Task<List<List<ManceboPcs>>> RelatorioListaMancebosProntoIncorporars(string cprm, string sexo, string dataRecencInicio, string dataRecenFim, bool intervaloAnos);
+        Task<List<List<ManceboPcs>>> EditalIncorporacaoPorDistritos(string cprm, string dist, string postoadmin, string localid, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos, string turno, string nivelAcademico, string destino);
+        Task<List<List<ManceboPcs>>> EditalIncorporacaoPorProvincias(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos, string turno, string nivelAcademico, string destino);
+        Task<List<List<ManceboPcs>>> EstatisticaIncorporacaoPorEspecialidade(string cprm, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos);
+        Task<List<List<ManceboPcs>>> RelatorioListaMancebosInaptos(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos);
     }
 }

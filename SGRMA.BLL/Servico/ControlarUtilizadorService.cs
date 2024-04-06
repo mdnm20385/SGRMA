@@ -54,19 +54,15 @@ namespace SGRMA.BLL.Servico
                 throw new TaskCanceledException(ex.Message);
             }
         }
-        
 
-        public async Task<List<ManceboDto>> GetManceboListas(string data, string contador, string userchave,string dataInicio,string dataFim, string descricaoEvento)
+
+        public async Task<List<ManceboDto>> GetManceboListas(string userchave, string descricaoEvento, string contador, string data)
         {
-            var qCriouData = Convert.ToDateTime(data); 
+            var qCriouData = Convert.ToDateTime(data);
             var _contador = Convert.ToInt32(contador);
-            var _dataInicio = Convert.ToDateTime(dataInicio);
-            var _dataFim = Convert.ToDateTime(dataFim);
-            //var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{_dataInicio:yyyy/MM/dd}') and convert(datetime,'{_dataFim:yyyy/MM/dd}')";
             var qryUser = $"select login from usuar where userchave='{userchave!.Trim()}'";
             var userDt = _usuarRepository.GetDataTable(qryUser).Result;
             var loginUser = userDt.Rows[0]["login"].ToString()!.Trim();
-            //var qry = $"select top {_contador} * from mancebo where qcriou ='{loginUser}' and {periodo}";
 
             var periodo = string.Empty;
             var qry = string.Empty;
@@ -81,7 +77,7 @@ namespace SGRMA.BLL.Servico
                 periodo = $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{qCriouData:yyyy/MM/dd}') and convert(datetime,'{qCriouData:yyyy/MM/dd}')";
                 qry = $@"select top {_contador} * from mancebo m join pics p on m.mancchave=p.mancchave where {periodo}  and lTrim(rTrim(p.qalterou))='{loginUser}'";
             }
-            
+
             var mancDt = _menuRepository.GetDataTable(qry).Result;
             var mancList = GetManceboList(mancDt);
             return mancList;
@@ -115,20 +111,26 @@ namespace SGRMA.BLL.Servico
             var login = dt.Rows[0]["login"].ToString()!.Trim();
             
             var qryList = string.Empty;
+            var controloDt = new DataTable();
 
             if (controlo.Trim() == "Inserir FIRM".Trim())
             {
                 var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
                 qryList = $@"select '' as obsevacao,count(qcriou) as contador,CONVERT(date,qcdatahora,103) as data  from mancebo where {periodo} and lTrim(rTrim(qcriou))='{login}' and situacao='Pronto a Classificar' group by CONVERT(date,qcdatahora,103) order by data";
+                controloDt = _menuRepository.GetDataTable(qryList).Result;
             }
             else if (controlo.Trim() == "Inserir PCS".Trim())
             {
                 var periodo = $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
                 qryList = $@"select '' as obsevacao,count(p.qalterou) as contador,CONVERT(date,p.qadatahora,103) as data  from mancebo m join pics p on m.mancchave=p.mancchave where {periodo} and situacao in ('Pronto a Incorporar','Inapto','Aguarda Classificação') and lTrim(rTrim(p.qalterou))='{login}' group by CONVERT(date,p.qadatahora,103) order by data";
+                controloDt = _menuRepository.GetDataTable(qryList).Result;
             }
-
-            var controloDt = _menuRepository.GetDataTable(qryList).Result;
-
+            else
+            {
+                //controloDt = _menuRepository.GetDataTable(qryList).Result;
+                return null;
+            }
+            
             var mancList = GetManceboLista(controloDt, controlo);
 
 

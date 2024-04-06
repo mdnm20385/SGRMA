@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -22,6 +23,9 @@ namespace SGRMA.BLL.Servico
         private readonly IGenericRepository<Manclingua> _manclinguaRepository;
         private readonly IGenericRepository<Mancfam> _mancfamRepository;
         private readonly IGenericRepository<Pic> _picRepository;
+        private readonly IGenericRepository<Prov> _provRepository;
+        private readonly IGenericRepository<Dist> _distRepository;
+        private readonly IGenericRepository<Pad> _padRepository;
         private readonly IMapper _mapper;
         private readonly IPaisService _paisService;
         private readonly IProvService _provService;
@@ -35,7 +39,7 @@ namespace SGRMA.BLL.Servico
         private readonly INivelService _nivelService;
 
 
-        public ManceboService(IGenericRepository<Mancebo> manceboRepository, IMapper mapper, IProvService provService, IDistritoService distritoService, IPostoAdministrativoService padService, ILocalidService localidService, IDocService docService, ISitService sitService, ICursoService cursoService, IUnidadeService unidadeService, IPaisService paisService, INivelService nivelService, IGenericRepository<Mancdoc> mancdocRepository, IGenericRepository<Formac> formacRepository, IGenericRepository<Manclingua> manclinguaRepository, IGenericRepository<Mancfam> mancfamRepository, IGenericRepository<Pic> picRepository)
+        public ManceboService(IGenericRepository<Mancebo> manceboRepository, IMapper mapper, IProvService provService, IDistritoService distritoService, IPostoAdministrativoService padService, ILocalidService localidService, IDocService docService, ISitService sitService, ICursoService cursoService, IUnidadeService unidadeService, IPaisService paisService, INivelService nivelService, IGenericRepository<Mancdoc> mancdocRepository, IGenericRepository<Formac> formacRepository, IGenericRepository<Manclingua> manclinguaRepository, IGenericRepository<Mancfam> mancfamRepository, IGenericRepository<Pic> picRepository, IGenericRepository<Prov> provRepository, IGenericRepository<Dist> distRepository, IGenericRepository<Pad> padRepository)
         {
             _manceboRepository = manceboRepository;
             _mapper = mapper;
@@ -54,6 +58,9 @@ namespace SGRMA.BLL.Servico
             _manclinguaRepository = manclinguaRepository;
             _mancfamRepository = mancfamRepository;
             _picRepository = picRepository;
+            _provRepository = provRepository;
+            _distRepository = distRepository;
+            _padRepository = padRepository;
         }
 //        public async Task<List<ManceboDto>> Lista()
 //        {
@@ -184,7 +191,7 @@ namespace SGRMA.BLL.Servico
                         qry = $@"
                                 select count(*) from mancebo where lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'
 
-                                select * from mancebo where lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'
+                                select * from mancebo where lower(lTrim(rTrim(nome))) like '%{nimNome.ToLower().Trim()}%'
                                 order by nim 
                                 OFFSET {skip} rows FETCH NEXT {take} rows only";
                     }
@@ -214,15 +221,10 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<ManceboDto>>> GetRecrutaIncoporados(string nimNome, int currentNumber, int pagesize)
+        public async Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
 
@@ -230,53 +232,51 @@ namespace SGRMA.BLL.Servico
                 {
                     if (CheckIntOrString(nimNome))
                     {
-                        qry = $@"
-                                select count(*) from mancebo where nim ={nimNome} and lTrim(rTrim(situacao))='Recruta Incorporado'
-
-                                select * from mancebo where nim ={nimNome} and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim 
-                                OFFSET {skip} rows FETCH NEXT {take} rows only";
+                        qry = $@"select * from mancebo where nim ={nimNome} and lTrim(rTrim(situacao))='Recruta Incorporado'
+                                order by nim";
                     }else if (CheckBi(nimNome))
                     {
-                        qry = $@"
-                                select count(*) from mancebo where lTrim(rTrim(bi))='{nimNome.Trim()}' and lTrim(rTrim(situacao))='Recruta Incorporado'
-
-                                select * from mancebo where lTrim(rTrim(bi))='{nimNome.Trim()}' and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim 
-                                OFFSET {skip} rows FETCH NEXT {take} rows only";
+                        qry = $@"select * from mancebo where lTrim(rTrim(bi))='{nimNome.Trim()}' and lTrim(rTrim(situacao))='Recruta Incorporado'
+                                order by nim ";
                     }
                     else
                     {
-                        qry = $@"
-                                select count(*) from mancebo where lTrim(rTrim(nome)) like '%{nimNome.Trim()}%' and lTrim(rTrim(situacao))='Recruta Incorporado'
-
-                                select * from mancebo where lTrim(rTrim(nome)) like '%{nimNome.Trim()}%' and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim 
-                                OFFSET {skip} rows FETCH NEXT {take} rows only";
+                        qry = $@"select * from mancebo where lower(lTrim(rTrim(nome))) like '%{nimNome.ToLower().Trim()}%' and lTrim(rTrim(situacao))='Recruta Incorporado'
+                                order by nim ";
                     }
                 }
                 else
                 {
-                    qry = $@"
-                            select count(*) from mancebo where lTrim(rTrim(situacao))='Recruta Incorporado'
-
-                            select * from mancebo where lTrim(rTrim(situacao))='Recruta Incorporado'
-                            order by nim 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from mancebo where lTrim(rTrim(situacao))='Recruta Incorporado'
+                            order by nim ";
                 }
 
 
 
 
 
-                var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationManceboDto(manceboDt);
-                return await result;
+                //var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationManceboDto(manceboDt);
+                var manceboDt = await _manceboRepository.GetDataTable(qry);
+                var result = await GetManceboDataTab(manceboDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
+        }
+
+        private async Task<List<ManceboDto>> GetManceboDataTab(DataTable manceboDt)
+        {
+            var manceboList=new List<ManceboDto>();
+            foreach (var dr in manceboDt.AsEnumerable())
+            {
+                var mancebo = GetManceboDt(dr);
+                manceboList.Add(mancebo);
+            }
+
+            return manceboList;
         }
 
 
@@ -345,18 +345,13 @@ namespace SGRMA.BLL.Servico
 
 
 
-        public async Task<PaginationResponse<List<ManceboDto>>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao,
-            DateTime dataInicio, DateTime dataFim, int currentNumber, int pagesize)
+        public async Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao,
+            DateTime dataInicio, DateTime dataFim)
         {
 
             try
             {
                 #region Query
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
 
                 var cond = string.Empty;
@@ -386,39 +381,45 @@ namespace SGRMA.BLL.Servico
                 var dataFi = Convert.ToDateTime(dataFim);
                 var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
 
-                var qry = $@"
-                      select count(*) from mancebo m where {cond} and {periodo} and lTrim(rTrim(situacao)) ='{situacao.Trim()}'
+                var qry = $@"select * from mancebo m where {cond} and {periodo} and lTrim(rTrim(situacao))='{situacao.Trim()}'
+                   order by nome";
+                
+                var manceboDt=_manceboRepository.GetDataTable(qry).Result;
 
-                   select * from mancebo m where {cond} and {periodo} and lTrim(rTrim(situacao))='{situacao.Trim()}'
-                   order by nim 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
-
-                var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationManceboDto(manceboDt);
+               
+                var result = GetManceboLista(manceboDt);
                 return await result;
 
 
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
 
         }
 
-        public async Task<PaginationResponse<List<ManceboDto>>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim,
-            int currentNumber, int pagesize)
+        private async Task<List<ManceboDto>> GetManceboLista(DataTable manceboDt)
+        {
+            var listMancebos = new List<ManceboDto>();
+            var total = manceboDt.Rows.Count;
+
+            foreach (DataRow mancebo in manceboDt.Rows)
+            {
+                var manceboDto = GetManceboDt(mancebo);
+                listMancebos.Add(manceboDto);
+            }
+            return listMancebos;
+        }
+
+        
+
+        public async Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim)
         {
             try
             {
                 #region Query
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
 
                 var cond = string.Empty;
 
@@ -433,20 +434,16 @@ namespace SGRMA.BLL.Servico
                     cond = cond + $" and centro=1 and lTrim(rTrim(situacao))='{tipoSituacao.Trim()}'";
                 }
 
-                //var dataIni = Convert.ToDateTime();
-                //var dataFi = Convert.ToDateTime();
                 cond = cond + $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
                 
-                var qry = $@"
-                      select count(*) from mancebo m inner join pics p on m.mancchave=p.mancchave where {cond}
+                var qry = $@"select * from mancebo m inner join pics p on m.mancchave=p.mancchave where {cond}
+                   order by m.nome";
 
-                   select * from mancebo m inner join pics p on m.mancchave=p.mancchave where {cond}
-                   order by m.nome 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
-
-                var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationManceboDto(manceboDt);
-                return await result;
+                //var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationManceboDto(manceboDt);
+                var manceboDt = await _manceboRepository.GetDataTable(qry);
+                var result =await CompilidoRefratario(manceboDt);
+                return  result;
 
                 #endregion
             }
@@ -454,6 +451,18 @@ namespace SGRMA.BLL.Servico
             {
                 throw;
             }
+        }
+
+        private async Task<List<ManceboDto>> CompilidoRefratario(DataTable manceboDt)
+        {
+            var manceboList= new List<ManceboDto>();
+            foreach (var dr in manceboDt.AsEnumerable())
+            {
+                var mancebo = GetManceboDt(dr);
+                manceboList.Add(mancebo);
+            }
+
+            return manceboList;
         }
 
         public async Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim)
@@ -1185,8 +1194,9 @@ namespace SGRMA.BLL.Servico
             manc.Mancfam = GetMancfam(mancebo.Mancchave);
             return manc;
         }
-
         
+       
+
         public async Task<bool> Desmobilizacao(ManceboDto modelo)
         {
             try
@@ -1428,13 +1438,13 @@ namespace SGRMA.BLL.Servico
                 condicao = condicao + $"";
             }
 
-            if (manceboConvocacao.IntervaloAnos)
+            if (manceboConvocacao.IntervaloAnos && manceboConvocacao.DataNascInicio!= "undefined" && manceboConvocacao.DataNascFim != "undefined")
             {
-                condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio.Year} and year(datanasc) <={manceboConvocacao.DataNascFim.Year}";
+                condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio} and year(datanasc) <={manceboConvocacao.DataNascFim}";
             }
-            else
+            else if(manceboConvocacao.DataNascInicio != "undefined")
             {
-                condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio.Year}";
+                condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio}";
             }
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Curso))
@@ -1524,7 +1534,6 @@ namespace SGRMA.BLL.Servico
                             pic.Qcdatahora = DateTime.Now;
                             pic.Qalterou = "";
                             pic.Qadatahora = DateTime.Now;
-                            pic.Mancchave = manceboDto.Mancchave;
                             pic.Nim = manceboDto.Nim;
                             pic.Nome = manceboDto.Nome;
                             pic.Centro = false;
@@ -1534,6 +1543,9 @@ namespace SGRMA.BLL.Servico
                             pic.Especialdad = especialidade;
 
 
+                            var manc=await GetManceboConvoc(manceboDto);
+                            pic.Mancchave = manc.Mancchave;
+
                             pic.Prprov = prprov;
                             pic.Codprprov = _provService.GetProvDesc(prprov).Codprov;
 
@@ -1542,10 +1554,10 @@ namespace SGRMA.BLL.Servico
                                 pic.Prdist = prdist;
                                 pic.Codprdist = _distritoService.GetDistDesc(prdist).Coddist;
                             }
-                            else if (!string.IsNullOrEmpty(manceboDto.Prdist))
+                            else if (!string.IsNullOrEmpty(manc.Prdist))
                             {
-                                pic.Prdist = manceboDto.Prdist;
-                                pic.Codprdist = _distritoService.GetDistDesc(manceboDto.Prdist).Coddist;
+                                pic.Prdist = manc.Prdist;
+                                pic.Codprdist = _distritoService.GetDistDesc(manc.Prdist).Coddist;
                             }
 
                             if (!string.IsNullOrEmpty(prpadm))
@@ -1553,10 +1565,10 @@ namespace SGRMA.BLL.Servico
                                 pic.Prpadm = prpadm;
                                 pic.Codprpadm = _padService.GetPadDesc(prpadm).Codpad;
                             }
-                            else if (!string.IsNullOrEmpty(manceboDto.Prpadm))
+                            else if (!string.IsNullOrEmpty(manc.Prpadm))
                             {
-                                pic.Prpadm = manceboDto.Prpadm;
-                                pic.Codprpadm = _padService.GetPadDesc(manceboDto.Prpadm).Codpad;
+                                pic.Prpadm = manc.Prpadm;
+                                pic.Codprpadm = _padService.GetPadDesc(manc.Prpadm).Codpad;
                             }
                             else
                             {
@@ -1568,10 +1580,10 @@ namespace SGRMA.BLL.Servico
                                 pic.Prlocalid = prlocalid;
                                 pic.Codprlocalid = _localidService.GetLocalidDesc(prlocalid).Codlocalid;
                             }
-                            else if (!string.IsNullOrEmpty(manceboDto.Prlocalid))
+                            else if (!string.IsNullOrEmpty(manc.Prlocalid))
                             {
-                                pic.Prlocalid = manceboDto.Prlocalid;
-                                pic.Codprlocalid = _localidService.GetLocalidDesc(manceboDto.Prlocalid).Codlocalid;
+                                pic.Prlocalid = manc.Prlocalid;
+                                pic.Codprlocalid = _localidService.GetLocalidDesc(manc.Prlocalid).Codlocalid;
                             }
                             else
                             {
@@ -1581,7 +1593,7 @@ namespace SGRMA.BLL.Servico
                             var result = await _picRepository.Criar(pic);
                             if (result != null)
                             {
-                                var manceboEncontrado = await _manceboRepository.Obter(u => u.Mancchave == manceboDto.Mancchave);
+                                var manceboEncontrado = await _manceboRepository.Obter(u => u.Mancchave == manc.Mancchave);
                                 manceboEncontrado.Situacao = "Conscrito";
                                 var manceboModelo = _mapper.Map<Mancebo>(manceboEncontrado);
                                 bool resultMancebo = await _manceboRepository.Editar(manceboModelo);
@@ -1610,6 +1622,14 @@ namespace SGRMA.BLL.Servico
             }
 
 
+        }
+
+        private async Task<ManceboDto> GetManceboConvoc(ManceboDto manceboDto)
+        {
+            var qry = $"select * from mancebo where nim={manceboDto.Nim}";
+            var mancDt =await _manceboRepository.GetDataTable(qry);
+            var dt = mancDt.Rows[0];
+           return GetManceboDt(dt);
         }
 
         public async Task<ManceboDto> GetConvocacaoDirectaPcs(string nimNome)
@@ -1760,9 +1780,9 @@ namespace SGRMA.BLL.Servico
             
         }
 
-        public async Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist,string prpadm, string prlocalid, DateTime dataNascInicio,
-            DateTime dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, DateTime dataRealizPcsInicio,
-            DateTime dataRealizPcsFim, bool intervaloData)
+        public async Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist,string prpadm, string prlocalid, string dataNascInicio,
+            string dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, string dataRealizPcsInicio,
+            string dataRealizPcsFim, bool intervaloData)
         {
             string cond = string.Empty;
 
@@ -1791,20 +1811,30 @@ namespace SGRMA.BLL.Servico
 
             if (intervaloAnos)
             {
-                cond = cond + $" and year(datanasc) >={dataNascInicio.Year} and year(datanasc) <={dataNascFim.Year}";
+                cond = cond + $" and year(datanasc) >={dataNascInicio} and year(datanasc) <={dataNascFim}";
             }
             else
             {
-                cond = cond + $" and year(datanasc) ={dataNascInicio.Year}";
+                cond = cond + $" and year(datanasc) ={dataNascInicio}";
             }
 
             if (intervaloData)
             {
-                cond = cond + $" and convert(datetime, convert(varchar(10), dataReal, 102)) >= convert(datetime,'{dataRealizPcsInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), dataReal, 102)) <= convert(datetime,'{dataRealizPcsFim:yyyy/MM/dd}')";
+                if (!string.IsNullOrEmpty(dataRealizPcsInicio) && !string.IsNullOrEmpty(dataRealizPcsFim))
+                {
+                    var dataRealizPcsIn = Convert.ToDateTime(dataRealizPcsInicio);
+                    var dataRealizPcsFi = Convert.ToDateTime(dataRealizPcsFim);
+
+                    cond = cond + $" and convert(datetime, convert(varchar(10), dataReal, 102)) >= convert(datetime,'{dataRealizPcsIn:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), dataReal, 102)) <= convert(datetime,'{dataRealizPcsFi:yyyy/MM/dd}')";
+                }
             }
             else
             {
-                cond = cond + $" and convert(datetime, convert(varchar(10), dataReal, 102)) = convert(datetime,'{dataRealizPcsInicio:yyyy/MM/dd}')";
+                if (!string.IsNullOrEmpty(dataRealizPcsInicio))
+                {
+                    var dataRealizPcsIn = Convert.ToDateTime(dataRealizPcsInicio);
+                    cond = cond + $" and convert(datetime, convert(varchar(10), dataReal, 102)) = convert(datetime,'{dataRealizPcsIn:yyyy/MM/dd}')";
+                }
             }
 
             if (!string.IsNullOrEmpty(nivelAcademico))
@@ -1818,8 +1848,11 @@ namespace SGRMA.BLL.Servico
                     cond = cond + $" and niveltec='{nivelAcademico.Trim()}'";
                 }
             }
-            
-            var qry = $@"select  pics.cprm,sum(iif(sexo='M',1,0)) as MM, sum(iif(sexo='F',1,0)) as FF, 0 as M2, 0 as F2
+
+
+
+
+                var qry = $@"select  pics.cprm,sum(iif(sexo='M',1,0)) as MM, sum(iif(sexo='F',1,0)) as FF, 0 as M2, 0 as F2
                       from pics inner join mancebo on pics.mancchave=mancebo.mancchave inner join psicot on pics.picschave=psicot.picschave  inner join orient on orient.picschave=pics.picschave
                       where pics.cprm='{prprov.Trim()}' {cond} and situacao='Pronto a Incorporar' and centro=0
                       group by pics.cprm";
@@ -2151,10 +2184,11 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia)
+        public async Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia,string dataOcorrencia)
         {
-            var ano = DateTime.Now.ToString("yyyy-MM-dd");
-            var ocorrenciaDt = await _manceboRepository.GetDataTable($"select mancebo.nim,mancebo.nome,ocorrencias.mancchave from mancebo join ocorrencias on mancebo.mancchave=ocorrencias.mancchave where ocorrencias.datainicio<'{ano}' and ocorrencias.descricao='{tipoocorrencia.Trim()}'");
+            //var ano = DateTime.Now.ToString("yyyy-MM-dd");
+            var qry = $"select mancebo.nim,mancebo.nome,ocorrencias.mancchave from mancebo join ocorrencias on mancebo.mancchave=ocorrencias.mancchave where ocorrencias.datainicio<='{dataOcorrencia}' and ocorrencias.descricao='{tipoocorrencia.Trim()}'";
+            var ocorrenciaDt = await _manceboRepository.GetDataTable(qry);
             var manceboDto =  GetOcorrencia(ocorrenciaDt);
             return manceboDto;
         }
@@ -2211,13 +2245,13 @@ namespace SGRMA.BLL.Servico
                 condicao = condicao + $"";
             }
 
-            if (manceboConvocacao.IntervaloAnos)
+            if (manceboConvocacao.IntervaloAnos && manceboConvocacao.DataNascInicio != "undefined" && manceboConvocacao.DataNascFim != "undefined")
             {
-                condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio.Year} and year(datanasc) <={manceboConvocacao.DataNascFim.Year}";
+                condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio} and year(datanasc) <={manceboConvocacao.DataNascFim}";
             }
-            else
+            else if(manceboConvocacao.DataNascInicio != "undefined")
             {
-                condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio.Year}";
+                condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio}";
             }
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Curso))
@@ -2241,8 +2275,8 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<List<ManceboDto>> GetControlIncorporacao(string prov, string turno, string sexo, string nivelAcademico, DateTime dataIncorpInicio,
-            DateTime dataIncorpFim, bool intervaloAnos, string situacao)
+        public async Task<List<ManceboDto>> GetControlIncorporacao(string prov, string turno, string sexo, string nivelAcademico, string dataIncorpInicio,
+            string dataIncorpFim, bool intervaloAnos, string situacao)
         {
             var cond = string.Empty;
             if (!string.IsNullOrEmpty(situacao))
@@ -2272,14 +2306,14 @@ namespace SGRMA.BLL.Servico
             {
                 cond = cond + $" and niveltec='{nivelAcademico.Trim()}'";
             }
-
-            if (intervaloAnos)
+            
+            if (intervaloAnos && dataIncorpInicio != "undefined" && !string.IsNullOrEmpty(dataIncorpInicio) && dataIncorpFim != "undefined" && !string.IsNullOrEmpty(dataIncorpFim))
             {
-                cond = cond + $" and convert(datetime, convert(varchar(10), anoincorp, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), anoincorp, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
+                cond = cond + $" and year(anoincorp) >={dataIncorpInicio} and year(anoincorp) <={dataIncorpFim}";
             }
-            else
+            else if (!string.IsNullOrEmpty(dataIncorpInicio) && dataIncorpInicio != "undefined")
             {
-                cond = cond + $" and convert(datetime, convert(varchar(10), anoincorp, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
+                cond = cond + $" and year(anoincorp) ={dataIncorpInicio}";
             }
 
             var qry = $"select nim,nome,cprm,mancchave from mancebo where  {cond}";
@@ -2289,33 +2323,15 @@ namespace SGRMA.BLL.Servico
 
         }
 
-        public async Task<ManceboDto> GetManceboDeclaracao(string nimNome)
+        public async Task<List<ManceboDto>> GetManceboDeclaracao(string nimNome)
         {
-            ManceboDto manceboDto;
             try
             {
-                if (!string.IsNullOrEmpty(nimNome))
-                {
-                    var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
-                    var qry = "select * from mancebo where " + cond;
-                    var manceboDt = await _manceboRepository.GetDataTable(qry);
-                    manceboDto = ConvertDataTableToManceboDto(manceboDt);
-
-                    if (manceboDto.Nome != null)
-                    {
-                        return manceboDto;
-                    }
-                    else
-                    {
-                        return null;
-                    }
-
-
-                }
-                else
-                {
-                    return null;
-                }
+                var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
+                var qry = "select * from mancebo where " + cond;
+                var manceboDt = await _manceboRepository.GetDataTable(qry);
+                var manceboDto = await GetMancDeclaracao(manceboDt);
+                return manceboDto;
 
             }
             catch
@@ -2323,13 +2339,841 @@ namespace SGRMA.BLL.Servico
                 throw;
             }
         }
-        
+
+        private async Task<List<ManceboDto>> GetMancDeclaracao(DataTable manceboDt)
+        {
+            var manclist=new List<ManceboDto>();
+            foreach (var dr in manceboDt.AsEnumerable())
+            {
+                var manc = GetManceboDt(dr);
+                manclist.Add(manc);
+            }
+            return manclist;
+        }
+
         public async Task<bool> CheckNumeroDocumentos(string numdoc)
         {
             var qry = $"select numdoc from mancdoc where lTrim(rTrim(numdoc))='{numdoc}'";
             var mancDt = await _mancdocRepository.GetDataTable(qry);
             return mancDt.Rows.Count != 0;
         }
+
+        public async Task<ManceboDto> GetManceb(long nim)
+        {
+            ManceboDto manceboDto;
+            try
+            {
+                var qry = $"select * from mancebo where nim like '%{nim}%'";
+                var manceboDt = await _manceboRepository.GetDataTable(qry);
+                manceboDto = await GetManceboDataTable(manceboDt);
+
+                return manceboDto.Nome != null ? manceboDto : null;
+
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<List<ManceboPcs>>> RelatorioListaMancebosProntoClassificars(string cprm, string sexo, string dataRecencInicio,
+            string dataRecenFim, bool intervaloAnos)
+        {
+            try
+            {
+                #region Relatorio de Lista de Mancebos ProntoClassificar
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                if (intervaloAnos)
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataRecencInicio:yyyy/MM/dd}') and convert(datetime,'{dataRecenFim:yyyy/MM/dd}')";
+                }
+                else
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) = '{dataRecencInicio:yyyy/MM/dd}'";
+                }
+
+                cond += $" and cprm='{cprm.Trim()}' ORDER BY nome,prpadm";
+                var qry = $"select nim,UPPER(nome) as nome,convert(varchar(10),datanasc,120) as datanasc,sexo,cprm,prprov, prdist,prpadm,prlocalid,situacao from mancebo where situacao='Pronto a Classificar' and prpadm <> ''" + cond;
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboProntoClassificar(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<List<ManceboPcs>>> EditalPcsPorDistrito(string prov, string dist, string postoadmin, string localid, string sexo,
+            string dataApresInicio, string dataApresFim, bool intervaloAnos)
+        {
+            #region Edital PCS Por Distrito
+            var manceboPcsList = new List<List<ManceboPcs>>();
+
+            try
+            {
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(prov))
+                {
+                    cond += $" and pics.cprm='{prov.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(dist))
+                {
+                    cond += $" and pics.prdist='{dist.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(postoadmin))
+                {
+                    cond += $" and pics.prpadm='{postoadmin.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(localid))
+                {
+                    cond += $" and pics.prlocalid='{localid.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                var periodo = string.Empty;
+
+                if (intervaloAnos)
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) between convert(datetime,'{dataApresInicio:yyyy/MM/dd}') and convert(datetime,'{dataApresFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataApresInicio))
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) = convert(datetime,'{dataApresInicio:yyyy/MM/dd}')";
+                }
+
+                var condicao = cond + $" and {periodo} ORDER BY (pics.nome)";
+                var qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,datapres,pics.prpadm,mancebo.sexo,mancebo.prprov,mancebo.prdist,mancebo.prlocalid,datapres from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'" + condicao;
+
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboPcs(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+
+                return manceboPcsList;
+            }
+            catch
+            {
+                throw;
+            }
+
+            #endregion
+            
+        }
+
+        public async Task<List<List<ManceboPcs>>> EditalPcsProvincias(string prov, string sexo, string dataApresInicio, string dataApresFim,
+            bool intervaloAnos)
+        {
+            #region Edital de PCS Por Provincias
+
+            try
+            {
+                var cond = string.Empty;
+                string qry;
+                var manceboPcsList = new List<List<ManceboPcs>>();
+
+                if (!string.IsNullOrEmpty(prov))
+                {
+                    if (prov.Contains("Zamb"))
+                    {
+                        cond += $" and pics.cprm='Zambezia'";
+                    }
+                    else
+                    {
+                        cond += $" and pics.cprm='{prov.Trim()}'";
+                    }
+
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                var periodo = string.Empty;
+
+                if (intervaloAnos)
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) between convert(datetime,'{dataApresInicio:yyyy/MM/dd}') and convert(datetime,'{dataApresFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataApresInicio))
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) = convert(datetime,'{dataApresInicio:yyyy/MM/dd}')";
+                }
+
+                if (!string.IsNullOrEmpty(prov))
+                {
+                    var qry1 = $"select provchave from prov where descricao='{prov.Trim()}'";
+                    var provchaveDt = _provRepository.GetDataTable(qry1).Result;
+                    if (provchaveDt.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < provchaveDt.Rows.Count; i++)
+                        {
+                            var qry2 = $"select distchave,descricao from dist where provchave='{provchaveDt.Rows[i]["provchave"].ToString()!.Trim()}'";
+                            var distritoDt = _distRepository.GetDataTable(qry2).Result;
+                            if (distritoDt.Rows.Count > 0)
+                            {
+                                for (int k = 0; k < distritoDt.Rows.Count; k++)
+                                {
+                                    var dist = distritoDt.Rows[k]["distchave"].ToString()!.Trim();
+                                    var qry3 = $"select padchave,pad from pad where distchave='{dist}'";
+                                    var postoAdminDt = _padRepository.GetDataTable(qry3).Result;
+                                    if (postoAdminDt.Rows.Count > 0)
+                                    {
+                                        for (int j = 0; j < postoAdminDt.Rows.Count; j++)
+                                        {
+                                            var condicao = cond + $" and pics.prdist='{distritoDt.Rows[k]["descricao"].ToString()!.Trim()}' and pics.prpadm='{postoAdminDt.Rows[j]["pad"].ToString()!.Trim()}' and {periodo}  ORDER BY (pics.nome)";
+                                            qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,mancebo.sexo,datapres,mancebo.prprov,mancebo.prdist,mancebo.prlocalid,pics.cprm,pics.prdist,pics.prpadm from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'" + condicao;
+                                            var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                                            if (mancDt.Rows.Count>0)
+                                            {
+                                                var retorno = await GetManceboPcs(mancDt);
+                                                manceboPcsList.Add(retorno);
+                                            }
+                                        
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+            
+                return manceboPcsList;
+            }
+            catch 
+            {
+                throw;
+            }
+
+            #endregion
+        }
+
+        public async Task<List<List<ManceboPcs>>> RelatorioListaMancebosProntoIncorporars(string cprm, string sexo, string dataRecencInicio, string dataRecenFim,
+            bool intervaloAnos)
+        {
+            try
+            {
+                #region Relatorio de Lista de Mancebos Pronto a Incorporar
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    cond += $" and m.cprm='{cprm.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+                
+                if (intervaloAnos)
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataRecencInicio:yyyy/MM/dd}') and convert(datetime,'{dataRecenFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataRecencInicio))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) = convert(datetime,'{dataRecencInicio:yyyy/MM/dd}')";
+                }
+
+
+
+                var qry = "select m.nim,UPPER(m.nome) as nome,convert(varchar(10),datanasc,120) as datanasc,niveltec,sexo,m.cprm,m.prprov, m.prdist,m.prpadm,m.prlocalid,situacao from mancebo m inner join pics p on m.mancchave=p.mancchave where situacao='Pronto a Incorporar'" + cond;
+
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboProntoIncorporar(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+
+        }
+
+        public async Task<List<List<ManceboPcs>>> EditalIncorporacaoPorDistritos(string cprm, string dist, string postoadmin, string localid, string sexo,
+            string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos, string turno, string nivelAcademico,
+            string destino)
+        {
+            try
+            {
+                #region Edital de Incorporacao Por Distrito
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    cond += $" and pics.cprm='{cprm.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(dist))
+                {
+                    cond += $" and pics.prdist='{dist.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(postoadmin))
+                {
+                    cond += $" and pics.prpadm='{postoadmin.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(localid))
+                {
+                    cond += $" and pics.prlocalid='{localid.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(turno))
+                {
+                    cond += $" and turno='{turno.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(nivelAcademico))
+                {
+                    if (nivelAcademico.Trim() == "NIVEL BASICO".Trim())
+                    {
+                        cond += " and niveltec in ('5ª Classe','6ª Classe','7ª Classe','8ª Classe','9ª Classe','10ª Classe','11ª Classe')";
+                    }
+                    else
+                    {
+                        cond += $" and niveltec='{nivelAcademico.Trim()}'";
+                    }
+                }
+                
+
+                if (intervaloAnos)
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), anoincorp, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataIncorpInicio))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
+                }
+
+                if (!string.IsNullOrEmpty(destino))
+                {
+                    cond += $" and destino='{destino.Trim()}'";
+                }
+
+                var qry = $"select situacao, pics.nim,UPPER(pics.nome) as nome,pics.cprm,pics.prdist,pics.prpadm,cibm,UPPER(destino) as destino,turno,mpadm,mlocalid,morquart,morncasa,pics.especialdad from mancebo inner join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado'" + cond;
+
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboIncorporacao(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<List<ManceboPcs>>> EditalIncorporacaoPorProvincias(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim,
+            bool intervaloAnos, string turno, string nivelAcademico, string destino)
+        {
+            try
+            {
+                #region Edital de Incorporacao Por Provincia
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    if (cprm.Contains("Zamb"))
+                    {
+                        cond += $" and pics.cprm='Zambezia'";
+                    }
+                    else
+                    {
+                        cond += $" and pics.cprm='{cprm.Trim()}'";
+                    }
+
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (sexo == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (sexo == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(nivelAcademico))
+                {
+                    if (nivelAcademico.Trim() == "NIVEL BASICO".Trim())
+                    {
+                        cond += " and niveltec in ('5ª Classe','6ª Classe','7ª Classe','8ª Classe','9ª Classe','10ª Classe','11ª Classe')";
+                    }
+                    else
+                    {
+                        cond += $" and niveltec='{nivelAcademico.Trim()}'";
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(turno))
+                {
+                    cond += $" and turno='{turno.Trim()}'";
+                }
+
+                if (!string.IsNullOrEmpty(destino))
+                {
+                    cond += $" and destino='{destino.Trim()}'";
+                }
+                
+
+
+                var periodo = string.Empty;
+
+                if (Convert.ToBoolean(intervaloAnos))
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), anoincorp, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), anoincorp, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataIncorpInicio))
+                {
+                    periodo = $"convert(datetime, convert(varchar(10), anoincorp, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
+                }
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    var qry1 = $"select provchave from prov where descricao='{cprm.Trim()}'";
+                    var provchaveDt = _provRepository.GetDataTable(qry1).Result;
+                    if (provchaveDt.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < provchaveDt.Rows.Count; i++)
+                        {
+                            var qry2 = $"select distchave,descricao from dist where provchave='{provchaveDt.Rows[i]["provchave"].ToString()!.Trim()}'";
+                            var distritoDt = _distRepository.GetDataTable(qry2).Result;
+                            if (distritoDt.Rows.Count > 0)
+                            {
+                                for (int k = 0; k < distritoDt.Rows.Count; k++)
+                                {
+                                    var qry3 = $"select padchave,pad from pad where distchave='{distritoDt.Rows[k]["distchave"].ToString()!.Trim()}'";
+                                    var postoAdminDt = _padRepository.GetDataTable(qry3).Result;
+                                    if (postoAdminDt.Rows.Count > 0)
+                                    {
+                                        for (int j = 0; j < postoAdminDt.Rows.Count; j++)
+                                        {
+                                            string edital = "Edital de Convocacao Para Incorporação Por Província";
+
+                                            var condicao = cond + $" and pics.prdist='{distritoDt.Rows[k]["descricao"].ToString()!.Trim()}' and pics.prpadm='{postoAdminDt.Rows[j]["pad"].ToString()!.Trim()}' and {periodo} ORDER BY (pics.nome)";
+                                            var qry = $"select situacao, pics.nim,UPPER(pics.nome) as nome,pics.cprm,pics.prdist,pics.prpadm,cibm,UPPER(destino) as destino,turno,mpadm,mlocalid,morquart,morncasa,pics.especialdad from mancebo inner join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado' {condicao}";
+                                            var mancDt = _manceboRepository.GetDataTable(qry).Result;
+
+                                            if (mancDt.Rows.Count > 0)
+                                            {
+                                                var retorno = await GetManceboIncorporacao(mancDt);
+                                                manceboPcsList.Add(retorno);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<List<ManceboPcs>>> EstatisticaIncorporacaoPorEspecialidade(string cprm, string dataIncorpInicio, string dataIncorpFim,
+            bool intervaloAnos)
+        {
+            try
+            {
+                #region Estatistica de Incorporacao Por Especialidade
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    if (cprm.Contains("Zamb"))
+                    {
+                        cond += $" and pics.cprm='Zambezia'";
+                    }
+                    else
+                    {
+                        cond += $" and pics.cprm='{cprm.Trim()}'";
+                    }
+
+                }
+
+                if (Convert.ToBoolean(intervaloAnos))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataIncorpInicio))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
+                }
+
+                var con = $"select pics.prprov,pics.prdist,pics.prpadm,pics.prlocalid, especialdad,iif(sexo='M',count(sexo),0) as Masculino, iif(sexo='F',count(sexo),0) as Feminino from mancebo join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado' {cond} group by pics.prprov,pics.prdist,pics.prlocalid,pics.prpadm,especialdad,sexo";
+                var qry = $"select  prprov,prdist,prpadm,prlocalid,especialdad,sum(Masculino) as Masculinos,sum(Feminino) as Femininos from({con}) as tmp group by  prprov,prdist,prlocalid,prpadm,especialdad";
+
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboEstatisticaIncorporacaoPorEspecialidade(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+                
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<List<ManceboPcs>>> RelatorioListaMancebosInaptos(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim,
+            bool intervaloAnos)
+        {
+            try
+            {
+                #region Relatorio de Lista de Mancebos Inaptos
+
+                var manceboPcsList = new List<List<ManceboPcs>>();
+                var cond = string.Empty;
+
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    if (cprm.Contains("Zamb"))
+                    {
+                        cond += $" and cprm='Zambezia'";
+                    }
+                    else
+                    {
+                        cond += $" and cprm='{cprm.Trim()}'";
+                    }
+
+                }
+
+                if (!string.IsNullOrEmpty(sexo))
+                {
+                    if (cprm == @"Masculino")
+                    {
+                        cond += $" and sexo='M'";
+                    }
+                    else if (cprm == @"Feminino")
+                    {
+                        cond += $" and sexo='F'";
+                    }
+                }
+
+                if (Convert.ToBoolean(intervaloAnos))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), qcdatahora, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
+                }
+                else if (!string.IsNullOrEmpty(dataIncorpInicio))
+                {
+                    cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
+                }
+
+                var qry = $"select nim,UPPER(nome) as nome,convert(varchar(10),datanasc,120) as datanasc,sexo,cprm,prprov, prdist,prpadm,prlocalid,situacao,cprm from mancebo where situacao='Inapto'" + cond;
+
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                if (mancDt.Rows.Count > 0)
+                {
+                    var retorno = await GetManceboInaptos(mancDt);
+                    manceboPcsList.Add(retorno);
+                }
+
+                return manceboPcsList;
+                #endregion
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        private async Task<List<ManceboPcs>> GetManceboInaptos(DataTable mancDt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in mancDt.AsEnumerable())
+            {
+                var mancPcs = GetMancInaptos(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+
+        private async Task<List<ManceboPcs>> GetManceboEstatisticaIncorporacaoPorEspecialidade(DataTable mancDt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in mancDt.AsEnumerable())
+            {
+                var mancPcs = GetMancEstatisticaIncorporacaoPorEspecialidade(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+
+        private async Task<List<ManceboPcs>> GetManceboIncorporacao(DataTable mancDt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in mancDt.AsEnumerable())
+            {
+                var mancPcs = GetMancIncorporacao(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+
+
+        private async Task<List<ManceboPcs>> GetManceboProntoIncorporar(DataTable dt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in dt.AsEnumerable())
+            {
+                var mancPcs = GetMancProntoIncorporar(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+        private async Task<List<ManceboPcs>> GetManceboProntoClassificar(DataTable dt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in dt.AsEnumerable())
+            {
+                var mancPcs = GetMancProntoClassificar(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+
+        private async Task<List<ManceboPcs>> GetManceboPcs(DataTable dt)
+        {
+            var listaMancebo = new List<ManceboPcs>();
+            foreach (var dr in dt.AsEnumerable())
+            {
+                var mancPcs= GetMancPcs(dr);
+                listaMancebo.Add(mancPcs);
+            }
+            return listaMancebo;
+        }
+
+        private ManceboPcs GetMancProntoClassificar(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = Convert.ToInt64(item["nim"]);
+            manc.Nome = item["nome"].ToString();
+            manc.Datanasc = Convert.ToDateTime(item["datanasc"]);
+            manc.Sexo = item["sexo"].ToString();
+            manc.Cprm = item["cprm"].ToString();
+            manc.Situacao = item["situacao"].ToString();
+            manc.Prprov = item["prprov"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString();
+            manc.Prlocalid = item["prlocalid"].ToString();
+            return manc;
+        }
+        
+        private ManceboPcs GetMancProntoIncorporar(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = Convert.ToInt64(item["nim"]);
+            manc.Nome = item["nome"].ToString();
+            manc.Datanasc = Convert.ToDateTime(item["datanasc"]);
+            manc.Niveltec = item["niveltec"].ToString();
+            manc.Sexo = item["sexo"].ToString();
+            manc.Cprm = item["cprm"].ToString();
+            manc.Prprov = item["prprov"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString();
+            manc.Prlocalid = item["prlocalid"].ToString();
+            manc.Situacao = item["situacao"].ToString();
+            return manc;
+        }
+        private ManceboPcs GetMancPcs(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = Convert.ToInt64(item["nim"]);
+            manc.Nome = item["nome"].ToString();
+            manc.Datanasc = Convert.ToDateTime(item["datanasc"]);
+            manc.Sexo = item["sexo"].ToString();
+            manc.Datapres = Convert.ToDateTime(item["datapres"]);
+            manc.Cprm = item["cprm"].ToString();
+            manc.Centro = item["centro"].ToString();
+            manc.Situacao = item["situacao"].ToString();
+            manc.Prprov = item["prprov"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString(); 
+            manc.Prlocalid = item["prlocalid"].ToString();
+            return manc;
+        }
+        private ManceboPcs GetMancIncorporacao(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = Convert.ToInt64(item["nim"]);
+            manc.Nome = item["nome"].ToString();
+            manc.Cprm = item["cprm"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString();
+            manc.Cibm = item["cibm"].ToString();
+            manc.Destino = item["destino"].ToString();
+            manc.Turno = item["turno"].ToString();
+            manc.Mpadm = item["mpadm"].ToString();
+            manc.Mlocalid = item["Mlocalid"].ToString();
+            manc.Morquart = item["morquart"].ToString();
+            manc.Morncasa = item["morncasa"].ToString();
+            manc.Especialdad = item["especialdad"].ToString();
+            manc.Situacao = item["situacao"].ToString();
+
+            
+            return manc;
+        }
+        
+
+        private ManceboPcs GetMancEstatisticaIncorporacaoPorEspecialidade(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Prprov = item["prprov"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString();
+            manc.Prlocalid = item["prlocalid"].ToString();
+            manc.Especialdad = item["especialdad"].ToString();
+            manc.Masculinos = Convert.ToInt32(item["Masculinos"]);
+            manc.Femininos = Convert.ToInt32(item["Femininos"]);
+            return manc;
+        }
+
+        private ManceboPcs GetMancInaptos(DataRow item)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = Convert.ToInt64(item["nim"]);
+            manc.Nome = item["nome"].ToString();
+            manc.Datanasc = Convert.ToDateTime(item["datanasc"]);
+            manc.Sexo = item["sexo"].ToString();
+            manc.Cprm = item["cprm"].ToString();
+            manc.Prprov = item["prprov"].ToString();
+            manc.Prdist = item["prdist"].ToString();
+            manc.Prpadm = item["prpadm"].ToString();
+            manc.Prlocalid = item["prlocalid"].ToString();
+            manc.Situacao = item["situacao"].ToString();
+            return manc;
+        }
+        private string GetSexo(string delegado)
+        {
+            if (!string.IsNullOrEmpty(delegado))
+            {
+                var qry = $"select * from usuar where username='{delegado.Trim()}'";
+                var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                var sexo = mancDt.Rows[0].Field<string>("sexo");
+                return sexo;
+            }
+            else
+            {
+                return "";
+            }
+        }
+
+
+        private async Task<ManceboDto> GetManceboDataTable(DataTable manceboDt)
+        {
+            var listMancebos = new List<ManceboDto>();
+            var total = manceboDt.Rows.Count;
+
+            foreach (DataRow mancebo in manceboDt.Rows)
+            {
+                var manceboDto = GetManceboDtDr(mancebo);
+                listMancebos.Add(manceboDto);
+            }
+
+            return listMancebos.Count > 0 ? listMancebos[0] : null;
+            
+        }
+
+
 
         private List<ManceboDto> GetManceboConvocadoPcs(DataTable manceboDt)
         {
@@ -2397,103 +3241,238 @@ namespace SGRMA.BLL.Servico
 
         private ManceboDto ConvertDataTableToManceboDto(DataTable table)
         {
-            var manceboDto = new ManceboDto();
+            var manceboDtoList = new List<ManceboDto>();
+            var manceboDto=new ManceboDto();
             foreach (DataRow item in table.Rows)
             {
-                manceboDto.Codmanc = !string.IsNullOrEmpty(item["codmanc"].ToString()) ? Convert.ToDecimal(item["codmanc"]) : 0;
-                manceboDto.Mancchave = item["mancchave"].ToString();
-                manceboDto.Cprm = item["cprm"].ToString();
-                manceboDto.Nome = item["nome"].ToString();
-                manceboDto.Sexo = item["sexo"].ToString();
-                manceboDto.Altura = item["altura"].ToString();
-                manceboDto.Estcivil = item["estcivil"].ToString();
-                manceboDto.Peso = !string.IsNullOrEmpty(item["peso"].ToString()) ? Convert.ToDecimal(item["peso"]) : 0;
-                manceboDto.Pai = item["pai"].ToString();
-                manceboDto.Mae = item["mae"].ToString();
-                manceboDto.Filhos = !string.IsNullOrEmpty(item["filhos"].ToString()) ? Convert.ToDecimal(item["filhos"]) : 0;
-                manceboDto.Calcado = item["calcado"].ToString();
-                manceboDto.Nim = Convert.ToInt64(item["nim"]);
-                manceboDto.Idadincorp = !string.IsNullOrEmpty(item["idadincorp"].ToString()) ? Convert.ToDecimal(item["idadincorp"]) : 0;
-                manceboDto.Volunt = item["volunt"].ToString()!=null && Convert.ToBoolean(item["volunt"]);
-                manceboDto.Anoincorp = item["anoincorp"].ToString();
-                manceboDto.Encfamil = !string.IsNullOrEmpty(item["encfamil"].ToString()) ? Convert.ToDecimal(item["encfamil"]) : 0;
-                manceboDto.Tipconvoc = item["tipconvoc"].ToString();
-                manceboDto.Obsidade = !string.IsNullOrEmpty(item["obsidade"].ToString()) ? Convert.ToDecimal(item["obsidade"]) : 0;
-                manceboDto.Datanasc = Convert.ToDateTime(item["datanasc"]);
-                manceboDto.Recens = item["recens"].ToString();
-                manceboDto.Mpais = item["mpais"].ToString();
-                manceboDto.Codmpais = !string.IsNullOrEmpty(item["codmpais"].ToString()) ? Convert.ToDecimal(item["codmpais"]) : 0;
-                manceboDto.Mprov = item["mprov"].ToString();
-                manceboDto.Codmprov = !string.IsNullOrEmpty(item["codmprov"].ToString()) ? Convert.ToDecimal(item["codmprov"]) : 0;
-                manceboDto.Mdist = item["mdist"].ToString();
-                manceboDto.Codmdist = !string.IsNullOrEmpty(item["codmdist"].ToString()) ? Convert.ToDecimal(item["codmdist"]) : 0;
-                manceboDto.Mpadm = item["mpadm"].ToString();
-                manceboDto.Codmpadm = !string.IsNullOrEmpty(item["codmpadm"].ToString()) ? Convert.ToDecimal(item["codmpadm"]) : 0;
-                manceboDto.Mlocalid = item["mlocalid"].ToString();
-                manceboDto.Codmlocalid = !string.IsNullOrEmpty(item["codmlocalid"].ToString()) ? Convert.ToDecimal(item["codmlocalid"]) : 0;
-                manceboDto.Npais = item["npais"].ToString();
-                manceboDto.Codnpais = !string.IsNullOrEmpty(item["codnpais"].ToString()) ? Convert.ToDecimal(item["codnpais"]) : 0;
-                manceboDto.Nprov = item["nprov"].ToString();
-                manceboDto.Codnprov = !string.IsNullOrEmpty(item["codnprov"].ToString()) ? Convert.ToDecimal(item["codnprov"]) : 0;
-                manceboDto.Ndist = item["ndist"].ToString();
-                manceboDto.Codndist = !string.IsNullOrEmpty(item["codndist"].ToString()) ? Convert.ToDecimal(item["codndist"]) : 0;
-                manceboDto.Npadm = item["npadm"].ToString();
-                manceboDto.Codnpadm = !string.IsNullOrEmpty(item["codnpadm"].ToString()) ? Convert.ToDecimal(item["codnpadm"]) : 0;
-                manceboDto.Nlocalid = item["nlocalid"].ToString();
-                manceboDto.Codnlocalid = !string.IsNullOrEmpty(item["codnlocalid"].ToString()) ? Convert.ToDecimal(item["codnlocalid"]) : 0;
-                manceboDto.Prpais = item["prpais"].ToString();
-                manceboDto.Codprpais = !string.IsNullOrEmpty(item["codprpais"].ToString()) ? Convert.ToDecimal(item["codprpais"]) : 0;
-                manceboDto.Prprov = item["prprov"].ToString();
-                manceboDto.Codprprov = !string.IsNullOrEmpty(item["codprprov"].ToString()) ? Convert.ToDecimal(item["codprprov"]) : 0;
-                manceboDto.Prdist = item["prdist"].ToString();
-                manceboDto.Codprdist = !string.IsNullOrEmpty(item["codprdist"].ToString()) ? Convert.ToDecimal(item["codprdist"]) : 0;
-                manceboDto.Prpadm = item["prpadm"].ToString();
-                manceboDto.Codprpadm = !string.IsNullOrEmpty(item["codprpadm"].ToString()) ? Convert.ToDecimal(item["codprpadm"]) : 0;
-                manceboDto.Prlocalid = item["prlocalid"].ToString();
-                manceboDto.Codprlocalid = !string.IsNullOrEmpty(item["codprlocalid"].ToString()) ? Convert.ToDecimal(item["codprlocalid"]) : 0;
-                manceboDto.Gruposang = item["gruposang"].ToString();
-                manceboDto.Morada = item["morada"].ToString();
-                manceboDto.Morquart = item["morquart"].ToString();
-                manceboDto.Morncasa = item["morncasa"].ToString();
-                manceboDto.Pais = item["pais"].ToString();
-                manceboDto.Nacional = item["nacional"].ToString();
-                manceboDto.Nascpd = item["nascpd"].ToString();
-                manceboDto.Codnpad = !string.IsNullOrEmpty(item["codnpad"].ToString()) ? Convert.ToDecimal(item["codnpad"]) : 0;
-                manceboDto.Nasclocalid = item["nasclocalid"].ToString();
-                manceboDto.Nascquart = item["nascquart"].ToString();
-                manceboDto.Telef = !string.IsNullOrEmpty(item["telef"].ToString()) ? Convert.ToDecimal(item["telef"]) : 0;
-                manceboDto.Email = item["email"].ToString();
-                manceboDto.Telef2 = !string.IsNullOrEmpty(item["telef2"].ToString()) ? Convert.ToDecimal(item["telef2"]) : 0;
-                manceboDto.Nuit = !string.IsNullOrEmpty(item["nuit"].ToString()) ? Convert.ToDecimal(item["nuit"]) : 0;
-                manceboDto.Situacao = item["situacao"].ToString();
-                manceboDto.Codsit = !string.IsNullOrEmpty(item["codsit"].ToString()) ? Convert.ToDecimal(item["codsit"]) : 0;
-                manceboDto.Niveltec = item["niveltec"].ToString();
-                manceboDto.Codnivel = !string.IsNullOrEmpty(item["codnivel"].ToString()) ? Convert.ToDecimal(item["codnivel"]) : 0;
-                manceboDto.Conjugue = item["conjugue"].ToString();
-                manceboDto.Bi = item["bi"].ToString();
-                manceboDto.Talao = item["talao"].ToString();
-                manceboDto.CeduloPessoal = item["ceduloPessoal"].ToString();
-                manceboDto.Gsangue = item["gsangue"].ToString();
-                manceboDto.Turno = item["turno"].ToString();
-                manceboDto.Cibm = item["cibm"].ToString();
-                manceboDto.Curso = item["curso"].ToString();
-                manceboDto.Codcprm = item["codcprm"].ToString();
-                manceboDto.Destino = item["destino"].ToString();
-                manceboDto.Opcaoanoincorporacao = item["opcaoanoincorporacao"].ToString();
-                manceboDto.OrgaoStamp = item["orgaoStamp"].ToString();
-                manceboDto.OrgaoDescricao = item["orgaoDescricao"].ToString();
-                manceboDto.UnidadeOrgaoStamp = item["unidadeOrgaoStamp"].ToString();
-                manceboDto.UnidadeDescricao = item["unidadeDescricao"].ToString();
-                manceboDto.Anodesmobilizacao = item["anodesmobilizacao"].ToString();
-                manceboDto.OrdemServico = item["ordemServico"].ToString();
-                manceboDto.UnidadeSen = item["unidadeSen"].ToString();
-                manceboDto.Patente = item["patente"].ToString();
-                manceboDto.EspecialidadeMilitar = item["especialidadeMilitar"].ToString();
-                manceboDto.Celula = item["celula"].ToString();
+                var manc = GetManceboDt(item);
+                manceboDtoList.Add(manc);
             }
 
-            return manceboDto;
+            if (manceboDtoList.Count > 0)
+            {
+                manceboDto = manceboDtoList[0];
+                return manceboDto;
+            }
+            else
+            {
+                return manceboDto;
+            }
+            
         }
+
+        private ManceboDto GetManceboDt(DataRow dr)
+        {
+
+            var manc = new ManceboDto();
+            manc.Codmanc = !string.IsNullOrEmpty(dr["codmanc"].ToString()) ? Convert.ToDecimal(dr["codmanc"]) : 0;
+            manc.Mancchave = dr["mancchave"].ToString();
+            manc.Cprm = dr["cprm"].ToString();
+            manc.Nome = dr["nome"].ToString();
+            manc.Sexo = dr["sexo"].ToString();
+            manc.Altura = dr["altura"].ToString();
+            manc.Estcivil = dr["estcivil"].ToString();
+            manc.Peso = !string.IsNullOrEmpty(dr["peso"].ToString()) ? Convert.ToDecimal(dr["peso"]) : 0;
+            manc.Pai = dr["pai"].ToString();
+            manc.Mae = dr["mae"].ToString();
+            manc.Filhos = !string.IsNullOrEmpty(dr["filhos"].ToString()) ? Convert.ToDecimal(dr["filhos"]) : 0;
+            manc.Calcado = dr["calcado"].ToString();
+            manc.Nim = Convert.ToInt64(dr["nim"]);
+            manc.Idadincorp = !string.IsNullOrEmpty(dr["idadincorp"].ToString()) ? Convert.ToDecimal(dr["idadincorp"]) : 0;
+            manc.Volunt = dr["volunt"].ToString() != null && Convert.ToBoolean(dr["volunt"]);
+            manc.Anoincorp = dr["anoincorp"].ToString();
+            manc.Encfamil = !string.IsNullOrEmpty(dr["encfamil"].ToString()) ? Convert.ToDecimal(dr["encfamil"]) : 0;
+            manc.Tipconvoc = dr["tipconvoc"].ToString();
+            manc.Obsidade = !string.IsNullOrEmpty(dr["obsidade"].ToString()) ? Convert.ToDecimal(dr["obsidade"]) : 0;
+            manc.Datanasc = Convert.ToDateTime(dr["datanasc"]);
+            manc.Qcriou = dr["qcriou"].ToString();
+            manc.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            manc.Qalterou = dr["qalterou"].ToString();
+            manc.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            manc.Recens = dr["recens"].ToString();
+            manc.Mpais = dr["mpais"].ToString();
+            manc.Codmpais = !string.IsNullOrEmpty(dr["codmpais"].ToString()) ? Convert.ToDecimal(dr["codmpais"]) : 0;
+            manc.Mprov = dr["mprov"].ToString();
+            manc.Codmprov = !string.IsNullOrEmpty(dr["codmprov"].ToString()) ? Convert.ToDecimal(dr["codmprov"]) : 0;
+            manc.Mdist = dr["mdist"].ToString();
+            manc.Codmdist = !string.IsNullOrEmpty(dr["codmdist"].ToString()) ? Convert.ToDecimal(dr["codmdist"]) : 0;
+            manc.Mpadm = dr["mpadm"].ToString();
+            manc.Codmpadm = !string.IsNullOrEmpty(dr["codmpadm"].ToString()) ? Convert.ToDecimal(dr["codmpadm"]) : 0;
+            manc.Mlocalid = dr["mlocalid"].ToString();
+            manc.Codmlocalid = !string.IsNullOrEmpty(dr["codmlocalid"].ToString()) ? Convert.ToDecimal(dr["codmlocalid"]) : 0;
+            manc.Npais = dr["npais"].ToString();
+            manc.Codnpais = !string.IsNullOrEmpty(dr["codnpais"].ToString()) ? Convert.ToDecimal(dr["codnpais"]) : 0;
+            manc.Nprov = dr["nprov"].ToString();
+            manc.Codnprov = !string.IsNullOrEmpty(dr["codnprov"].ToString()) ? Convert.ToDecimal(dr["codnprov"]) : 0;
+            manc.Ndist = dr["ndist"].ToString();
+            manc.Codndist = !string.IsNullOrEmpty(dr["codndist"].ToString()) ? Convert.ToDecimal(dr["codndist"]) : 0;
+            manc.Npadm = dr["npadm"].ToString();
+            manc.Codnpadm = !string.IsNullOrEmpty(dr["codnpadm"].ToString()) ? Convert.ToDecimal(dr["codnpadm"]) : 0;
+            manc.Nlocalid = dr["nlocalid"].ToString();
+            manc.Codnlocalid = !string.IsNullOrEmpty(dr["codnlocalid"].ToString()) ? Convert.ToDecimal(dr["codnlocalid"]) : 0;
+            manc.Prpais = dr["prpais"].ToString();
+            manc.Codprpais = !string.IsNullOrEmpty(dr["codprpais"].ToString()) ? Convert.ToDecimal(dr["codprpais"]) : 0;
+            manc.Prprov = dr["prprov"].ToString();
+            manc.Codprprov = !string.IsNullOrEmpty(dr["codprprov"].ToString()) ? Convert.ToDecimal(dr["codprprov"]) : 0;
+            manc.Prdist = dr["prdist"].ToString();
+            manc.Codprdist = !string.IsNullOrEmpty(dr["codprdist"].ToString()) ? Convert.ToDecimal(dr["codprdist"]) : 0;
+            manc.Prpadm = dr["prpadm"].ToString();
+            manc.Codprpadm = !string.IsNullOrEmpty(dr["codprpadm"].ToString()) ? Convert.ToDecimal(dr["codprpadm"]) : 0;
+            manc.Prlocalid = dr["prlocalid"].ToString();
+            manc.Codprlocalid = !string.IsNullOrEmpty(dr["codprlocalid"].ToString()) ? Convert.ToDecimal(dr["codprlocalid"]) : 0;
+            manc.Gruposang = dr["gruposang"].ToString();
+            manc.Morada = dr["morada"].ToString();
+            manc.Morquart = dr["morquart"].ToString();
+            manc.Morncasa = dr["morncasa"].ToString();
+            manc.Pais = dr["pais"].ToString();
+            manc.Nacional = dr["nacional"].ToString();
+            manc.Nascpd = dr["nascpd"].ToString();
+            manc.Codnpad = !string.IsNullOrEmpty(dr["codnpad"].ToString()) ? Convert.ToDecimal(dr["codnpad"]) : 0;
+            manc.Nasclocalid = dr["nasclocalid"].ToString();
+            manc.Nascquart = dr["nascquart"].ToString();
+            manc.Telef = !string.IsNullOrEmpty(dr["telef"].ToString()) ? Convert.ToDecimal(dr["telef"]) : 0;
+            manc.Email = dr["email"].ToString();
+            manc.Telef2 = !string.IsNullOrEmpty(dr["telef2"].ToString()) ? Convert.ToDecimal(dr["telef2"]) : 0;
+            manc.Nuit = !string.IsNullOrEmpty(dr["nuit"].ToString()) ? Convert.ToDecimal(dr["nuit"]) : 0;
+            manc.Situacao = dr["situacao"].ToString();
+            manc.Codsit = !string.IsNullOrEmpty(dr["codsit"].ToString()) ? Convert.ToDecimal(dr["codsit"]) : 0;
+            manc.Niveltec = dr["niveltec"].ToString();
+            manc.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
+            manc.Conjugue = dr["conjugue"].ToString();
+            manc.Bi = dr["bi"].ToString();
+            manc.Talao = dr["talao"].ToString();
+            manc.CeduloPessoal = dr["ceduloPessoal"].ToString();
+            manc.Gsangue = dr["gsangue"].ToString();
+            manc.Turno = dr["turno"].ToString();
+            manc.Cibm = dr["cibm"].ToString();
+            manc.Curso = dr["curso"].ToString();
+            manc.Codcprm = dr["codcprm"].ToString();
+            manc.Destino = dr["destino"].ToString();
+            manc.Opcaoanoincorporacao = dr["opcaoanoincorporacao"].ToString();
+            manc.OrgaoStamp = dr["orgaoStamp"].ToString();
+            manc.OrgaoDescricao = dr["orgaoDescricao"].ToString();
+            manc.UnidadeOrgaoStamp = dr["unidadeOrgaoStamp"].ToString();
+            manc.UnidadeDescricao = dr["unidadeDescricao"].ToString();
+            manc.Anodesmobilizacao = dr["anodesmobilizacao"].ToString();
+            manc.OrdemServico = dr["ordemServico"].ToString();
+            manc.UnidadeSen = dr["unidadeSen"].ToString();
+            manc.Patente = dr["patente"].ToString();
+            manc.EspecialidadeMilitar = dr["especialidadeMilitar"].ToString();
+            manc.Celula = dr["celula"].ToString();
+            //manc.Mancdoc = GetMancdoc(dr["mancchave"].ToString());
+            //manc.Formac = GetFormac(dr["mancchave"].ToString());
+            //manc.Manclingua = GetMancLingua(dr["mancchave"].ToString());
+            //manc.Mancfam = GetMancfam(dr["mancchave"].ToString());
+            return manc;
+
+        }
+
+        private ManceboDto GetManceboDtDr(DataRow dr)
+        {
+
+            var manc = new ManceboDto();
+            manc.Codmanc = !string.IsNullOrEmpty(dr["codmanc"].ToString()) ? Convert.ToDecimal(dr["codmanc"]) : 0;
+            manc.Mancchave = dr["mancchave"].ToString();
+            manc.Cprm = dr["cprm"].ToString();
+            manc.Nome = dr["nome"].ToString();
+            manc.Sexo = dr["sexo"].ToString();
+            manc.Altura = dr["altura"].ToString();
+            manc.Estcivil = dr["estcivil"].ToString();
+            manc.Peso = !string.IsNullOrEmpty(dr["peso"].ToString()) ? Convert.ToDecimal(dr["peso"]) : 0;
+            manc.Pai = dr["pai"].ToString();
+            manc.Mae = dr["mae"].ToString();
+            manc.Filhos = !string.IsNullOrEmpty(dr["filhos"].ToString()) ? Convert.ToDecimal(dr["filhos"]) : 0;
+            manc.Calcado = dr["calcado"].ToString();
+            manc.Nim = Convert.ToInt64(dr["nim"]);
+            manc.Idadincorp = !string.IsNullOrEmpty(dr["idadincorp"].ToString()) ? Convert.ToDecimal(dr["idadincorp"]) : 0;
+            manc.Volunt = dr["volunt"].ToString() != null && Convert.ToBoolean(dr["volunt"]);
+            manc.Anoincorp = dr["anoincorp"].ToString();
+            manc.Encfamil = !string.IsNullOrEmpty(dr["encfamil"].ToString()) ? Convert.ToDecimal(dr["encfamil"]) : 0;
+            manc.Tipconvoc = dr["tipconvoc"].ToString();
+            manc.Obsidade = !string.IsNullOrEmpty(dr["obsidade"].ToString()) ? Convert.ToDecimal(dr["obsidade"]) : 0;
+            manc.Datanasc = Convert.ToDateTime(dr["datanasc"]);
+            manc.Qcriou = dr["qcriou"].ToString();
+            manc.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            manc.Qalterou = dr["qalterou"].ToString();
+            manc.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            manc.Recens = dr["recens"].ToString();
+            manc.Mpais = dr["mpais"].ToString();
+            manc.Codmpais = !string.IsNullOrEmpty(dr["codmpais"].ToString()) ? Convert.ToDecimal(dr["codmpais"]) : 0;
+            manc.Mprov = dr["mprov"].ToString();
+            manc.Codmprov = !string.IsNullOrEmpty(dr["codmprov"].ToString()) ? Convert.ToDecimal(dr["codmprov"]) : 0;
+            manc.Mdist = dr["mdist"].ToString();
+            manc.Codmdist = !string.IsNullOrEmpty(dr["codmdist"].ToString()) ? Convert.ToDecimal(dr["codmdist"]) : 0;
+            manc.Mpadm = dr["mpadm"].ToString();
+            manc.Codmpadm = !string.IsNullOrEmpty(dr["codmpadm"].ToString()) ? Convert.ToDecimal(dr["codmpadm"]) : 0;
+            manc.Mlocalid = dr["mlocalid"].ToString();
+            manc.Codmlocalid = !string.IsNullOrEmpty(dr["codmlocalid"].ToString()) ? Convert.ToDecimal(dr["codmlocalid"]) : 0;
+            manc.Npais = dr["npais"].ToString();
+            manc.Codnpais = !string.IsNullOrEmpty(dr["codnpais"].ToString()) ? Convert.ToDecimal(dr["codnpais"]) : 0;
+            manc.Nprov = dr["nprov"].ToString();
+            manc.Codnprov = !string.IsNullOrEmpty(dr["codnprov"].ToString()) ? Convert.ToDecimal(dr["codnprov"]) : 0;
+            manc.Ndist = dr["ndist"].ToString();
+            manc.Codndist = !string.IsNullOrEmpty(dr["codndist"].ToString()) ? Convert.ToDecimal(dr["codndist"]) : 0;
+            manc.Npadm = dr["npadm"].ToString();
+            manc.Codnpadm = !string.IsNullOrEmpty(dr["codnpadm"].ToString()) ? Convert.ToDecimal(dr["codnpadm"]) : 0;
+            manc.Nlocalid = dr["nlocalid"].ToString();
+            manc.Codnlocalid = !string.IsNullOrEmpty(dr["codnlocalid"].ToString()) ? Convert.ToDecimal(dr["codnlocalid"]) : 0;
+            manc.Prpais = dr["prpais"].ToString();
+            manc.Codprpais = !string.IsNullOrEmpty(dr["codprpais"].ToString()) ? Convert.ToDecimal(dr["codprpais"]) : 0;
+            manc.Prprov = dr["prprov"].ToString();
+            manc.Codprprov = !string.IsNullOrEmpty(dr["codprprov"].ToString()) ? Convert.ToDecimal(dr["codprprov"]) : 0;
+            manc.Prdist = dr["prdist"].ToString();
+            manc.Codprdist = !string.IsNullOrEmpty(dr["codprdist"].ToString()) ? Convert.ToDecimal(dr["codprdist"]) : 0;
+            manc.Prpadm = dr["prpadm"].ToString();
+            manc.Codprpadm = !string.IsNullOrEmpty(dr["codprpadm"].ToString()) ? Convert.ToDecimal(dr["codprpadm"]) : 0;
+            manc.Prlocalid = dr["prlocalid"].ToString();
+            manc.Codprlocalid = !string.IsNullOrEmpty(dr["codprlocalid"].ToString()) ? Convert.ToDecimal(dr["codprlocalid"]) : 0;
+            manc.Gruposang = dr["gruposang"].ToString();
+            manc.Morada = dr["morada"].ToString();
+            manc.Morquart = dr["morquart"].ToString();
+            manc.Morncasa = dr["morncasa"].ToString();
+            manc.Pais = dr["pais"].ToString();
+            manc.Nacional = dr["nacional"].ToString();
+            manc.Nascpd = dr["nascpd"].ToString();
+            manc.Codnpad = !string.IsNullOrEmpty(dr["codnpad"].ToString()) ? Convert.ToDecimal(dr["codnpad"]) : 0;
+            manc.Nasclocalid = dr["nasclocalid"].ToString();
+            manc.Nascquart = dr["nascquart"].ToString();
+            manc.Telef = !string.IsNullOrEmpty(dr["telef"].ToString()) ? Convert.ToDecimal(dr["telef"]) : 0;
+            manc.Email = dr["email"].ToString();
+            manc.Telef2 = !string.IsNullOrEmpty(dr["telef2"].ToString()) ? Convert.ToDecimal(dr["telef2"]) : 0;
+            manc.Nuit = !string.IsNullOrEmpty(dr["nuit"].ToString()) ? Convert.ToDecimal(dr["nuit"]) : 0;
+            manc.Situacao = dr["situacao"].ToString();
+            manc.Codsit = !string.IsNullOrEmpty(dr["codsit"].ToString()) ? Convert.ToDecimal(dr["codsit"]) : 0;
+            manc.Niveltec = dr["niveltec"].ToString();
+            manc.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
+            manc.Conjugue = dr["conjugue"].ToString();
+            manc.Bi = dr["bi"].ToString();
+            manc.Talao = dr["talao"].ToString();
+            manc.CeduloPessoal = dr["ceduloPessoal"].ToString();
+            manc.Gsangue = dr["gsangue"].ToString();
+            manc.Turno = dr["turno"].ToString();
+            manc.Cibm = dr["cibm"].ToString();
+            manc.Curso = dr["curso"].ToString();
+            manc.Codcprm = dr["codcprm"].ToString();
+            manc.Destino = dr["destino"].ToString();
+            manc.Opcaoanoincorporacao = dr["opcaoanoincorporacao"].ToString();
+            manc.OrgaoStamp = dr["orgaoStamp"].ToString();
+            manc.OrgaoDescricao = dr["orgaoDescricao"].ToString();
+            manc.UnidadeOrgaoStamp = dr["unidadeOrgaoStamp"].ToString();
+            manc.UnidadeDescricao = dr["unidadeDescricao"].ToString();
+            manc.Anodesmobilizacao = dr["anodesmobilizacao"].ToString();
+            manc.OrdemServico = dr["ordemServico"].ToString();
+            manc.UnidadeSen = dr["unidadeSen"].ToString();
+            manc.Patente = dr["patente"].ToString();
+            manc.EspecialidadeMilitar = dr["especialidadeMilitar"].ToString();
+            manc.Celula = dr["celula"].ToString();
+            manc.Mancdoc = GetMancdoc(dr["mancchave"].ToString());
+            manc.Formac = GetFormac(dr["mancchave"].ToString());
+            manc.Manclingua = GetMancLingua(dr["mancchave"].ToString());
+            manc.Mancfam = GetMancfam(dr["mancchave"].ToString());
+            return manc;
+
+        }
+
 
         private ManceboDto ConvertDataTableToManceboDtoIncorp(DataTable table)
         {

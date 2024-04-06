@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _padService = padService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string distchave)
@@ -56,6 +59,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+
+        [Authorize]
         [HttpGet]
         [Route("GetPadByStamp")]
         public async Task<IActionResult> GetPadByStamp(string padchave)
@@ -75,6 +80,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetPad/{id}")]
         public async Task<IActionResult> GetPads(string id)
@@ -95,6 +101,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetPadByDist")]
         public async Task<IActionResult> GetPadByDists(string distchave)
@@ -113,7 +120,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetPadByDistDesc")]
         public async Task<IActionResult> GetPadByDistDescs(string dist)
@@ -132,7 +139,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetPadchaveByPad")]
         public async Task<IActionResult> GetPadchaveByPads(string pad)
@@ -150,7 +157,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] PadDto pad)
@@ -170,6 +177,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] PadDto pad)
@@ -189,7 +197,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

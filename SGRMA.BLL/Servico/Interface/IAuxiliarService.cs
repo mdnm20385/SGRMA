@@ -7,7 +7,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface IAuxiliarService
     {
         Task<List<AuxiliarDto>> Lista();
-        Task<PaginationResponse<List<AuxiliarDto>>> Lista(string descricao,string tabela, int currentNumber, int pagesize);
+        Task<List<AuxiliarDto>> Lista(string descricao,string tabela);
         Task<AuxiliarDto> Criar(AuxiliarDto modelo);
         Task<bool> Editar(AuxiliarDto modelo);
         Task<bool> Eliminar(string id);

@@ -36,46 +36,60 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<UnidadeDto>>> Lista(string descricao,string tipo, int currentNumber, int pagesize)
+        public async Task<List<UnidadeDto>> Lista(string descricao,string tipo)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from unidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tipo={tipo} and descricao<>''
-
-                            select * from unidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tipo={tipo} and descricao<>''
-                            order by codunid 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from unidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tipo={tipo} and descricao<>''
+                            order by codunid";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from unidade where tipo={tipo} and descricao<>''
-
-                            select * from unidade where tipo={tipo} and descricao<>''
-                            order by codunid 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from unidade where tipo={tipo} and descricao<>''
+                            order by codunid";
                 }
 
-                var unidadeDto = await _unidadeRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationUnidadeDto(unidadeDto);
-                return await result;
+                //var unidadeDto = await _unidadeRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationUnidadeDto(unidadeDto);
+                var unidadeDt = await _unidadeRepository.GetDataTable(qry);
+                var result = await GetUnidadeDr(unidadeDt);
+                return result;
             }
             catch(Exception e)
             {
                 throw new TaskCanceledException(e.Message);
             }
         }
-        
+
+        private async Task<List<UnidadeDto>> GetUnidadeDr(DataTable unidadeDt)
+        {
+            var unidadeList=new List<UnidadeDto>();
+            foreach (var dr in unidadeDt.AsEnumerable())
+            {
+                var unidade = GetUnidadeDtDr(dr);
+                unidadeList.Add(unidade);
+            }
+            return unidadeList;
+        }
+
+        private UnidadeDto GetUnidadeDtDr(DataRow dr)
+        {
+            var unidade = new UnidadeDto();
+            unidade.Codunid = !string.IsNullOrEmpty(dr["codunid"].ToString()) ? Convert.ToDecimal(dr["codunid"]) : 0;
+            unidade.Descricao = dr["Descricao"].ToString();
+            unidade.Tipo = !string.IsNullOrEmpty(dr["tipo"].ToString()) ? Convert.ToDecimal(dr["tipo"]) : 0;
+            unidade.Unidchave = dr["unidchave"].ToString();
+            return unidade;
+        }
+
+        private async Task<Task<PaginationResponse<List<UnidadeDto>>>> GetUnidadeDt(DataTable unidadeDt)
+        {
+            throw new NotImplementedException();
+        }
+
         private async Task<PaginationResponse<List<UnidadeDto>>> ConvertToPaginationUnidadeDto(DAL.Repository.PaginationResponse<List<Unidade>> unidade)
         {
             var data = GetConvertToUnidadeDto(unidade.Data);

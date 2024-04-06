@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Hosting;
-using System;
+﻿using System;
 using System.IO;
+using Microsoft.AspNetCore.Hosting;
 
 namespace SGRMA.Api.Reports.DevReport.Declaracao
 {
@@ -11,7 +11,7 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             InitializeComponent();
         }
 
-        public void ImprimirDeclaracaoMenorIdades(string nim, string nome,string designacaoEntidade, string ano,string cprm,string numeroDeclaracao, string localizaCprm, string nomeDelegado, string declaracao, string sexo, string nivelAcademico,string destino,bool militar,string patente,string utilizadorCprm, IWebHostEnvironment hostingEnvironment)
+        public void ImprimirDeclaracaoMenorIdades(string nim, string nome, string designacaoEntidade, string ano, string cprm, string numeroDeclaracao, string localizaCprm, string nomeDelegado, string declaracao, string sexo, string nivelAcademico, string destino, bool militar, string patente, string utilizadorCprm, IWebHostEnvironment hostingEnvironment)
         {
             txtRepublicaMocambique.Value = "REPÚBLICA DE MOÇAMBIQUE".ToUpper();
             string dataValido;
@@ -39,14 +39,14 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
                     txtCrm.Value = "Centro Provincial de Recrutamento e Mobilização de " + utilizadorCprm;
                     dataValido = utilizadorCprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
                 }
-                    
+
             }
             if (sexo == "Masculino")
             {
                 txtSexoDelegado.Value = "O Delegado".Trim();
                 txtGabineteDelegado.Value = "Gabinete do delegado".ToUpper();
             }
-            else if(sexo== "Feminino")
+            else if (sexo == "Feminino")
             {
                 txtSexoDelegado.Value = "A Delegada".Trim();
                 txtGabineteDelegado.Value = "Gabinete da delegada".ToUpper();
@@ -64,10 +64,10 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             {
                 txtNivelAcademico.Value = "(" + nivelAcademico + ")";
             }
-           
-            txtDeclaracaoNo.Value = "Declaração nº ".ToUpper()+ numeroDeclaracao;
+
+            txtDeclaracaoNo.Value = "Declaração nº ".ToUpper() + numeroDeclaracao;
             txtSituacao.Value = "Regularizada";
-            txtAno.Value=ano;
+            txtAno.Value = ano;
             xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
 
             txtCprmEndereco.Value = localizaCprm;

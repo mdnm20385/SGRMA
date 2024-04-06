@@ -5,6 +5,7 @@ using System;
 using SGRMA.Api.Utilitario;
 using SGRMA.DTO;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -18,8 +19,8 @@ namespace SGRMA.Api.Controllers
         {
             _antigoSistemaService = antigoSistemaService;
         }
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetAntigoSistema")]
         public async Task<IActionResult> GetDataAntigoSistema(string nimnome,string login, string bd)
@@ -39,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCadastroAntigoSistema")]
         public async Task<IActionResult> GetCadastroAntigoSistemas(string nim,string nome, string cprm, string login)

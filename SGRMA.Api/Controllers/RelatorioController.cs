@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _relatorioService = relatorioService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,8 +40,8 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
 
+        [Authorize]
         [HttpGet]
         [Route("EditalPCSPorProvincia")]
         public async Task<IActionResult> EditalPcsPorProvincias(string prov,string sexo,string reportName)
@@ -59,6 +61,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("EditalIncorporacaoPorProvincia")]
         public async Task<IActionResult> EditalIncorporacaoPorProvincias(string prov, string sexo,string reportName,string turno)
@@ -78,6 +81,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetRelatorioByContador")]
         public async Task<IActionResult> GetRelatorioByContadors(int contador)

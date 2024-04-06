@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using SGRMA.Api.Utilitario;
+﻿using Microsoft.AspNetCore.Mvc;
 using SGRMA.DTO;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System;
+using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -20,22 +20,24 @@ namespace SGRMA.Api.Controllers
             _controloUserService = controloUserService;
         }
 
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetControloUserForm")]
-        public async Task<IActionResult> GetControloUserFormulario(string username,string login, DateTime dataInicio, DateTime dataFim, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetControloUserFormulario(string username,string login, DateTime dataInicio, DateTime dataFim)
         {
-
-            BLL.Servico.PaginationResponse<List<ControloUserFormularioDto>> rsp = null;
+            var rsp = new Response<List<ControloUserFormularioDto>>();
             try
             {
                 if (!string.IsNullOrEmpty(username) && username.Trim() != "undefined".Trim() && !string.IsNullOrEmpty(login) && login.Trim() != "undefined".Trim() )
-                    //&&
-                    //!string.IsNullOrEmpty(dataInicio) && dataInicio.Trim() != "Invalid date".Trim() && !string.IsNullOrEmpty(dataFim) && dataFim.Trim() != "Invalid date".Trim())
                 {
-                    rsp = await _controloUserService.GetControloUserFormulario(username,login, dataInicio, dataFim, currentNumber, pagesize);
                     rsp.Status = true;
+                    rsp.Value = await _controloUserService.GetControloUserFormulario(username,login, dataInicio, dataFim);
+                    
+                }
+                else
+                {
+                    return null;
                 }
 
             }
@@ -47,5 +49,54 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+        
+
+
+        [Authorize]
+        [HttpGet]
+        [Route("AddControlUserForm")]
+        public async Task<IActionResult> AddControlUserForms(string nomeUtilizador, string cprm, string login, string userchave, string inicioSessao, string fechoSessao, string abrirFormNormal, string fecharFormNormal, string textFormulario, string form, string text, string inicio, string fecho)
+        {
+            var rsp = new Response<ControloUserFormularioDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _controloUserService.AddControlUserForms(nomeUtilizador,  cprm,  login,  userchave,  inicioSessao,  fechoSessao,  abrirFormNormal,  fecharFormNormal,
+                     textFormulario,  form,  text,  inicio,  fecho);
+
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
+        [Authorize]
+        [HttpGet]
+        [Route("CloseControlUserForm")]
+        public async Task<IActionResult> CloseControlUserForms(string nomeUtilizador, string cprm, string login, string userchave, string inicioSessao, string fechoSessao, string abrirFormNormal, string fecharFormNormal, string textFormulario, string form, string text, string inicio, string fecho)
+        {
+            var rsp = new Response<ControloUserFormularioDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _controloUserService.AddControlUserForms(nomeUtilizador, cprm, login, userchave, inicioSessao, fechoSessao, abrirFormNormal, fecharFormNormal,
+                    textFormulario, form, text, inicio, fecho);
+
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
     }
 }

@@ -6,6 +6,7 @@ using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using SGRMA.BLL.Servico;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -20,6 +21,7 @@ namespace SGRMA.Api.Controllers
             _paisService = paisService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -39,15 +41,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetPais")]
-        public async Task<IActionResult> GetPaiss(string descricao, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetPaiss(string descricao)
         {
-            BLL.Servico.PaginationResponse<List<PaisesDto>> rsp = null;
+            var rsp = new Response<List<PaisesDto>>();
             try
             {
-                rsp = await _paisService.Lista(descricao, currentNumber, pagesize);
+                rsp.Value = await _paisService.Lista(descricao);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -58,6 +60,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetPaischave")]
         public async Task<IActionResult> GetPaischaves(string pais)
@@ -77,6 +80,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetPaischaves")]
         public async Task<IActionResult> GetPaischavess(string pais)
@@ -94,6 +98,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] PaisesDto pais)
@@ -113,6 +118,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] PaisesDto pais)
@@ -132,7 +138,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

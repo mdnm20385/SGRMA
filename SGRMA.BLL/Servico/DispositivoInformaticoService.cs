@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Text;
@@ -39,46 +40,74 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<DispositivoInformaticoDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<DispositivoInformaticoDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;  
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML' and lTrim(rTrim(cprm))  like '%{descricao.Trim()}%'
-
-                            select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML' and lTrim(rTrim(cprm)) like '%{descricao.Trim()}%'
-                            order by codDispositivo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML' and lTrim(rTrim(cprm)) like '%{descricao.Trim()}%'
+                            order by codDispositivo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML'
-
-                            select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML'
-                            order by codDispositivo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML'
+                            order by codDispositivo";
                 }
 
-                var dispositivoInformaticoDto = await _dispositivoInformaticoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationDispositivoInformaticoDto(dispositivoInformaticoDto);
-                return await result;
+                //var dispositivoInformaticoDto = await _dispositivoInformaticoRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationDispositivoInformaticoDto(dispositivoInformaticoDto);
+                var dispositivoInformaticoDt = await _dispositivoInformaticoRepository.GetDataTable(qry);
+                var result = GetDispositivoInformaticoDt(dispositivoInformaticoDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private List<DispositivoInformaticoDto> GetDispositivoInformaticoDt(DataTable dispositivoInformaticoDt)
+        {
+            var dispositivoList = new List<DispositivoInformaticoDto>();
+            foreach (var dr in dispositivoInformaticoDt.AsEnumerable())
+            {
+                var dispo=GetdispositivoDtDr(dr);
+                dispositivoList.Add(dispo);
+            }
+            return dispositivoList;
+        }
+
+        private DispositivoInformaticoDto GetdispositivoDtDr(DataRow dr)
+        {
+            var dispositivo = new DispositivoInformaticoDto();
+            dispositivo.CodDispositivo = !string.IsNullOrEmpty(dr["codDispositivo"].ToString()) ? Convert.ToDecimal(dr["codDispositivo"]) : 0;
+            dispositivo.DispositivoStamp = dr["dispositivoStamp"].ToString()!.Trim();
+            dispositivo.DispositivoDescricao = dr["dispositivoDescricao"].ToString()!.Trim();
+            dispositivo.MarcaDispositivo = dr["marcaDispositivo"].ToString()!.Trim();
+            dispositivo.Computador = Convert.ToBoolean(dr["computador"]);
+            dispositivo.Celular = Convert.ToBoolean(dr["celular"]);
+            dispositivo.Servidor = Convert.ToBoolean(dr["servidor"]);
+            dispositivo.EnderecoMacEthernet = dr["enderecoMacEthernet"].ToString()!.Trim();
+            dispositivo.EnderecoMacWifi = dr["enderecoMacWifi"].ToString()!.Trim();
+            dispositivo.HdDispositivo = dr["hdDispositivo"].ToString()!.Trim();
+            dispositivo.RamDispositivo = dr["ramDispositivo"].ToString()!.Trim();
+            dispositivo.SoDispositivo = dr["soDispositivo"].ToString()!.Trim();
+            dispositivo.SenhaDispositivo = dr["senhaDispositivo"].ToString()!.Trim();
+            dispositivo.Cprm = dr["cprm"].ToString()!.Trim();
+            dispositivo.NomeUtilizador = dr["nomeUtilizador"].ToString()!.Trim();
+            dispositivo.ComputerAndUsername = dr["computerAndUsername"].ToString()!.Trim();
+            dispositivo.Funciona = Convert.ToBoolean(dr["funciona"]);
+            dispositivo.Qcriou = dr["qcriou"].ToString()!.Trim();
+            dispositivo.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            dispositivo.Qalterou = dr["qalterou"].ToString()!.Trim();
+            dispositivo.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            dispositivo.IpAddress = dr["ipAddress"].ToString()!.Trim();
+            return dispositivo;
+        }
+
         private async Task<PaginationResponse<List<DispositivoInformaticoDto>>> ConvertToPaginationDispositivoInformaticoDto(DAL.Repository.PaginationResponse<List<DispositivoInformatico>> dispositivo)
         {
             var data = GetConvertToDispositivoInformaticoDto(dispositivo.Data);

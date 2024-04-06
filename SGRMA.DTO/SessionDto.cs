@@ -11,9 +11,6 @@ namespace SGRMA.DTO
         public string Cprm { get; set; }
         public bool Usaadmin { get; set; }
         public string? RolDescricao { get; set; }
-
-
-
         public bool SelectCadastro { get; set; }
         public bool SelectRecrutamento { get; set; }
         public bool SelFrecenseamento { get; set; }
@@ -63,5 +60,6 @@ namespace SGRMA.DTO
         public bool SelEnviarSms { get; set; }
         public bool SelCombatente { get; set; }
         public bool SelControlarUtilizadorFirmPcs { get; set; }
+        public string Token { get; set; }
     }
 }

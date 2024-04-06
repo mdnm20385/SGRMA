@@ -6,6 +6,7 @@ using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using SGRMA.BLL.Servico;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -20,6 +21,7 @@ namespace SGRMA.Api.Controllers
             _sitService = sitService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -39,6 +41,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(int tabela)
@@ -58,6 +61,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp); 
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetSitByTable")]
         public async Task<IActionResult> GetSitByTables(int tabela)
@@ -77,7 +81,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetSitDescChave")]
         public async Task<IActionResult> GetSitDescChaves(string desc)
@@ -95,6 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetSitDesmobilizado")]
         public async Task<IActionResult> GetSitDesmobilizados()
@@ -114,15 +119,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp); 
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetSit")]
-        public async Task<IActionResult> GetSits(string descricao,int tabela, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetSits(string descricao,int tabela)
         {
-            BLL.Servico.PaginationResponse<List<SitDto>> rsp = null;
+            var rsp = new Response<List<SitDto>>();
             try
             {
-                rsp = await _sitService.Lista(descricao, tabela, currentNumber, pagesize);
+                rsp.Value = await _sitService.Lista(descricao, tabela);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -133,6 +138,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] SitDto sit)
@@ -152,6 +158,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] SitDto sit)
@@ -171,7 +178,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)
@@ -191,6 +198,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetSitl")]
         public async Task<IActionResult> GetSitls()
@@ -210,8 +218,8 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetSituacao")]
         public async Task<IActionResult> GetSituacaos()

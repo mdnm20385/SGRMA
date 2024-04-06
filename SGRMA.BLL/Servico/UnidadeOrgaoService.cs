@@ -36,46 +36,62 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<UnidadeOrgaoDto>>> Lista(string descricao,string orgaoStamp, int currentNumber, int pagesize)
+        public async Task<List<UnidadeOrgaoDto>> Lista(string descricao,string orgaoStamp)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from UnidadeOrgao where lTrim(rTrim(unidadeDescricao)) like '%{descricao.Trim()}%' and orgaoStamp='{orgaoStamp.Trim()}'
-
-                            select * from UnidadeOrgao where lTrim(rTrim(unidadeDescricao)) like '%{descricao.Trim()}%' and orgaoStamp='{orgaoStamp.Trim()}'
-                            order by codUnidadeOrgao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from UnidadeOrgao where lTrim(rTrim(unidadeDescricao)) like '%{descricao.Trim()}%' and orgaoStamp='{orgaoStamp.Trim()}'
+                            order by codUnidadeOrgao";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from UnidadeOrgao where lTrim(rTrim(orgaoStamp))='{orgaoStamp.Trim()}'
-
-                            select * from UnidadeOrgao where lTrim(rTrim(orgaoStamp))='{orgaoStamp.Trim()}'
-                            order by codUnidadeOrgao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from UnidadeOrgao where lTrim(rTrim(orgaoStamp))='{orgaoStamp.Trim()}'
+                            order by codUnidadeOrgao";
                 }
 
-                var unidadeOrgaoDto = await _unidadeOrgaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationUnidadeOrgaoDto(unidadeOrgaoDto);
-                return await result;
+                //var unidadeOrgaoDto = await _unidadeOrgaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationUnidadeOrgaoDto(unidadeOrgaoDto);
+                var unidadeOrgaoDt = await _unidadeOrgaoRepository.GetDataTable(qry);
+                var result= await GetUnidadeOrgaoDt(unidadeOrgaoDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<UnidadeOrgaoDto>> GetUnidadeOrgaoDt(DataTable unidadeOrgaoDt)
+        {
+            var unidadeOrgaoList=new List<UnidadeOrgaoDto>();
+            foreach (var dr in unidadeOrgaoDt.AsEnumerable())
+            {
+                var unidadeOrgao = GetUnidadeOrgaoDr(dr);
+                unidadeOrgaoList.Add(unidadeOrgao);
+            }
+
+            return unidadeOrgaoList;
+        }
+
+        private UnidadeOrgaoDto GetUnidadeOrgaoDr(DataRow dr)
+        {
+            var unidadeOrgao = new UnidadeOrgaoDto();
+            unidadeOrgao.CodUnidadeOrgao = !string.IsNullOrEmpty(dr["codUnidadeOrgao"].ToString()) ? Convert.ToDecimal(dr["codUnidadeOrgao"]) : 0;
+            unidadeOrgao.UnidadeOrgaoStamp = dr["unidadeOrgaoStamp"].ToString();
+            unidadeOrgao.UnidadeDescricao = dr["unidadeDescricao"].ToString();
+            unidadeOrgao.Cibm = !string.IsNullOrEmpty(dr["cibm"].ToString()) && Convert.ToBoolean(dr["cibm"]);
+            unidadeOrgao.EstabelecimentEnsino = !string.IsNullOrEmpty(dr["estabelecimentEnsino"].ToString()) && Convert.ToBoolean(dr["estabelecimentEnsino"]);
+            unidadeOrgao.Qcriou = dr["qcriou"].ToString();
+            unidadeOrgao.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            unidadeOrgao.Qalterou = dr["qalterou"].ToString();
+            unidadeOrgao.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            unidadeOrgao.OrgaoStamp = dr["orgaoStamp"].ToString();
+            return unidadeOrgao;
+        }
+
         private async Task<PaginationResponse<List<UnidadeOrgaoDto>>> ConvertToPaginationUnidadeOrgaoDto(DAL.Repository.PaginationResponse<List<UnidadeOrgao>> unidadeOrgao)
         {
             var data = GetConvertToUnidadeOrgaoDto(unidadeOrgao.Data);

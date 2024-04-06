@@ -14,10 +14,6 @@ namespace SGRMA.IOC
     {
         public static void InjectarDependencia(this IServiceCollection service, IConfiguration configuration)
         {
-            service.AddDbContext<DbSgrmContext>(options =>
-            {
-                options.UseSqlServer(configuration.GetConnectionString("DbConn"));
-            }); 
             service.AddDbContext<DbSgrmContextSql>(options =>
             {
                 options.UseSqlServer(configuration.GetConnectionString("DbConn"));
@@ -68,6 +64,7 @@ namespace SGRMA.IOC
             service.AddScoped<IRelatorioService, RelatorioService>();
             service.AddScoped<IDeclaracaoService, DeclaracaoService>();
             service.AddScoped<IAntigoSistemaService, AntigoSistemaService>();
+            service.AddScoped<ITokenService, TokenService>();
 
         }
     }

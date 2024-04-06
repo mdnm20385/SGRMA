@@ -8,7 +8,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface ISitService
     {
         Task<List<SitDto>> Lista();
-        Task<PaginationResponse<List<SitDto>>> Lista(string descricao,int tabela, int currentNumber, int pagesize);
+        Task<List<SitDto>> Lista(string descricao,int tabela);
         Task<SitDto> Criar(SitDto modelo);
         Task<bool> Editar(SitDto modelo);
         Task<bool> Eliminar(string id);

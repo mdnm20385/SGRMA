@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
@@ -20,6 +21,7 @@ namespace SGRMA.Api.Controllers
             _recenService = recenService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -39,7 +41,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(int tipo)
@@ -59,51 +61,42 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetRecen")]
-        public async Task<IActionResult> GetRecens(string nome,int tipo, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetRecens(string nome,int tipo)
         {
-            BLL.Servico.PaginationResponse<List<RecenDto>> rsp = null;
+            var rsp = new Response<List<RecenDto>>();
             try
             {
-                rsp = await _recenService.Lista(nome, tipo,currentNumber,pagesize);
+                rsp.Value = await _recenService.Lista(nome, tipo);
                 rsp.Status = true;
             }
             catch (Exception ex)
             {
-                if (rsp!=null)
-                {
-                    rsp.Status = false;
-                    rsp.Msg = ex.Message;
-                }
-                else
-                {
-                     rsp = new BLL.Servico.PaginationResponse<List<RecenDto>>(0,null,0,0)
-                     {
-                         Status = false,
-                         Msg = ex.Message
-                     };
-                }
-                
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+
             }
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetRecenceador")]
-        public async Task<IActionResult> GetRecenceadors(string prov, DateTime dataInicio, DateTime dataFim, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetRecenceadors(string prov, DateTime dataInicio, DateTime dataFim)
         {
-
-            BLL.Servico.PaginationResponse<List<RecenDto>> rsp = null;
+            var rsp = new Response<List<RecenDto>>();
             try
             {
                 if (!string.IsNullOrEmpty(prov) && prov.Trim() != "undefined".Trim() )
-                    //                            && !string.IsNullOrEmpty(dataInicio) &&
-                    //dataInicio.Trim() != "Invalid date".Trim() && !string.IsNullOrEmpty(dataFim) && dataFim.Trim() != "Invalid date".Trim())
                 {
-                    rsp = await _recenService.GetRecenceador(prov, dataInicio, dataFim, currentNumber, pagesize);
                     rsp.Status = true;
+                    rsp.Value = await _recenService.GetRecenceador(prov, dataInicio, dataFim);
+                }
+                else
+                {
+                    return null;
                 }
 
             }
@@ -116,7 +109,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetRecenceadoractivo")]
         public async Task<IActionResult> GetRecenceadorActivo(string cprm,string recenNome, int opcao)
@@ -136,6 +129,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetRecenseadorBydesc")]
         public async Task<IActionResult> GetRecenseadorByNome(string nome)
@@ -153,7 +147,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] RecenDto recen)
@@ -173,6 +167,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] RecenDto recen)
@@ -192,7 +187,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

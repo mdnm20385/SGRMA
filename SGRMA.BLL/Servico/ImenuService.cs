@@ -25,19 +25,6 @@ namespace SGRMA.BLL.Servico
             _imenuRepository = imenuRepository;
             _mapper = mapper;
         }
-        //public async Task<List<ImenuDto>> Lista()
-        //{
-        //    try
-        //    {
-        //        var listaImenu = await _imenuRepository.Consultar();
-        //        var list=listaImenu.Include(x => x.ImenuItems);
-        //        return _mapper.Map<List<ImenuDto>>(list.ToList());
-        //    }
-        //    catch
-        //    {
-        //        throw;
-        //    }
-        //}
 
         public async Task<List<ImenuDto>> Lista(string userchave)
         {
@@ -52,9 +39,9 @@ namespace SGRMA.BLL.Servico
 
                 return listaImenu;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -105,9 +92,9 @@ namespace SGRMA.BLL.Servico
 
                 return listaImenu;
             }
-            catch
+            catch(Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
         private List<NavDataDto> DataTableToListaCoreMenu(DataTable listaMenus, bool develop)
@@ -140,7 +127,7 @@ namespace SGRMA.BLL.Servico
         private List<NavDataItemDto> GetNavDataItem(int imenuStamp, string rolStamp,bool develop)
         {
             var lista = new List<NavDataItemDto>();
-            string qry = develop ? $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'" : $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}' and text<>'Menu'";
+            string qry = develop ? $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'" : $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}' and text<>'Menu' and text<>'Activar Utilizador' and text<>'Reset Senha'";
             var listaNavDataItem = _imenuRepository.GetDataTable(qry)!.Result;
             foreach (var listaMenu in listaNavDataItem.AsEnumerable())
             {
@@ -172,45 +159,56 @@ namespace SGRMA.BLL.Servico
             return menuList;
         }
 
-        public async Task<PaginationResponse<List<ImenuDto>>> GetMenu(string descricao, int currentNumber, int pagesize)
+        public async Task<List<ImenuDto>> GetMenu(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
 
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from IMenu where lTrim(rTrim(text)) like '%{descricao.Trim()}%'
-
-                            select * from IMenu where lTrim(rTrim(text)) like '%{descricao.Trim()}%'
-                            order by IMenuStamp 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from IMenu where lTrim(rTrim(text)) like '%{descricao.Trim()}%'
+                            order by IMenuStamp";
                 }
                 else
                 {
-                    qry = $@"
-                            select count(*) from IMenu
-                            select  * from IMenu 
-                            order by text
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select  * from IMenu 
+                            order by text";
                 }
 
 
-                var menuDt = await _imenuRepository.GetObjectPagination(currentNumber, pagesize, qry.Trim());
-                var result = ConvertToPaginationImenuDto(menuDt);
-                return await result;
+                //var menuDt = await _imenuRepository.GetObjectPagination(currentNumber, pagesize, qry.Trim());
+                //var result = ConvertToPaginationImenuDto(menuDt);
+                var menuDt = await _imenuRepository.GetDataTable(qry);
+                var result = await GetImenuDt(menuDt);
+                return  result;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
+        }
+
+        private async Task<List<ImenuDto>> GetImenuDt(DataTable menuDt)
+        {
+            var imenuList=new List<ImenuDto>();
+            foreach (var dr in menuDt.AsEnumerable())
+            {
+                var menu = GetMenuDtDr(dr);
+                imenuList.Add(menu);
+            }
+            return imenuList;
+        }
+
+        private ImenuDto GetMenuDtDr(DataRow dr)
+        {
+            var imenu = new ImenuDto();
+            imenu.ImenuStamp = !string.IsNullOrEmpty(dr["ImenuStamp"].ToString()) ? Convert.ToInt32(dr["ImenuStamp"]) : 0;
+            imenu.Text = dr["text"].ToString()!.Trim();
+            imenu.Icon = dr["icon"].ToString()!.Trim();
+            imenu.RouterLink = dr["routerLink"].ToString()!.Trim();
+            imenu.ImenuItems = GetImenuItems(imenu.ImenuStamp).Result;
+            return imenu;
         }
 
         private async Task<PaginationResponse<List<ImenuDto>>> ConvertToPaginationImenuDto(DAL.Repository.PaginationResponse<List<Imenu>> menu)
@@ -222,9 +220,9 @@ namespace SGRMA.BLL.Servico
 
                 return result;
             }
-            catch 
+            catch(Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -263,16 +261,11 @@ namespace SGRMA.BLL.Servico
                 ImenuItemDto imenuItem = new ImenuItemDto();
                 imenuItem.ImenuItemStamp = Convert.ToInt32(dr["ImenuItemStamp"]);
                 imenuItem.ImenuStamp = Convert.ToInt32(dr["ImenuStamp"]);
-                imenuItem.Text = dr["Text"].ToString(); 
-                imenuItem.Icon = dr["Icon"].ToString();
-                imenuItem.RouterLink = dr["RouterLink"].ToString();
+                imenuItem.Text = dr["text"].ToString(); 
+                imenuItem.Icon = dr["icon"].ToString();
+                imenuItem.RouterLink = dr["routerLink"].ToString();
                 imenuItemList.Add(imenuItem);
             }
-
-            //var imenuItemDto = new ImenuItemDto();
-            //var imenuItemList = GetObjectInstance.ConvertDataTable(imenuItemDt, imenuItemDto);
-
-
             return imenuItemList;
         }
 
@@ -321,9 +314,9 @@ namespace SGRMA.BLL.Servico
                     throw new TaskCanceledException("Nao foi possivel actualizar menu");
                 return resposta;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -345,9 +338,9 @@ namespace SGRMA.BLL.Servico
 
                 return resposta;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
     }

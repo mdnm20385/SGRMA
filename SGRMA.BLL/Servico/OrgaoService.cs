@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,59 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<OrgaoDto>>> Lista(string orgaoDescricao, int currentNumber, int pagesize)
+        public async Task<List<OrgaoDto>> Lista(string orgaoDescricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(orgaoDescricao))
                 {
-                    qry = $@"
-                            select count(*) from orgao where lTrim(rTrim(orgaoDescricao)) like '%{orgaoDescricao.Trim()}%'
-
-                            select * from orgao where lTrim(rTrim(orgaoDescricao)) like '%{orgaoDescricao.Trim()}%'
-                            order by codOrgao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from orgao where lTrim(rTrim(orgaoDescricao)) like '%{orgaoDescricao.Trim()}%'
+                            order by codOrgao";
                 }
                 else if (string.IsNullOrEmpty(orgaoDescricao))
                 {
-                    qry = $@"
-                            select count(*) from orgao
-
-                            select * from orgao
-                            order by codOrgao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from orgao
+                            order by codOrgao";
                 }
 
-                var orgaoDto = await _orgaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationOrgaoDto(orgaoDto);
-                return await result;
+                //var orgaoDto = await _orgaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationOrgaoDto(orgaoDto);
+                var orgaoDt = await _orgaoRepository.GetDataTable(qry);
+                var result = await GetOrgaoDt(orgaoDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<OrgaoDto>> GetOrgaoDt(DataTable orgaoDt)
+        {
+            var orgaoList=new List<OrgaoDto>();
+            foreach (var dr in orgaoDt.AsEnumerable())
+            {
+                var orgao=GetOrgaoDtDr(dr);
+                orgaoList.Add(orgao);
+            }
+
+            return orgaoList;
+        }
+
+        private OrgaoDto GetOrgaoDtDr(DataRow dr)
+        {
+            var orgao = new OrgaoDto();
+            orgao.CodOrgao = !string.IsNullOrEmpty(dr["codOrgao"].ToString()) ? Convert.ToDecimal(dr["codOrgao"]) : 0;
+            orgao.OrgaoStamp = dr["orgaoStamp"].ToString()!.Trim();
+            orgao.OrgaoDescricao = dr["orgaoDescricao"].ToString()!.Trim();
+            orgao.Qcriou = dr["qcriou"].ToString()!.Trim();
+            orgao.Qcdatahora =Convert.ToDateTime(dr["qcdatahora"]);
+            orgao.Qalterou = dr["qalterou"].ToString()!.Trim();
+            orgao.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            return orgao;
+        }
+
         private async Task<PaginationResponse<List<OrgaoDto>>> ConvertToPaginationOrgaoDto(DAL.Repository.PaginationResponse<List<Orgao>> orgao)
         {
             var data = GetConvertToOrgaoDto(orgao.Data);

@@ -7,7 +7,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface IUnidadeOrgaoService
     {
         Task<List<UnidadeOrgaoDto>> Lista();
-        Task<PaginationResponse<List<UnidadeOrgaoDto>>> Lista(string descricao,string orgaoStamp, int currentNumber, int pagesize);
+        Task<List<UnidadeOrgaoDto>> Lista(string descricao,string orgaoStamp);
         Task<UnidadeOrgaoDto> Criar(UnidadeOrgaoDto modelo);
         Task<bool> Editar(UnidadeOrgaoDto modelo);
         Task<bool> Eliminar(string id);

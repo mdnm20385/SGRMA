@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,63 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<CprmDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<CprmDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from Cprm  where lTrim(rTrim(descricao)) like '%{descricao}%'
-
-                            select  * from Cprm where lTrim(rTrim(descricao)) like '%{descricao}%'
-                            order by codcprm 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select  * from Cprm where lTrim(rTrim(descricao)) like '%{descricao}%'
+                            order by codcprm";
                 }
                 else 
                 {
-                    qry = $@"
-                            select count(*) from Cprm 
-
-                            select * from Cprm 
-                            order by codcprm 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Cprm 
+                            order by codcprm";
                 }
 
-                var cprmDto = await _cprmRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationCprmDto(cprmDto);
-                return await result;
+                //var cprmDto = await _cprmRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationCprmDto(cprmDto);
+                var cprmDt = await _cprmRepository.GetDataTable(qry);
+                var result = await GetCprmDt(cprmDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<CprmDto>> GetCprmDt(DataTable cprmDt)
+        {
+            var cprmList=new List<CprmDto>();
+            foreach (var dr in cprmDt.AsEnumerable())
+            {
+                var cprm=GetCprmDtDr(dr);
+                cprmList.Add(cprm);
+            }
+            return cprmList;
+        }
+
+        private CprmDto GetCprmDtDr(DataRow dr)
+        {
+            var cprm = new CprmDto();
+            cprm.Codcprm = !string.IsNullOrEmpty(dr["codcprm"].ToString()) ? Convert.ToDecimal(dr["codcprm"]) : 0;
+            cprm.Provchave = dr["provchave"].ToString()!.Trim();
+            cprm.Descricao = dr["descricao"].ToString()!.Trim();
+            cprm.Localizacao = dr["localizacao"].ToString()!.Trim();
+            cprm.Telefax = dr["telefax"].ToString()!.Trim();
+            cprm.Email = dr["email"].ToString()!.Trim();
+            cprm.Telefone = dr["telefone"].ToString()!.Trim();
+            cprm.NrRuaAvenida = dr["nr_rua_avenida"].ToString()!.Trim();
+            cprm.Qcriou = dr["qcriou"].ToString()!.Trim();
+            cprm.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            cprm.Qalterou = dr["qalterou"].ToString()!.Trim();
+            cprm.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            return cprm;
+        }
+
         private async Task<PaginationResponse<List<CprmDto>>> ConvertToPaginationCprmDto(DAL.Repository.PaginationResponse<List<Cprm>> Cprm)
         {
             var data = GetConvertToCprmDto(Cprm.Data);

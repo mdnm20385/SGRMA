@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -36,44 +37,54 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<PaginationResponse<List<RolDto>>> GetFuncao(string nome, int currentNumber, int pagesize)
+        public async Task<List<RolDto>> GetFuncao(string nome)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(nome))
                 {
-                    qry = $@"
-                            select count(*) from Rol where lTrim(rTrim(nome)) like '%{nome.Trim()}%'
-
-                            select * from Rol where lTrim(rTrim(nome)) like '%{nome.Trim()}%'
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Rol where lTrim(rTrim(nome)) like '%{nome.Trim()}%'
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(nome))
                 {
-                    qry = $@"
-                            select count(*) from Rol
-
-                            select * from Rol Rol
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Rol Rol
+                            order by codigo";
                 }
 
-                var rolDto = await _rolRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationRolDto(rolDto);
-                return await result;
+                //var rolDto = await _rolRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationRolDto(rolDto);
+                var rolDt = await _rolRepository.GetDataTable(qry);
+                var result = await GetRolDt(rolDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
+        }
+
+        private async Task<List<RolDto>> GetRolDt(DataTable rolDt)
+        {
+            var rolList=new List<RolDto>();
+            foreach (var dr in rolDt.AsEnumerable())
+            {
+                var rol=GetRolDtDr(dr);
+                rolList.Add(rol);
+            }
+            return rolList;
+        }
+
+        private RolDto GetRolDtDr(DataRow dr)
+        {
+            var rol = new RolDto();
+            rol.RolStamp = dr["rolStamp"].ToString()!.Trim();
+            rol.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToInt32(dr["codigo"]) : 0;
+            rol.Nome = dr["nome"].ToString()!.Trim();
+            rol.DataRegisto = Convert.ToDateTime(dr["dataRegisto"]);
+            return rol;
         }
 
         private async Task<PaginationResponse<List<RolDto>>> ConvertToPaginationRolDto(DAL.Repository.PaginationResponse<List<Rol>> rol)

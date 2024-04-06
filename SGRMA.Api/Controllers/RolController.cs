@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _rolService = rolService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,7 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo()
@@ -58,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetFuncao")]
-        public async Task<IActionResult> GetFuncaos(string nome, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetFuncaos(string nome)
         {
-            BLL.Servico.PaginationResponse<List<RolDto>> rsp = null;
+           var rsp = new Response<List<RolDto>>();
             try
             {
-                rsp = await _rolService.GetFuncao(nome, currentNumber, pagesize);
+                rsp.Value = await _rolService.GetFuncao(nome);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -77,6 +79,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] RolDto rol)
@@ -96,6 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] RolDto rol)
@@ -115,7 +119,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

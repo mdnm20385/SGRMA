@@ -20,6 +20,10 @@ namespace SGRMA.Api
             Host.CreateDefaultBuilder(args)
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
+                    //webBuilder.ConfigureKestrel(options =>
+                    //{
+                    //    options.Limits.MaxRequestBodySize = 52428800; // Set to 50 MB (adjust as needed)
+                    //});
                     webBuilder.UseStartup<Startup>();
                 });
     }

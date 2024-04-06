@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
-using SGRMA.BLL.Servico;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using System;
@@ -20,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _controloService = controloService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetControloList")]
         public async Task<IActionResult> GetControloLists()
@@ -39,8 +40,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
 
+        [Authorize]
         [HttpGet]
         [Route("ControloUser")]
         public async Task<IActionResult> Lista(string prov, string user, string controlo, bool drm, string dataInicio,
@@ -72,15 +73,17 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
-        [Route("GetManceboLista")]
-        public async Task<IActionResult> GetManceboListas(string data, string contador, string userchave, string dataInicio, string dataFim,string descricaoEvento)
+        [Route("GetManceboList")]
+        public async Task<IActionResult> GetManceboLists(string userchave, string descricaoEvento, string contado, string data)
+
         {
             var rsp = new Response<List<ManceboDto>>();
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _controloService.GetManceboListas(data, contador, userchave, dataInicio, dataFim, descricaoEvento);
+                rsp.Value = await _controloService.GetManceboListas(userchave, descricaoEvento, contado, data);
 
             }
             catch (Exception ex)
@@ -91,6 +94,5 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
     }
 }

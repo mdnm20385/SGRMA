@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _especialidadeService = especialidadeService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,7 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo()
@@ -58,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetEspecial")]
-        public async Task<IActionResult> GetEspecialidade(string descricao, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetEspecialidade(string descricao)
         {
-            BLL.Servico.PaginationResponse<List<EspecialidadeDto>> rsp = null;
+            var rsp = new Response<List<EspecialidadeDto>>();
             try
             {
-                rsp = await _especialidadeService.Lista(descricao, currentNumber, pagesize);
+                rsp.Value = await _especialidadeService.Lista(descricao);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -77,6 +79,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] EspecialidadeDto especialidade)
@@ -96,6 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] EspecialidadeDto especialidade)
@@ -115,7 +119,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

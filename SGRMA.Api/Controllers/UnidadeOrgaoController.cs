@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _unidadeOrgaoService = unidadeOrgaoService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string codUnidadeOrgao)
@@ -57,6 +60,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp); 
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetUnidadeOrgaoByUnidade")]
         public async Task<IActionResult> GetUnidadeOrgaoByUnidades(string orgaoStamp)
@@ -76,15 +80,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetUnidadeOrgao")]
-        public async Task<IActionResult> GetUnidadeOrgaos(string descricao,string orgaoStamp, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetUnidadeOrgaos(string descricao,string orgaoStamp)
         {
-            BLL.Servico.PaginationResponse<List<UnidadeOrgaoDto>> rsp = null;
+            var rsp = new Response<List<UnidadeOrgaoDto>>();
             try
             {
-                rsp = await _unidadeOrgaoService.Lista(descricao, orgaoStamp.Trim(), currentNumber, pagesize);
+                rsp.Value = await _unidadeOrgaoService.Lista(descricao, orgaoStamp.Trim());
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -95,7 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] UnidadeOrgaoDto unidadeOrgao)
@@ -115,6 +119,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] UnidadeOrgaoDto unidadeOrgao)
@@ -134,7 +139,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

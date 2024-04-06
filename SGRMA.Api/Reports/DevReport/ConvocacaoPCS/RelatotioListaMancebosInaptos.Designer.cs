@@ -635,7 +635,7 @@
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSource = typeof(global::SGRMA.Api.Reports.DevReport.ConvocacaoPCS.ManceboPcs);
+            this.objectDataSource1.DataSource = typeof(global::SGRMA.Model.ManceboPcs);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
             // RelatotioListaMancebosInaptos

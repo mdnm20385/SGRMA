@@ -13,6 +13,7 @@ using SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm;
 using SGRMA.Api.Reports.DevReport.Incorporacao;
 using SGRMA.Api.Reports.DevReport.ManceboPorProvincia;
 using SGRMA.Api.Reports.DevReport.Reservista;
+using SGRMA.Model;
 
 namespace SGRMA.Api.Reports
 {
@@ -22,7 +23,7 @@ namespace SGRMA.Api.Reports
         {
             ["TesteReport"] = () => new TesteReport(),
             ["RelatorioControloUserFormulario"] = () => new RelatorioControloUserFormulario(),
-            ["RelatorioControlUtilizadorSistema"]=()=>new RelatorioControlUtilizadorSistema(),
+            ["RelatorioControlUtilizadorSistema"] = () => new RelatorioControlUtilizadorSistema(),
             ["ReportControlRegistoUtilizador"] = () => new ReportControlRegistoUtilizador(),
             ["EditalPCSPorDistrito"] = () => new RelatotioConvocacaoPcs(),
             ["RelatotioListaMancebosInaptos"] = () => new RelatotioListaMancebosInaptos(),
@@ -43,7 +44,9 @@ namespace SGRMA.Api.Reports
             ["RelatorioIncorporacao"] = () => new RelatorioIncorporacao(),
             ["RelatotioEstatisticaIncorporacao"] = () => new RelatotioEstatisticaIncorporacao(),
             ["RelatorioManceboProvincia"] = () => new RelatorioManceboProvincia(),
-            ["RelatorioManceboReservista"] = () => new RelatorioManceboReservista()
+            ["RelatorioManceboReservista"] = () => new RelatorioManceboReservista(),
+            ["ControlarUtilizadorLista"] = () => new RelatorioManceboReservista(),
+            ["ControlarUtilizador"] = () => new RelatorioManceboReservista()
         };
     }
 }

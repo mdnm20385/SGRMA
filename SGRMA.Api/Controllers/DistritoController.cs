@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
-using SGRMA.BLL.Servico;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using System;
@@ -20,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _distService = distService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -39,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string provchave)
@@ -57,6 +59,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+
+        [Authorize]
         [HttpGet]
         [Route("GetDistByStamp")]
         public async Task<IActionResult> GetDistByStamp(string distchave)
@@ -76,6 +80,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetDist/{id}")]
         public async Task<IActionResult> Lista(string id)
@@ -95,6 +100,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+
+        [Authorize]
         [HttpGet]
         [Route("GetDistByProv")]
         public async Task<IActionResult> GetDistByProvs(string provchave)
@@ -113,6 +120,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp); 
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetDistByProvDesc")]
         public async Task<IActionResult> GetDistByProvDescs(string prov)
@@ -132,25 +140,7 @@ namespace SGRMA.Api.Controllers
         }
 
 
-        //[HttpGet]
-        //[Route("GetDistchave")]
-        //public async Task<IActionResult> GetDistchaves(string prov)
-        //{
-        //    var rsp = new Response<string>();
-        //    try
-        //    {
-        //        rsp.Status = true;
-        //        rsp.Msg = @"Teste";
-        //        rsp.Value = await _distService.GetDistchave(prov);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        rsp.Status = false;
-        //        rsp.Msg = ex.Message;
-        //    }
-        //    return Ok(rsp);
-        //}
-
+        
         [HttpGet]
         [Route("GetDistchave")]
         public async Task<IActionResult> GetDistchaves(string dist)
@@ -170,6 +160,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] DistritoDto dist)
@@ -189,6 +180,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] DistritoDto dist)
@@ -208,7 +200,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

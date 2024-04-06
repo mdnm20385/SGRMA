@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using DevExpress.XtraPrinting;
 using DevExpress.XtraRichEdit;
 using DevExpress.XtraRichEdit.API.Native;
 using Microsoft.AspNetCore.Hosting;
@@ -40,8 +39,6 @@ namespace SGRMA.Api.Reports.DevReport.Incorporacao
             {
                 txtChefeCprm.Value = "A Delegada do CPRM";
             }
-            //cprmIncorp.Fonte = new Font("Thoma", 18, FontStyle.Bold);
-            //cprmIncorp
 
             txtSeparador.Value = " ==> ";
             txtSeparadorPosto.Value = "Posto Admin: ";
@@ -50,7 +47,7 @@ namespace SGRMA.Api.Reports.DevReport.Incorporacao
             txtSeparadorNrCasa.Value = ", Numero Casa: ";
             txtTurno.Value = turno + " Turno";
             xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
-            //objectDataSource1.DataSource = manceboIncop;
+
             xrLabel1.Multiline = true;
 
 
@@ -89,7 +86,7 @@ namespace SGRMA.Api.Reports.DevReport.Incorporacao
             docServer.Document.DefaultParagraphProperties.LineSpacingType = ParagraphLineSpacing.Multiple;
             docServer.Document.DefaultParagraphProperties.LineSpacingMultiplier = (float)1.5;
             xrRichText1.Text = docServer.RtfText;
-            xrRichText1.TextAlignment = TextAlignment.MiddleJustify;
+            //xrRichText1.TextAlignment = TextAlignment.MiddleJustify;
             var dataValido = cprmIncorp.ToUpper() + " , aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
             txtDataImpressao.Value = dataValido.ToUpper();
         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -18,6 +19,7 @@ namespace SGRMA.Api.Controllers
             _dashBoardService = dashBoardService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Resumo")]
         public async Task<IActionResult> Resumo()

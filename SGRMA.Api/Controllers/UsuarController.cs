@@ -1,13 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using SGRMA.Api.Utilitario;
 using SGRMA.Api.Utilitario.Email;
-using SGRMA.BLL.Servico;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using SGRMA.Model;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using SGRMA.IOC.Errors;
 
 namespace SGRMA.Api.Controllers
 {
@@ -18,14 +21,17 @@ namespace SGRMA.Api.Controllers
         private readonly IUsuarService _usuarService;
         private readonly IEmailService _emailService;
         private EmailSettings _emailSettings;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public UsuarController(IUsuarService usuarService, IEmailService emailService, IOptions<EmailSettings> options)
+        public UsuarController(IUsuarService usuarService, IEmailService emailService, IOptions<EmailSettings> options, UserManager<ApplicationUser> userManager)
         {
             _usuarService = usuarService;
             _emailService = emailService;
+            _userManager = userManager;
             _emailSettings = options.Value;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -45,6 +51,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo()
@@ -64,14 +71,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetUsuar")]
-        public async Task<IActionResult> GetUsuars(string nome, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetUsuars(string nome)
         {
-            BLL.Servico.PaginationResponse<List<UsuarDto>> rsp = null;
+            var rsp = new Response<List<UsuarDto>>();
             try
             {
-                rsp = await _usuarService.GetUsuars(nome, currentNumber, pagesize);
+                rsp.Value = await _usuarService.GetUsuars(nome);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -91,8 +99,28 @@ namespace SGRMA.Api.Controllers
             var rsp = new Response<SessionDto>();
             try
             {
-                rsp.Status = true;
-                rsp.Value = await _usuarService.ValidarCredenciais(login.Email, login.Senha);
+                var result = await _usuarService.ValidarCredenciais(login);
+                var session = await _usuarService.ValidarCredenciais(login.Email, login.Senha);
+                if (result == null)
+                {
+                    return Unauthorized(new ApiResponse(401));
+                }
+                if (result.Succeeded && session!=null)
+                {
+                    rsp.Status = true;
+                    
+                    var user = new ApplicationUser
+                    {
+                        Userchave = session.Userchave,
+                        Email = login.Email,
+                        Address = session.Cprm,
+                        FirstName = session.NomeCompleto,
+                        LastName = session.NomeCompleto
+                    };
+                    session.Token = _usuarService.CreateToken(user);
+                    rsp.Value = session;
+                }
+
             }
             catch (Exception ex)
             {
@@ -102,8 +130,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetUtilizadorByProv")]
         public async Task<IActionResult> GetUtilizadorByProvs(string descricao,bool drm)
@@ -121,7 +149,7 @@ namespace SGRMA.Api.Controllers
             }
             return Ok(rsp);
         }
-
+        
         [HttpGet]
         [Route("GetUserByLogin")]
         public async Task<IActionResult> GetUserByLogins(string login)
@@ -140,7 +168,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetDelegado")]
         public async Task<IActionResult> GetDelegados(string login)
@@ -150,6 +178,25 @@ namespace SGRMA.Api.Controllers
             {
                 rsp.Status = true;
                 rsp.Value = await _usuarService.GetDelegado(login);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetDelegadoByCprm")]
+        public async Task<IActionResult> GetDelegadoByCprms(string cprm)
+        {
+            var rsp = new Response<List<UsuarDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _usuarService.GetDelegadoByCprm(cprm);
             }
             catch (Exception ex)
             {
@@ -192,7 +239,8 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+
+        [Authorize]
         [HttpGet]
         [Route("AssociarFuncaoUtilizador")]
         public async Task<IActionResult> AssociarFuncaoUtilizadors(string nome,string rol)
@@ -211,6 +259,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Mudarsenha")]
         public async Task<IActionResult> Mudarsenhas(string login, string senhaActual, string novaSenha,string confirmarSenha)
@@ -229,6 +278,64 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
+        [HttpGet]
+        [Route("GetActivarUtilizador")]
+        public async Task<IActionResult> GetActivarUtilizadors(string userchave, string username)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _usuarService.GetActivarUtilizadors(userchave, username);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetResetSenha")]
+        public async Task<IActionResult> GetResetSenhas(string userchave)
+        {
+            var rsp = new Response<Usuar>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _usuarService.GetResetSenhas(userchave);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("ResetSenha")]
+        public async Task<IActionResult> ResetSenhas(string login, string antigaSenha, string novaSenha)
+        {
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _usuarService.ResetSenhas(login, antigaSenha, novaSenha);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [Authorize]
         [HttpGet]
         [Route("RemoverTelefone")]
         public async Task<IActionResult> RemoverTelefones(string telefonechave)
@@ -248,6 +355,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("RemoverEmail")]
         public async Task<IActionResult> RemoverEmails(string emailchave)
@@ -267,6 +375,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] UsuarDto usuar)
@@ -286,6 +395,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] UsuarDto usuar)
@@ -305,10 +415,9 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
-        //[HttpDelete("{*id}")]
         public async Task<IActionResult> Eliminar(string id)
         {
             var rsp = new Response<bool>();

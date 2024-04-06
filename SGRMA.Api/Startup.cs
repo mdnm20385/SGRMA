@@ -16,9 +16,10 @@ using SGRMA.Api.Reports.DevReport.ConvocacaoPCS;
 using DevExpress.XtraReports.Security;
 using SGRMA.Api.Reports;
 using DevExpress.Security.Resources;
-using Microsoft.AspNetCore.Identity;
+using SGRMA.IOC.Extensions;
+using SGRMA.Api.Middleware;
 using SGRMA.Model;
-using SGRMA.DAL.DbContext;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 namespace SGRMA.Api
 {
@@ -34,20 +35,39 @@ namespace SGRMA.Api
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            //services.AddDbContext<DbSgrmContext>(options =>
-            //{
-            //    options.UseSqlServer(Configuration.GetConnectionString("DbConn"));
-            //});
-
-
             services.InjectarDependencia(Configuration);
             GetConnection.Initialize(Configuration);
+            services.AddIdentityServices(Configuration);
 
             services.Configure<EmailSettings>(Configuration.GetSection("EmailSettings"));
             services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.PropertyNamingPolicy = null);
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "SGRMA", Version = "v1" });
+                var securitySchema = new OpenApiSecurityScheme
+                {
+                    Description = "JWT Auth Bearer Scheme",
+                    Name = "Authorisation",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                };
+
+                c.AddSecurityDefinition("Bearer", securitySchema);
+
+                var securityRequirement = new OpenApiSecurityRequirement
+                {
+                    {
+                        securitySchema, new[] {"Bearer"}
+                    }
+                };
+
+                c.AddSecurityRequirement(securityRequirement);
             });
 
             services.AddCors(options =>
@@ -92,22 +112,7 @@ namespace SGRMA.Api
             services.AddControllersWithViews().AddNewtonsoftJson();
             services.AddDevExpressControls();
             services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
-
-            services.AddIdentity<ApplicationUser, IdentityRole>(x =>
-            {
-                x.SignIn.RequireConfirmedEmail = true;
-                x.User.RequireUniqueEmail = true;
-                x.Password.RequireDigit = false;
-                x.Password.RequiredUniqueChars = 0;
-                x.Password.RequireLowercase = false;
-                x.Password.RequireNonAlphanumeric = false;
-                x.Password.RequireUppercase = false;
-            })
-                .AddEntityFrameworkStores<DbSgrmContext>()
-                .AddDefaultTokenProviders();
-            //services.AddScoped<IUserHelper, UserHelper>();
-            //services.AddIdentity<IdentityUser, IdentityRole>();
-            services.AddAuthentication();
+            
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -125,7 +130,6 @@ namespace SGRMA.Api
 
             DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(EmployeeList)); 
             DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(ManceboPcsList));
-            //DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(List<ManceboPcs>));
             DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(ManceboPcs));
             ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
 
@@ -160,12 +164,14 @@ namespace SGRMA.Api
                 app.UseSwagger();
                 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "SGRMA.Api v1"));
             }
-            
 
+            // Configure the HTTP request pipeline.
+            app.UseMiddleware<ExceptionMiddleware>();
             app.UseCors("NovaPolitica");
 
             app.UseRouting();
-
+            
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseDevExpressControls();

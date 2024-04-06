@@ -4,12 +4,11 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Web;
-using DevExpress.ClipboardSource.SpreadsheetML;
-using DevExpress.Data.Browsing;
 using DevExpress.DataAccess.ObjectBinding;
 using DevExpress.XtraReports.UI;
 using DevExpress.XtraReports.Web.Extensions;
 using Microsoft.AspNetCore.Hosting;
+using Newtonsoft.Json;
 using SGRMA.Api.Reports.DevReport.ControlRegistoUtilizador;
 using SGRMA.Api.Reports.DevReport.ConvocacaoPCS;
 using SGRMA.Api.Reports.DevReport.DadosRestritos;
@@ -50,12 +49,8 @@ namespace SGRMA.Api.Reports.Service
         }
         public override bool CanSetData(string url) { return true; }
         public override bool IsValidUrl(string url) { return Path.GetFileName(url) == url; }
-        
+
         byte[] Relatorio { get; set; }
-        private int contador = 0;
-        private int contado = 0;
-        private int contadorIncorp= 0;
-        private int contadoIncorp = 0;
         private int Fonte { get; set; } = 0;
         public string Declaracao { get; set; }
         public override byte[] GetData(string url)
@@ -66,9 +61,10 @@ namespace SGRMA.Api.Reports.Service
                 string reportName = parts[0];
                 string parametersString = parts.Length > 1 ? parts[1] : string.Empty;
                 XtraReport report = new XtraReport();
-
-
                 
+
+
+
                 if (Directory.EnumerateFiles(_reportDirectory).
                     Select(Path.GetFileNameWithoutExtension).Contains(reportName))
                 {
@@ -100,46 +96,15 @@ namespace SGRMA.Api.Reports.Service
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
                         
-                        var dataFim = new DateTime();
-                        var dataInicio = Convert.ToDateTime(dictionary["dataRecencInicio"]);
 
-                        if (!string.IsNullOrEmpty(dictionary["dataRecenFim"]))
-                        {
-                            dataFim = Convert.ToDateTime(dictionary["dataRecenFim"]);
-                        }
-                        
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
+                        var manceboUnico = mancList[0];
 
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
-                        }
-                        else
-                        {
-                            cond  += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) = '{dataInicio:yyyy/MM/dd}'";
-                        }
-
-                        cond += $" and cprm='{dictionary["cprm"].Trim()}' ORDER BY nome,prpadm";
-                        qry = $"select nim,UPPER(nome) as nome,convert(varchar(10),datanasc,120) as datanasc,sexo,cprm,prprov, prdist,prpadm,prlocalid,situacao from mancebo where situacao='Pronto a Classificar' and prpadm <> ''" + cond;
-                        var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                        if (mancDt.Rows.Count > 0)
-                        {
-                            var sexo = GetSexo(dictionary["delegado"].Trim());
-                            report = CreateReport(dictionary["cprm"].Trim(), sexo, "ListaMancebosProntoClassificar");
-                            report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                        }
+                        var sexo = GetSexo(dictionary["delegado"].Trim());
+                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosProntoClassificar");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
 
                         #endregion
 
@@ -147,203 +112,46 @@ namespace SGRMA.Api.Reports.Service
                     else if (reportName.Trim() == "EditalPCSPorDistrito".Trim())
                     {
                         #region Edital PCS Por Distrito
-                        
+
                         foreach (string parameterName in parameters.AllKeys)
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-
-
-                        if (!string.IsNullOrEmpty(dictionary["prov"]))
-                        {
-                            cond += $" and pics.cprm='{dictionary["prov"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["dist"]))
-                        {
-                            cond += $" and pics.prdist='{dictionary["dist"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["postoadmin"]))
-                        {
-                            cond += $" and pics.prpadm='{dictionary["postoadmin"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["localid"]))
-                        {
-                            cond += $" and pics.prlocalid='{dictionary["localid"].Trim()}'";
-                        }
-
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
                         
-                        var dataApresInicio = Convert.ToDateTime(dictionary["dataApresInicio"]);
-                        var dataApresFim = Convert.ToDateTime(dictionary["dataApresFim"]);
-                        var periodo = string.Empty;
 
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) between convert(datetime,'{dataApresInicio:yyyy/MM/dd}') and convert(datetime,'{dataApresFim:yyyy/MM/dd}')";
-                        }
-                        else if(!string.IsNullOrEmpty(dictionary["dataApresInicio"]))
-                        {
-                            periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) = convert(datetime,'{dataApresInicio:yyyy/MM/dd}')";
-                        }
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        var condicao = cond + $" and {periodo} ORDER BY (pics.nome)";
-                        qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,datapres,pics.prpadm,mancebo.sexo,mancebo.prprov,mancebo.prdist,mancebo.prlocalid from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'" + condicao;
-                        
-                        var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                        var manceboUnico = mancList[0];
+
                         var sexo = GetSexo(dictionary["delegado"].Trim());
-                        if (mancDt.Rows.Count > 0)
-                        {
-
-                            report = CreateReportPcsDist(dictionary["prov"], dictionary["dist"], dictionary["postoadmin"], sexo, "","", "EditalPCSPorDistrito");
-                            report.DataSource = CreateObjectDataSourcePcsDist(reportName.Trim(), qry);
-                        }
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, "", "", "EditalPCSPorProvincia");
+                        report.DataSource = CreateObjectDataSourcePcsDist(reportName, dataManc);
 
                         #endregion
 
                     }
                     else if (reportName.Trim() == "EditalPCSPorProvincia".Trim())
                     {
+
                         #region Edital PCS Por Provincia
 
-                        foreach (string parameterName in parameters.AllKeys)
+                        foreach (var parameterName in parameters.AllKeys)
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
 
-                        if (!string.IsNullOrEmpty(dictionary["prov"]))
-                        {
-                            if (dictionary["prov"].Contains("Zamb"))
-                            {
-                                cond += $" and pics.cprm='Zambezia'";
-                            }
-                            else
-                            {
-                                cond += $" and pics.cprm='{dictionary["prov"].Trim()}'";
-                            }
-                            
-                        }
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
+                        var manceboUnico = mancList[0];
+                        var contador = dictionary["contador"];
 
                         var sexo = GetSexo(dictionary["delegado"].Trim());
-                        var sexoDelegado = sexo;
-                        var sexoMancebo = dictionary["sexo"];
-                        var delegado = dictionary["delegado"]!.Trim();
-                         
-
-                        var periodo = string.Empty;
-                        var dataApresInicio = Convert.ToDateTime(dictionary["dataApresInicio"]);
-                        var dataApresFim = Convert.ToDateTime(dictionary["dataApresFim"]);
-
-                        contado = Convert.ToInt32(dictionary["contador"]);
-
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) between convert(datetime,'{dataApresInicio:yyyy/MM/dd}') and convert(datetime,'{dataApresFim:yyyy/MM/dd}')";
-                        }
-                        else if(!string.IsNullOrEmpty(dictionary["dataApresInicio"]))
-                        {
-                            periodo = $"convert(datetime, convert(varchar(10), datapres, 102)) = convert(datetime,'{dataApresInicio:yyyy/MM/dd}')";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["prov"]))
-                        {
-                            var qry1 = $"select provchave from prov where descricao='{dictionary["prov"].Trim()}'";
-                            var provchaveDt = _provRepository.GetDataTable(qry1).Result;
-                            if (provchaveDt.Rows.Count > 0)
-                            {
-                                for (int i = 0; i < provchaveDt.Rows.Count; i++)
-                                {
-                                    var qry2 = $"select distchave,descricao from dist where provchave='{provchaveDt.Rows[i]["provchave"].ToString()!.Trim()}'";
-                                    var distritoDt = _distRepository.GetDataTable(qry2).Result;
-                                    if (distritoDt.Rows.Count > 0)
-                                    {
-                                        for (int k = 0; k < distritoDt.Rows.Count; k++)
-                                        {
-                                            var qry3 = $"select padchave,pad from pad where distchave='{distritoDt.Rows[k]["distchave"].ToString()!.Trim()}'";
-                                            var postoAdminDt = _padRepository.GetDataTable(qry3).Result;
-                                            if (postoAdminDt.Rows.Count > 0)
-                                            {
-                                                for (int j = 0; j < postoAdminDt.Rows.Count; j++)
-                                                {
-                                                    string edital = "Edital de Provas de Classificação e Selecção Por Província";
-
-                                                    var condicao = cond + $" and pics.prdist='{distritoDt.Rows[k]["descricao"].ToString()!.Trim()}' and pics.prpadm='{postoAdminDt.Rows[j]["pad"].ToString()!.Trim()}' and {periodo}  ORDER BY (pics.nome)";
-                                                    qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,datapres,pics.prpadm from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'" + condicao;
-                                                    var mancDt = _manceboRepository.GetDataTable(qry).Result;
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, "", "", "EditalPCSPorProvincia");
+                        report.DataSource = CreateObjectDataSourcePcsDist(reportName, dataManc);
 
 
-                                                    var mpl = new ManceboPcsList();
-                                                    var valor= mpl.GetSelectedReport(edital,reportName,dictionary["prov"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(),delegado, sexoDelegado, sexoMancebo, dataApresInicio, dataApresFim, contado,"");
-
-
-                                                    
-                                                    if (contado==0 && valor==0)
-                                                    {
-                                                        if (mancDt.Rows.Count > 0)
-                                                        {
-                                                            report = CreateReportPcsDist(dictionary["prov"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), sexo,"","", "EditalPCSPorProvincia");
-                                                            report.DataSource = CreateObjectDataSourcePcsDist(reportName.Trim(), qry);
-                                                            report.RequestParameters = false;
-
-                                                            using (MemoryStream ms = new MemoryStream())
-                                                            {
-                                                                report.SaveLayoutToXml(ms);
-                                                                Relatorio = ms.ToArray();
-                                                            }
-
-                                                            contador = contador + 0;
-
-                                                            var manceboPcsList = new ManceboPcsList();
-                                                            manceboPcsList.GravarReport(edital,Relatorio, contador, condicao,  reportName.Trim(), dictionary["prov"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), delegado, sexoDelegado, sexoMancebo, dataApresInicio.ToString("yyyy/MM/dd"), dataApresFim.ToString("yyyy/MM/dd"),"","","");
-                                                            contador++;
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        var manceboPcsList = new ManceboPcsList();
-                                                        var relatorioDto=manceboPcsList.GetAllReport(contado, reportName.Trim(),dataApresInicio.ToString("yyyy/MM/dd"),dataApresFim.ToString("yyyy/MM/dd"),"","","");
-                                                        qry = null;
-                                                        qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,datapres,pics.prpadm from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'"+ relatorioDto.Condicao;
-                                                        var manceboDt = _manceboRepository.GetDataTable(qry).Result;
-                                                        report = CreateReportPcsDist(relatorioDto.Prov, relatorioDto.Dist, relatorioDto.Pad, relatorioDto.SexoDelegado,"","", "EditalPCSPorProvincia");
-                                                        report.DataSource = CreateObjectDataSourcePcsDist(relatorioDto.ReportName, qry);
-                                                        report.RequestParameters = false; 
-
-                                                    }
-                                                    
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
                         #endregion
                     }
                     else if (reportName.Trim() == "ListaMancebosProntoIncorporar".Trim())
@@ -354,50 +162,16 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            cond += $" and m.cprm='{dictionary["cprm"].Trim()}'";
-                        }
-
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
-
-                        
-                        var dataRecenInicio = Convert.ToDateTime(dictionary["dataRecenInicio"]);
-                        var dataRecenFim = Convert.ToDateTime(dictionary["dataRecenFim"]);
                         
 
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataRecenInicio:yyyy/MM/dd}') and convert(datetime,'{dataRecenFim:yyyy/MM/dd}')";
-                        }
-                        else if (!string.IsNullOrEmpty(dictionary["dataRecenInicio"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) = convert(datetime,'{dataRecenInicio:yyyy/MM/dd}')";
-                        }
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        
+                        var manceboUnico = mancList[0];
 
-                        qry = "select m.nim,UPPER(m.nome) as nome,convert(varchar(10),datanasc,120) as datanasc,niveltec,sexo,m.cprm,m.prprov, m.prdist,m.prpadm,m.prlocalid,situacao from mancebo m inner join pics p on m.mancchave=p.mancchave where situacao='Pronto a Incorporar'" + cond;
-
-                        var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                        if (mancDt.Rows.Count > 0)
-                        {
-                            var sexo = GetSexo(dictionary["delegado"].Trim());
-                            report = CreateReport(dictionary["cprm"].Trim(), sexo, "ListaMancebosProntoIncorporar");
-                            report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                        }
+                        var sexo = GetSexo(dictionary["delegado"].Trim());
+                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosProntoIncorporar");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
                     }
                     else if (reportName.Trim() == "EditalIncorporacaoPorDistrito".Trim())
@@ -408,85 +182,15 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-                        var teste = dictionary;
-                        var teste1 = dictionary.Count;
-
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            cond += $" and pics.cprm='{dictionary["cprm"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["dist"])) 
-                        {
-                            cond += $" and pics.prdist='{dictionary["dist"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["postoadmin"]))
-                        {
-                            cond += $" and pics.prpadm='{dictionary["postoadmin"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["localid"]))
-                        {
-                            cond += $" and pics.prlocalid='{dictionary["localid"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["turno"]))
-                        {
-                            cond += $" and turno='{dictionary["turno"].Trim()}'";
-                        }
-
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["nivelAcademico"]))
-                        {
-                            if (dictionary["nivelAcademico"].Trim() == "NIVEL BASICO".Trim())
-                            {
-                                cond += " and niveltec in ('5ª Classe','6ª Classe','7ª Classe','8ª Classe','9ª Classe','10ª Classe','11ª Classe')";
-                            }
-                            else
-                            {
-                                cond += $" and niveltec='{dictionary["nivelAcademico"].Trim()}'";
-                            }
-                        }
-
-                        var dataIncorpInicio = Convert.ToDateTime(dictionary["dataIncorpInicio"]);
-                        var dataIncorpFim = Convert.ToDateTime(dictionary["dataIncorpFim"]);
-
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), anoincorp, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
-                        }
-                        else if (!string.IsNullOrEmpty(dictionary["dataIncorpInicio"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["destino"]))
-                        {
-                            cond += $" and destino='{dictionary["destino"].Trim()}'";
-                        }
                         
-                        qry = $"select situacao, pics.nim,UPPER(pics.nome) as nome,pics.cprm,pics.prpadm,cibm,UPPER(destino) as destino,turno,mpadm,mlocalid,morquart,morncasa,pics.especialdad from mancebo inner join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado'" + cond;
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                        if (mancDt.Rows.Count > 0)
-                        {
-                            var sexo = GetSexo(dictionary["delegado"].Trim());  
-                            report = CreateReportPcsDist(dictionary["cprm"].Trim(), dictionary["dist"], dictionary["postoadmin"], sexo,"","", "EditalIncorporacaoPorDistrito");
-                            report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                        }
+                        var manceboUnico = mancList[0];
+
+                        var sexo = GetSexo(dictionary["delegado"].Trim());
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist,manceboUnico.Prpadm, sexo,manceboUnico.Turno,"", "EditalIncorporacaoPorDistrito");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
                     }
                     else if (reportName.Trim() == "EditalIncorporacaoPorProvincia".Trim())
@@ -497,146 +201,16 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
+                        
 
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            if (dictionary["cprm"].Contains("Zamb"))
-                            {
-                                cond += $" and pics.cprm='Zambezia'";
-                            }
-                            else
-                            {
-                                cond += $" and pics.cprm='{dictionary["cprm"].Trim()}'";
-                            }
-
-                        }
-
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["nivelAcademico"]))
-                        {
-                            if (dictionary["nivelAcademico"].Trim() == "NIVEL BASICO".Trim())
-                            {
-                                cond += " and niveltec in ('5ª Classe','6ª Classe','7ª Classe','8ª Classe','9ª Classe','10ª Classe','11ª Classe')";
-                            }
-                            else
-                            {
-                                cond += $" and niveltec='{dictionary["nivelAcademico"].Trim()}'";
-                            }
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["turno"]))
-                        {
-                            cond += $" and turno='{dictionary["turno"].Trim()}'";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["destino"]))
-                        {
-                            cond += $" and destino='{dictionary["destino"].Trim()}'";
-                        }
+                        var manceboUnico = mancList[0];
 
                         var sexo = GetSexo(dictionary["delegado"].Trim());
-                        var sexoDelegado = sexo;
-                        var sexoMancebo = dictionary["sexo"];
-                        var delegado = dictionary["delegado"]!.Trim();
-
-
-                        var periodo = string.Empty;
-                        var dataIncorpInicio = Convert.ToDateTime(dictionary["dataIncorpInicio"]);
-                        var dataIncorpFim = Convert.ToDateTime(dictionary["dataIncorpFim"]);
-
-                        contadoIncorp = Convert.ToInt32(dictionary["contadoIncorp"]);
-
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) >= convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), anoincorp, 102)) <= convert(datetime,'{dataIncorpFim:yyyy/MM/dd}')";
-                        }
-                        else if (!string.IsNullOrEmpty(dictionary["dataIncorpInicio"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), anoincorp, 102)) = convert(datetime,'{dataIncorpInicio:yyyy/MM/dd}')";
-                        }
-
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            var qry1 = $"select provchave from prov where descricao='{dictionary["cprm"].Trim()}'";
-                            var provchaveDt = _provRepository.GetDataTable(qry1).Result;
-                            if (provchaveDt.Rows.Count > 0)
-                            {
-                                for (int i = 0; i < provchaveDt.Rows.Count; i++)
-                                {
-                                    var qry2 = $"select distchave,descricao from dist where provchave='{provchaveDt.Rows[i]["provchave"].ToString()!.Trim()}'";
-                                    var distritoDt = _distRepository.GetDataTable(qry2).Result;
-                                    if (distritoDt.Rows.Count > 0)
-                                    {
-                                        for (int k = 0; k < distritoDt.Rows.Count; k++)
-                                        {
-                                            var qry3 = $"select padchave,pad from pad where distchave='{distritoDt.Rows[k]["distchave"].ToString()!.Trim()}'";
-                                            var postoAdminDt = _padRepository.GetDataTable(qry3).Result;
-                                            if (postoAdminDt.Rows.Count > 0)
-                                            {
-                                                for (int j = 0; j < postoAdminDt.Rows.Count; j++)
-                                                {
-                                                    string edital = "Edital de Convocacao Para Incorporação Por Província";
-
-                                                    var condicao = cond + $" and pics.prdist='{distritoDt.Rows[k]["descricao"].ToString()!.Trim()}' and pics.prpadm='{postoAdminDt.Rows[j]["pad"].ToString()!.Trim()}' ORDER BY (pics.nome)";
-                                                    qry = $"select situacao, pics.nim,UPPER(pics.nome) as nome,pics.cprm,pics.prpadm,cibm,UPPER(destino) as destino,turno,mpadm,mlocalid,morquart,morncasa,pics.especialdad from mancebo inner join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado' {condicao}";
-                                                    var mancDt = _manceboRepository.GetDataTable(qry).Result;
-
-                                                    var mpl = new ManceboPcsList();
-                                                    var valor = mpl.GetSelectedReport(edital, reportName, dictionary["cprm"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), delegado, sexoDelegado, sexoMancebo, dataIncorpInicio, dataIncorpFim, contadoIncorp, dictionary["turno"]!.Trim());
-                                                    if (contadoIncorp == 0 && valor == 0)
-                                                    {
-                                                        if (mancDt.Rows.Count > 0)
-                                                        {
-                                                            report = CreateReportPcsDist(dictionary["cprm"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), sexo, dictionary["turno"].Trim(), dictionary["nivelAcademico"].Trim(), "EditalIncorporacaoPorProvincia");
-                                                            report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                                                            report.RequestParameters = false;
-
-                                                            using (MemoryStream ms = new MemoryStream())
-                                                            {
-                                                                report.SaveLayoutToXml(ms);
-                                                                Relatorio = ms.ToArray();
-                                                            }
-
-                                                            contadorIncorp += 0;
-
-                                                            var manceboPcsList = new ManceboPcsList();
-                                                            manceboPcsList.GravarReport(edital, Relatorio, contadorIncorp, condicao, reportName.Trim(), dictionary["cprm"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), delegado, sexoDelegado, sexoMancebo, "", "", dataIncorpInicio.ToString("yyyy/MM/dd"), dataIncorpFim.ToString("yyyy/MM/dd"), dictionary["turno"]!.Trim());
-                                                            contadorIncorp++;
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        var manceboPcsList = new ManceboPcsList();
-                                                        var relatorioDto = manceboPcsList.GetAllReport(contadoIncorp, reportName.Trim(), "", "", dataIncorpInicio.ToString("yyyy/MM/dd"), dataIncorpFim.ToString("yyyy/MM/dd"), dictionary["turno"]);
-                                                        qry = null;
-                                                        qry = $"select situacao, pics.nim,UPPER(pics.nome) as nome,pics.cprm,pics.prpadm,cibm,UPPER(destino) as destino,turno,mpadm,mlocalid,morquart,morncasa,pics.especialdad from mancebo inner join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado'" + relatorioDto.Condicao;
-                                                        var manceboDt = _manceboRepository.GetDataTable(qry).Result;
-                                                        report = CreateReportPcsDist(relatorioDto.Prov, relatorioDto.Dist, relatorioDto.Pad, relatorioDto.SexoDelegado, dictionary["turno"]!.Trim(), dictionary["nivelAcademico"].Trim(), "EditalIncorporacaoPorProvincia");
-                                                        //report = CreateReportPcsDist(dictionary["cprm"], distritoDt.Rows[k]["descricao"].ToString()!.Trim(), postoAdminDt.Rows[j]["pad"].ToString()!.Trim(), sexoDelegado, dictionary["turno"]!.Trim(), dictionary["nivelAcademico"].Trim(), "EditalIncorporacaoPorProvincia");
-                                                        report.DataSource = CreateObjectDataSource(reportName!.Trim(), qry);
-                                                        report.RequestParameters = false;
-                                                    }
-
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, manceboUnico.Turno, "", "EditalIncorporacaoPorProvincia");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
 
                         #endregion
 
@@ -650,46 +224,14 @@ namespace SGRMA.Api.Reports.Service
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
 
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            if (dictionary["cprm"].Contains("Zamb"))
-                            {
-                                cond += $" and pics.cprm='Zambezia'";
-                            }
-                            else
-                            {
-                                cond += $" and pics.cprm='{dictionary["cprm"].Trim()}'";
-                            }
-
-                        }
+                        var manceboUnico = mancList[0];
 
                         var sexo = GetSexo(dictionary["delegado"].Trim());
-                        var delegado = dictionary["delegado"]!.Trim();
-                        
-                        var qcdatahoraInicio = Convert.ToDateTime(dictionary["qcdatahoraInicio"]);
-                        var qcdatahoraFim = Convert.ToDateTime(dictionary["qcdatahoraFim"]);
-
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) >= convert(datetime,'{qcdatahoraInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) <= convert(datetime,'{qcdatahoraFim:yyyy/MM/dd}')";
-                        }
-                        else if (!string.IsNullOrEmpty(dictionary["qcdatahoraInicio"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), pics.qcdatahora, 102)) = convert(datetime,'{qcdatahoraInicio:yyyy/MM/dd}')";
-                        }
-
-                        var con = $"select pics.prprov,pics.prdist,pics.prpadm,pics.prlocalid, especialdad,iif(sexo='M',count(sexo),0) as Masculino, iif(sexo='F',count(sexo),0) as Feminino from mancebo join pics on mancebo.mancchave=pics.mancchave where centro=1 and situacao='Alistado' {cond} group by pics.prprov,pics.prdist,pics.prlocalid,pics.prpadm,especialdad,sexo";
-                        qry = $"select  prprov,prdist,prpadm,prlocalid,especialdad,sum(Masculino) as Masculinos,sum(Feminino) as Femininos from({con}) as tmp group by  prprov,prdist,prlocalid,prpadm,especialdad";
-
-                        var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                        if (mancDt.Rows.Count > 0)
-                        {
-                            report = CreateReport(dictionary["cprm"].Trim(), sexo, "EstatisticaIncorporacaoPorEspecial");
-                            report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                        }
-
-
+                        report = CreateReport(manceboUnico.Prprov, sexo, "EstatisticaIncorporacaoPorEspecial");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
 
                     }
@@ -700,60 +242,21 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-
-                        if (!string.IsNullOrEmpty(dictionary["cprm"]))
-                        {
-                            if (dictionary["cprm"].Contains("Zamb"))
-                            {
-                                cond += $" and cprm='Zambezia'";
-                            }
-                            else
-                            {
-                                cond += $" and cprm='{dictionary["cprm"].Trim()}'";
-                            }
-
-                        }
-
-                        if (dictionary["sexo"] == @"Masculino")
-                        {
-                            cond += $" and sexo='M'";
-                        }
-                        else if (dictionary["sexo"] == @"Feminino")
-                        {
-                            cond += $" and sexo='F'";
-                        }
-                        else
-                        {
-                            cond += " ";
-                        }
                         
-                        var sexoDelegado = GetSexo(dictionary["delegado"].Trim());
-                        var delegado = dictionary["delegado"]!.Trim();
 
-                        var qcdatahoraInicio = Convert.ToDateTime(dictionary["qcdatahoraInicio"]);
-                        var qcdatahoraFim = Convert.ToDateTime(dictionary["qcdatahoraFim"]);
 
-                        if (Convert.ToBoolean(dictionary["intervaloAnos"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) >= convert(datetime,'{qcdatahoraInicio:yyyy/MM/dd}') and convert(datetime, convert(varchar(10), qcdatahora, 102)) <= convert(datetime,'{qcdatahoraFim:yyyy/MM/dd}')";
-                        }
-                        else if (!string.IsNullOrEmpty(dictionary["qcdatahoraInicio"]))
-                        {
-                            cond += $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{qcdatahoraInicio:yyyy/MM/dd}')";
-                        }
+                        var dataManc = dictionary["dataManc"];
+                        var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
 
-                         qry = $"select nim,UPPER(nome) as nome,convert(varchar(10),datanasc,120) as datanasc,sexo,cprm,prprov, prdist,prpadm,prlocalid,situacao from mancebo where situacao='Inapto'" + cond;
+                        var manceboUnico = mancList[0];
 
-                         var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                         if (mancDt.Rows.Count > 0)
-                         {
-                             report = CreateReport(dictionary["cprm"].Trim(), sexoDelegado, "ListaMancebosInaptos");
-                             report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
-                         }
-
+                        var sexo = GetSexo(dictionary["delegado"].Trim());
+                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosInaptos");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
 
-                    }else if (reportName.Trim() == "DeclaracaoNoActualSistema".Trim())
+                    }
+                    else if (reportName.Trim() == "DeclaracaoNoActualSistema".Trim())
                     {
                         #region Declaracao No Actual Sistema
 
@@ -761,43 +264,80 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-
+                        
                         var nim = dictionary["nim"];
                         var nome = dictionary["nome"];
-                        var dataNasc = Convert.ToDateTime(dictionary["dataNasc"]);
-                        var pai = dictionary["pai"];
-                        var mae = dictionary["mae"];
+                        var idade = Convert.ToInt32(dictionary["idade"]);
                         var situacao = dictionary["situacao"];
-                        var utilizadorSist = dictionary["utilizadorSist"];
-                        var delegado = dictionary["delegado"];
                         var designacaoEnt = dictionary["designacaoEnt"];
                         var destino = dictionary["destino"];
-                        var login= dictionary["login"];
-
-                        var anoNascimento = dataNasc.Date.Year;
-                        var anoActual = DateTime.Now.Date.Year;
-                        var idade = anoActual - anoNascimento;
+                        var login = dictionary["login"];
 
                         var mpl = new ManceboPcsList();
-                        var usuar = mpl.GetDetalheDelegado(utilizadorSist);
+                        var usuar = mpl.GetDetalheDelegado(login);
                         var nimMancebo = Convert.ToInt64(nim);
                         var localchave = mpl.GetManceboChave(nimMancebo);
 
-                       
-                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo,usuar.NivelAcademico,usuar.SelMilitar,usuar.Patente,designacaoEnt, situacao,nim,nome,destino,usuar.Cprm, idade, localchave, login, "DeclaracaoNoActualSistema");
-                        
+
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, localchave, login, "DeclaracaoNoActualSistema",1);
+
                         #endregion
-                    }else if (reportName.Trim() == "ControlarUtilizadorLista".Trim())
+                    }else if (reportName.Trim() == "DeclaracaoNoAntigoSistema".Trim())
+                    {
+                        #region Declaracao No Antigo Sistema
+                        foreach (string parameterName in parameters.AllKeys)
+                        {
+                            dictionary.Add(parameterName, parameters.Get(parameterName));
+                        }
+                        var nim = dictionary["nim"];
+                        var nome = dictionary["nome"];
+                        var idade = Convert.ToInt32(dictionary["idade"]);
+                        var situacao = dictionary["situacao"];
+                        var designacaoEnt = dictionary["designacaoEnt"];
+                        var destino = dictionary["destino"];
+                        var login = dictionary["login"];
+
+                        var mpl = new ManceboPcsList();
+                        var usuar = mpl.GetDetalheDelegado(login);
+
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, "", login, "DeclaracaoNoAntigoSistema", 0);
+                        #endregion
+                    }
+                    else if (reportName.Trim() == "OutraDeclaracao".Trim())
+                    {
+                        #region Outra Declaracao
+                        foreach (string parameterName in parameters.AllKeys)
+                        {
+                            dictionary.Add(parameterName, parameters.Get(parameterName));
+                        }
+
+                        var nome = dictionary["nome"];
+                        var pai = dictionary["pai"];
+                        var mae = dictionary["mae"];
+                        var dataNasc = dictionary["dataNasc"];
+                        var idade = Convert.ToInt32(dictionary["idade"]);
+                        var situacao = dictionary["situacao"];
+                        var designacaoEnt = dictionary["designacaoEnt"];
+                        var destino = dictionary["destino"];
+                        var login = dictionary["login"];
+
+                        var mpl = new ManceboPcsList();
+                        var usuar = mpl.GetDetalheDelegado(login);
+
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, "", nome,pai,mae,dataNasc, destino, usuar.Cprm, idade, "", login, "OutraDeclaracao", 3);
+                        #endregion
+                    }
+                    else if (reportName.Trim() == "ControlarUtilizadorLista".Trim())
                     {
                         #region Controlar Utilizador Lista
                         foreach (string parameterName in parameters.AllKeys)
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-                        
 
-                        
-                        var dataRegisto = Convert.ToDateTime(dictionary["dataRegisto"]);
+                        var data = dictionary["dataRegisto"];
+
+                        var dataRegisto = Convert.ToDateTime(data);
                         var cotador = dictionary["cotador"]!.Trim();
                         var descricaoEvento = dictionary["descricaoEvento"]!.Trim();
 
@@ -811,17 +351,15 @@ namespace SGRMA.Api.Reports.Service
                         if (descricaoEvento.Trim() == "Inserir FIRM".Trim())
                         {
                             periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataRegisto:yyyy/MM/dd}') and convert(datetime,'{dataRegisto:yyyy/MM/dd}')";
-                            qry =$@"select top {cotador} *  from mancebo where lTrim(rTrim(qcriou))='{qCriou.Trim()}' and {periodo}";
+                            qry = $@"select top {cotador} *  from mancebo where lTrim(rTrim(qcriou))='{qCriou.Trim()}' and {periodo}";
                         }
                         else if (descricaoEvento.Trim() == "Inserir PCS".Trim())
                         {
-                            //periodo = $"convert(datetime, convert(varchar(10), qadatahora, 102)) between convert(datetime,'{dataRegisto:yyyy/MM/dd}') and convert(datetime,'{dataRegisto:yyyy/MM/dd}')";
                             periodo = $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataRegisto:yyyy/MM/dd}') and convert(datetime,'{dataRegisto:yyyy/MM/dd}')";
-                            //qry = $"select top {cotador} * from mancebo where qcriou ='{qCriou.Trim()}' and {periodo}";
                             qry = $@"select top {cotador} * from mancebo m join pics p on m.mancchave=p.mancchave where {periodo}  and lTrim(rTrim(p.qalterou))='{qCriou}'";
                         }
 
-                        
+
                         var mancDt = _manceboRepository.GetDataTable(qry).Result;
 
                         if (mancDt.Rows.Count > 0)
@@ -839,7 +377,7 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-                        
+
                         var controlo = dictionary["obsevacao"]!.Trim();
                         var drm = dictionary["drm"]!.Trim();
                         var dataInicio = Convert.ToDateTime(dictionary["dataInicio"]);
@@ -874,72 +412,31 @@ namespace SGRMA.Api.Reports.Service
 
 
 
-                    //foreach (string parameterName in parameters.AllKeys)
-                    //{
-                    //    report.Parameters[parameterName].Value = Convert.ChangeType(
-                    //        parameters.Get(parameterName), report.Parameters[parameterName].Type);
-                    //}
+                    report.RequestParameters = false;
 
-
-                    if (contado > 0)
+                    using (MemoryStream ms = new MemoryStream())
                     {
-                        report.RequestParameters = false;
-
-                        var manceboPcsList = new ManceboPcsList();
-                        manceboPcsList.EditEditalPcsPorProvincia(contado,reportName);
-
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            report.SaveLayoutToXml(ms);
-                            return ms.ToArray();
-                        }
-                        
-                    }
-                    else if (contado == 0  && reportName.Trim() == "EditalPCSPorProvincia".Trim())
-                    {
-                        var manceboPcsList = new ManceboPcsList();
-                        contador = contado;
-                        manceboPcsList.EditEditalPcsPorProvincia(0,reportName);
-                        return manceboPcsList.GetReport(0, reportName);
-                    }
-                    else if (contadoIncorp > 0)
-                    {
-                        report.RequestParameters = false;
-
-                        var manceboPcsList = new ManceboPcsList();
-                        manceboPcsList.EditEditalPcsPorProvincia(contadoIncorp, reportName);
-
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            report.SaveLayoutToXml(ms);
-                            return ms.ToArray();
-                        }
-                    }
-                    else if (contadoIncorp == 0 && reportName.Trim() == "EditalIncorporacaoPorProvincia".Trim())
-                    {
-                        var manceboPcsList = new ManceboPcsList();
-                        contador = contado;
-                        manceboPcsList.EditEditalPcsPorProvincia(0,reportName);
-                        return manceboPcsList.GetReport(0, reportName);
-                    }
-                    else 
-                    {
-
-                        report.RequestParameters = false;
-
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            report.SaveLayoutToXml(ms);
-                            return ms.ToArray();
-                        }
+                        report.SaveLayoutToXml(ms);
+                        return ms.ToArray();
                     }
 
                 }
             }
             catch (Exception ex)
             {
-                throw new DevExpress.XtraReports.Web.ClientControls.FaultException(
-                    "Could not get report data.", ex);
+                //throw new DevExpress.XtraReports.Web.ClientControls.FaultException(
+                //    "Could not get report data.", ex);
+               
+                if (ex.InnerException!=null)
+                {
+                    throw new DevExpress.XtraReports.Web.ClientControls.FaultException(
+                        "Erro: "+ex.Message + "/n  " + ex.InnerException.Message, ex);
+                }
+                else
+                {
+                    throw new DevExpress.XtraReports.Web.ClientControls.FaultException("Erro: "+ex.Message, ex);
+                }
+
             }
             throw new DevExpress.XtraReports.Web.ClientControls.FaultException(
                 string.Format("Could not find report '{0}'.", url));
@@ -967,12 +464,12 @@ namespace SGRMA.Api.Reports.Service
             return defaultUrl;
         }
 
-        
+
 
         #region ListaMancebosProntoClassificar
-        private XtraReport CreateReport(string cprm,string sexo,string origem)
+        private XtraReport CreateReport(string cprm, string sexo, string origem)
         {
-            if (origem.Trim()== "ListaMancebosProntoClassificar".Trim())
+            if (origem.Trim() == "ListaMancebosProntoClassificar".Trim())
             {
                 var report = new RelatotioListaMancebosProntoClassificar();
                 report.ImprimirMancebosProntoClassificar(cprm, sexo, _hostingEnvironment);
@@ -983,12 +480,14 @@ namespace SGRMA.Api.Reports.Service
                 var report = new RelatotioListaMancebosProntoIncorporar();
                 report.ImprimirMancebosProntoIncorporar(cprm, sexo, _hostingEnvironment);
                 return report;
-            }else if (origem.Trim() == "EstatisticaIncorporacaoPorEspecial")
+            }
+            else if (origem.Trim() == "EstatisticaIncorporacaoPorEspecial")
             {
                 var report = new RelatotioEstatisticaIncorporacao();
                 report.ImprimirEstatisticaIncorporacao(cprm, sexo, _hostingEnvironment);
                 return report;
-            }else if (origem.Trim() == "ListaMancebosInaptos")
+            }
+            else if (origem.Trim() == "ListaMancebosInaptos")
             {
                 var report = new RelatotioListaMancebosInaptos();
                 report.ImprimirMancebosInaptos(cprm, sexo, _hostingEnvironment);
@@ -1001,9 +500,9 @@ namespace SGRMA.Api.Reports.Service
         }
 
         #region ControloUser
-        private XtraReport CreateReportControloUser(DateTime dataRegisto,string nomeUtilizador,string cprm,string descricaoEvento, string origem)
+        private XtraReport CreateReportControloUser(DateTime dataRegisto, string nomeUtilizador, string cprm, string descricaoEvento, string origem)
         {
-            if (origem.Trim()== "ControlarUtilizadorLista".Trim())
+            if (origem.Trim() == "ControlarUtilizadorLista".Trim())
             {
                 var report = new RelatorioManceboRestrito();
                 report.ImprimirControloDadosManceboRegistado(dataRegisto, nomeUtilizador, cprm, descricaoEvento, _hostingEnvironment);
@@ -1015,12 +514,12 @@ namespace SGRMA.Api.Reports.Service
             }
         }
 
-        private XtraReport CreateReportUserControlo(string cprm,string nomeUtilizador,DateTime dataInicio,DateTime dataFim, string origem)
+        private XtraReport CreateReportUserControlo(string cprm, string nomeUtilizador, DateTime dataInicio, DateTime dataFim, string origem)
         {
             if (origem.Trim() == "ControlarUtilizador".Trim())
             {
                 var report = new RelatorioControlUtilizadorSistema();
-                report.ImprimirControlUtilizadorSistema(cprm,nomeUtilizador,dataInicio,dataFim, _hostingEnvironment);
+                report.ImprimirControlUtilizadorSistema(cprm, nomeUtilizador, dataInicio, dataFim, _hostingEnvironment);
                 return report;
             }
             else
@@ -1029,13 +528,10 @@ namespace SGRMA.Api.Reports.Service
             }
         }
         #endregion
-        private XtraReport CreateReportDeclaracao(string nDelegado,string delegadoSexo,string delegadoNivelAcad,bool militar,string patente, string desigEntidade, string sit, string nim, string nome, string destino, string cprmDec, int idade,string localchave,string login, string origem)
+        private XtraReport CreateReportDeclaracao(string nDelegado, string delegadoSexo, string delegadoNivelAcad, bool militar, string patente, string desigEntidade, string sit, string nim, string nome,string pai,string mae,string dataNasc, string destino, string cprmDec, int idade, string localchave, string login, string origem,int actualSistemaOrigem)
         {
-            if (origem.Trim() == "DeclaracaoNoActualSistema".Trim())
-            {
                 #region Opcoes de Declaracoes
-
-                var actualSistemaOrigem = 1;
+                
 
                 #region Tipo de Declaracao 
 
@@ -1050,23 +546,23 @@ namespace SGRMA.Api.Reports.Service
                     {
                         Fonte = 2;
                     }
-                    //if (idade < 18 && !string.IsNullOrEmpty(sit) && sit == "Menor de Idade" && actualSistemaOrigem == 3)
-                    //{
-                    //    Fonte = 5;
+                    if (idade < 18 && !string.IsNullOrEmpty(sit) && sit == "Menor de Idade" && actualSistemaOrigem == 3)
+                    {
+                        Fonte = 5;
 
-                    //}
-                    //else if (!string.IsNullOrEmpty(sit) && sit == "Estrangeiro" && actualSistemaOrigem == 3)
-                    //{
-                    //    if (idade < 18)
-                    //    {
-                    //        Fonte = 6;
-                    //    }
-                    //    else if (idade >= 18 || idade <= 35)
-                    //    {
-                    //        Fonte = 6;
-                    //    }
+                    }
+                    else if (!string.IsNullOrEmpty(sit) && sit == "Estrangeiro" && actualSistemaOrigem == 3)
+                    {
+                        if (idade < 18)
+                        {
+                            Fonte = 6;
+                        }
+                        else if (idade >= 18 || idade <= 35)
+                        {
+                            Fonte = 6;
+                        }
 
-                    //}
+                    }
                     else
                     {
                         Fonte = 3;
@@ -1075,18 +571,18 @@ namespace SGRMA.Api.Reports.Service
                 else
                 {
 
-                    //if (actualSistemaOrigem == 3 && !string.IsNullOrEmpty(sit) && sit.Trim() == "Maior de Idade".Trim())
-                    //{
-                    //    Fonte = 4;
-                    //}
-                    //else if (!string.IsNullOrEmpty(sit) && sit == "Estrangeiro".Trim() && actualSistemaOrigem == 3)
-                    //{
-                    //    Fonte = 6;
-                    //}
-                    //else
-                    //{
+                    if (actualSistemaOrigem == 3 && !string.IsNullOrEmpty(sit) && sit.Trim() == "Maior de Idade".Trim())
+                    {
                         Fonte = 4;
-                    //}
+                    }
+                    else if (!string.IsNullOrEmpty(sit) && sit == "Estrangeiro".Trim() && actualSistemaOrigem == 3)
+                    {
+                        Fonte = 6;
+                    }
+                    else
+                    {
+                        Fonte = 4;
+                    }
                 }
 
                 #endregion
@@ -1121,7 +617,7 @@ namespace SGRMA.Api.Reports.Service
 
                 #endregion
                 #region Numero Provincial da Declaracao
-                
+
                 var cod = num;
 
                 var codDeclaracaoSobRegisto = Convert.ToInt32(cod) + 1;
@@ -1156,9 +652,9 @@ namespace SGRMA.Api.Reports.Service
                             Declaracao = "é considerado compelido";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
                             var report = new RelatotioDeclaracaoCompelido();
-                            report.ImprimirDeclaracaoCompelido(nim, nome, desigEntidade + ":", dataEmissao, cprmDec,destino, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, militar, patente, cprmDec,_hostingEnvironment);
-                            //DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 1, destino, "Declaração de Compelido", cprmDec, actualSistemaOrigem);
+                            report.ImprimirDeclaracaoCompelido(nim, nome, desigEntidade + ":", dataEmissao, cprmDec, destino, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
+                                delegadoNivelAcad, militar, patente, cprmDec, _hostingEnvironment);
+                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 1, destino, "Declaração de Compelido", cprmDec,nome,pai,mae,dataNasc,sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1172,14 +668,14 @@ namespace SGRMA.Api.Reports.Service
                         try
                         {
                             #region Declaracao de refratario
-                            
+
                             Declaracao = "é considerado refractário";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
 
                             var report = new RelatotioDeclaracaoRefratario();
                             report.ImprimirDeclaracaoRefratario(nim, nome, desigEntidade + ":", dataEmissao, cprmDec, destino, numeroDeclaracao, localizacaoCprm,
-                                nDelegado, Declaracao, delegadoSexo, delegadoNivelAcad, militar, patente, cprmDec,_hostingEnvironment);
-                            //DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 2, destino, "Declaração de Refractário", cprmDec, actualSistemaOrigem);
+                                nDelegado, Declaracao, delegadoSexo, delegadoNivelAcad, militar, patente, cprmDec, _hostingEnvironment);
+                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 2, destino, "Declaração de Refractário", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1194,17 +690,17 @@ namespace SGRMA.Api.Reports.Service
                         try
                         {
                             #region Declaracao de emprego
-                            
+
                             Declaracao = "Regularizada";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
                             var nrDeclaracaoProvincial = declaracaoNrSobRegisto + "/" + DateTime.Now.ToString("yy");
-                            
+
                             var report = new RelatotioDeclaracaoEmprego();
                             report.ImprimirDeclaracaoEmprego(nim, nome, desigEntidade + ":",
-                                dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao,delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, nrDeclaracaoProvincial, cprmDec,_hostingEnvironment);
+                                dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, nrDeclaracaoProvincial, cprmDec, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, codDeclaracaoSobRegisto, nrDeclaracaoProvincial,
-                                3, destino, "Declaração de Emprego", cprmDec, localchave, login, actualSistemaOrigem);
+                                3, destino, "Declaração de Emprego", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1223,11 +719,12 @@ namespace SGRMA.Api.Reports.Service
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
 
                             var report = new RelatotioDeclaracaoMaiorIdades();
+                            var test = 0;
+
                             report.ImprimirDeclaracaoMaiorIdades(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec,_hostingEnvironment);
-                            //DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 4, destino,
-                            //    "Declaração de Maior de Idade", cprmDec, actualSistemaOrigem);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 4, destino,   "Declaração de Maior de Idade", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1244,13 +741,12 @@ namespace SGRMA.Api.Reports.Service
                             #region Declaracao de Menor de Idade
                             Declaracao = "Regularizada";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
-                            
+
                             var report = new RelatotioDeclaracaoMenorIdades();
                             report.ImprimirDeclaracaoMenorIdades(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec,_hostingEnvironment);
-                            //DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 5, destino,
-                            //    "Declaração de Menor de Idade", cprmDec, actualSistemaOrigem);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 5, destino,"Declaração de Menor de Idade", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1267,13 +763,12 @@ namespace SGRMA.Api.Reports.Service
                             #region Declaracao de Estrangeiro
                             Declaracao = "Regularizada";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
-                            
+
                             var report = new RelatotioDeclaracaoEstrangeiro();
                             report.ImprimirDeclaracaoEstrangeiro(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec,_hostingEnvironment);
-                            //DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 6, destino,
-                            //    "Declaração de Estrangeiro", cprmDec, actualSistemaOrigem);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 6, destino,"Declaração de Estrangeiro", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
                             #endregion
@@ -1287,17 +782,13 @@ namespace SGRMA.Api.Reports.Service
                 }
 
                 #endregion
-            }
-            else
-            {
-                return null;
-            }
+            
 
             return null;
         }
 
 
-        private object CreateObjectDataSource(string reportName,string qry)
+        private object CreateObjectDataSource(string reportName, string qry)
         {
             if (reportName.StartsWith("ListaMancebosProntoClassificar"))
             {
@@ -1312,7 +803,8 @@ namespace SGRMA.Api.Reports.Service
                 dataSource.DataMember = "GetData";
                 return dataSource;
 
-            }else if (reportName.StartsWith("ListaMancebosProntoIncorporar"))
+            }
+            else if (reportName.StartsWith("ListaMancebosProntoIncorporar"))
             {
                 var dataSource = new ObjectDataSource();
                 dataSource.Name = "ListaMancebosProntoIncorporar";
@@ -1324,7 +816,8 @@ namespace SGRMA.Api.Reports.Service
                 dataSource.Constructor = ObjectConstructorInfo.Default;
                 dataSource.DataMember = "GetData";
                 return dataSource;
-            }else if (reportName.StartsWith("EditalIncorporacaoPorDistrito"))
+            }
+            else if (reportName.StartsWith("EditalIncorporacaoPorDistrito"))
             {
                 var dataSource = new ObjectDataSource();
                 dataSource.Name = "EditalIncorporacaoPorDistrito";
@@ -1349,7 +842,8 @@ namespace SGRMA.Api.Reports.Service
                 dataSource.Constructor = ObjectConstructorInfo.Default;
                 dataSource.DataMember = "GetData";
                 return dataSource;
-            } else if (reportName.StartsWith("EstatisticaIncorporacaoPorEspecial"))
+            }
+            else if (reportName.StartsWith("EstatisticaIncorporacaoPorEspecial"))
             {
                 var dataSource = new ObjectDataSource();
                 dataSource.Name = "EstatisticaIncorporacaoPorEspecial";
@@ -1361,7 +855,8 @@ namespace SGRMA.Api.Reports.Service
                 dataSource.Constructor = ObjectConstructorInfo.Default;
                 dataSource.DataMember = "GetData";
                 return dataSource;
-            }else if (reportName.StartsWith("ListaMancebosInaptos"))
+            }
+            else if (reportName.StartsWith("ListaMancebosInaptos"))
             {
                 var dataSource = new ObjectDataSource();
                 dataSource.Name = "ListaMancebosInaptos";
@@ -1405,15 +900,15 @@ namespace SGRMA.Api.Reports.Service
                 return null;
             }
         }
-        
-        
+
+
         #endregion
 
         #region EditalPCSPorDistrito
 
-        private XtraReport CreateReportPcsDist(string cprm, string distrito, string postoAdministrativo, string delegadoSexo,string turno,string nivel, string origem)
+        private XtraReport CreateReportPcsDist(string cprm, string distrito, string postoAdministrativo, string delegadoSexo, string turno, string nivel, string origem)
         {
-            if (origem.Trim()== "EditalPCSPorDistrito".Trim() || origem.Trim() == "EditalPCSPorProvincia".Trim())
+            if (origem.Trim() == "EditalPCSPorDistrito".Trim() || origem.Trim() == "EditalPCSPorProvincia".Trim())
             {
                 var report = new RelatotioConvocacaoPcs();
                 report.ImprimirConvocacaoMancebosPcs(cprm, distrito, postoAdministrativo, delegadoSexo, _hostingEnvironment);
@@ -1422,7 +917,7 @@ namespace SGRMA.Api.Reports.Service
             else if (origem.Trim() == "EditalIncorporacaoPorDistrito".Trim() || origem.Trim() == "EditalIncorporacaoPorProvincia".Trim())
             {
                 var report = new RelatorioIncorporacao();
-                report.ImprimirIncorporacao(cprm, distrito, postoAdministrativo, turno, nivel,delegadoSexo, _hostingEnvironment);
+                report.ImprimirIncorporacao(cprm, distrito, postoAdministrativo, turno, nivel, delegadoSexo, _hostingEnvironment);
                 return report;
             }
             else
@@ -1430,77 +925,28 @@ namespace SGRMA.Api.Reports.Service
                 return null;
             }
         }
-        
+
         private object CreateObjectDataSourcePcsDist(string reportName, string qry)
         {
-            if (reportName.StartsWith("EditalPCSPorDistrito"))
+            if (reportName.Equals("EditalPCSPorDistrito") || reportName.Equals("EditalPCSPorProvincia"))
             {
+                var param = reportName;
                 var dataSource = new ObjectDataSource();
-                dataSource.Name = "EditalPCSPorDistrito";
+                dataSource.Name = param;
                 dataSource.DataSource = typeof(ManceboPcsList);
                 var parameter1 = new Parameter("qry", typeof(string), qry);
                 dataSource.Parameters.Add(parameter1);
-                var parameter2 = new Parameter("origem", typeof(string), "EditalPCSPorDistrito");
+                var parameter2 = new Parameter("origem", typeof(string), param);
                 dataSource.Parameters.Add(parameter2);
                 dataSource.Constructor = ObjectConstructorInfo.Default;
                 dataSource.DataMember = "GetData";
                 return dataSource;
             }
-            else if (reportName.StartsWith("EditalPCSPorProvincia"))
-            {
-                var dataSource2 = new ObjectDataSource();
-                dataSource2.Name = "EditalPCSPorProvincia";
-                dataSource2.DataSource = typeof(ManceboPcsList);
-                var parameter1 = new Parameter("qry", typeof(string), qry);
-                dataSource2.Parameters.Add(parameter1);
-                var parameter2 = new Parameter("origem", typeof(string), "EditalPCSPorProvincia");
-                dataSource2.Parameters.Add(parameter2);
-                dataSource2.Constructor = ObjectConstructorInfo.Default;
-                dataSource2.DataMember = "GetData";
-                return dataSource2;
-            }
-
             else
             {
                 return null;
             }
         }
-
-        #endregion
-
-        #region EditalPCSPorProvincia
-
-
-
-        #endregion
-
-        #region ListaMancebosProntoIncorporar
-
-
-
-        #endregion
-
-        #region EditalIncorporacaoPorDistrito
-
-
-
-        #endregion
-
-        #region EditalIncorporacaoPorProvincia
-
-
-
-        #endregion
-
-        #region EstatisticaIncorporacaoPorEspecial
-
-
-
-        #endregion
-
-        #region ListaMancebosInaptos
-
-
 
         #endregion
 

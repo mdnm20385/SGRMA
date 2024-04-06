@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace SGRMA.Api.Reports.DevReport.ConvocacaoPCS
+namespace SGRMA.Model
 {
     public class ManceboPcs
     {

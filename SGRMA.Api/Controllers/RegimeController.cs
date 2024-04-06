@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _regimeService = regimeService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo()
@@ -57,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetRegime")]
-        public async Task<IActionResult> GetRegimes(string descricao, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetRegimes(string descricao)
         {
-            BLL.Servico.PaginationResponse<List<RegimeDto>> rsp = null;
+            var rsp = new Response<List<RegimeDto>>();
             try
             {
-                rsp = await _regimeService.Lista(descricao, currentNumber, pagesize);
+                rsp.Value = await _regimeService.Lista(descricao);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -76,6 +79,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] RegimeDto regimeDto)
@@ -95,6 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] RegimeDto regime)
@@ -114,7 +119,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

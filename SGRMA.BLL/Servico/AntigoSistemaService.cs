@@ -250,6 +250,7 @@ namespace SGRMA.BLL.Servico
                 cadastro.DatasituacaoDist = Convert.ToDateTime(dr["Datasituacao_Dist"]);
                 cadastro.SituacaoRt = Convert.ToInt32(dr["Situacao_RT"]);
                 cadastro.DatasituacaoRt = Convert.ToDateTime(dr["Datasituacao_RT"]);
+                cadastro.Datanascimento = Convert.ToDateTime(dr["Datanascimento"]);
                 listCadastro.Add(cadastro);
 
             }

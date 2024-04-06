@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -34,46 +35,60 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<PaginationResponse<List<TipoGraficoSituacaoDto>>> Lista(string descricao,int currentNumber, int pagesize)
+        public async Task<List<TipoGraficoSituacaoDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from TipoGraficoSituacao where lTrim(rTrim(tipoSituacao)) like '%{descricao.Trim()}%'
-
-                            select * from TipoGraficoSituacao where lTrim(rTrim(tipoSituacao)) like '%{descricao.Trim()}%'
-                            order by codTipoGraficoSituacao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from TipoGraficoSituacao where lTrim(rTrim(tipoSituacao)) like '%{descricao.Trim()}%'
+                            order by codTipoGraficoSituacao";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from TipoGraficoSituacao
-
-                            select * from TipoGraficoSituacao
-                            order by codTipoGraficoSituacao 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from TipoGraficoSituacao
+                            order by codTipoGraficoSituacao";
                 }
 
-                var tipoDto = await _tipoGraficoSituacaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationTipoDto(tipoDto);
-                return await result;
+                //var tipoDto = await _tipoGraficoSituacaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationTipoDto(tipoDto);
+                var tipoDt = await _tipoGraficoSituacaoRepository.GetDataTable(qry);
+                var result = await GetTipoDt(tipoDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<TipoGraficoSituacaoDto>> GetTipoDt(DataTable tipoDt)
+        {
+            var tipoGraficoSitList = new List<TipoGraficoSituacaoDto>();
+            foreach (var dr in tipoDt.AsEnumerable())
+            {
+                var tipo= GetTipoGraficoSit(dr);
+                tipoGraficoSitList.Add(tipo);
+            }
+            return tipoGraficoSitList;
+        }
+
+        private TipoGraficoSituacaoDto GetTipoGraficoSit(DataRow dr)
+        {
+            var tipo = new TipoGraficoSituacaoDto();
+            tipo.CodTipoGraficoSituacao = !string.IsNullOrEmpty(dr["codTipoGraficoSituacao"].ToString()) ? Convert.ToDecimal(dr["codTipoGraficoSituacao"]) : 0;
+            tipo.TipoGraficoSituacaoStamp = dr["tipoGraficoSituacaoStamp"].ToString();
+            tipo.Descricao = dr["descricao"].ToString();
+            tipo.Qcriou = dr["qcriou"].ToString();
+            tipo.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            tipo.Qalterou = dr["qalterou"].ToString();
+            tipo.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            tipo.ConfiguracaoMapaSituacaoStamp = dr["configuracaoMapaSituacaoStamp"].ToString();
+            tipo.TipoSituacao = dr["tipoSituacao"].ToString();
+            return tipo;
+        }
+
         private async Task<PaginationResponse<List<TipoGraficoSituacaoDto>>> ConvertToPaginationTipoDto(DAL.Repository.PaginationResponse<List<TipoGraficoSituacao>> tipo)
         {
             var data = GetConvertToTipoDto(tipo.Data);

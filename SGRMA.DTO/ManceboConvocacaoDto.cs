@@ -18,8 +18,8 @@ namespace SGRMA.DTO
         public decimal Codprlocalid { get; set; }
         public string Sexo { get; set; }
         public bool AmbosSexos { get; set; }
-        public DateTime DataNascInicio { get; set; }
-        public DateTime DataNascFim { get; set; }
+        public string DataNascInicio { get; set; }
+        public string DataNascFim { get; set; }
         public bool IntervaloAnos { get; set; }
         public string NivelAcademico { get; set; }
         public string Curso { get; set; }

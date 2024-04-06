@@ -11,7 +11,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<ImenuDto>> Lista(string userchave);
         Task<List<NavDataDto>> ListaCoreMenu(string userchave, bool develop);
         Task<List<ImenuDto>> GetLista();
-        Task<PaginationResponse<List<ImenuDto>>> GetMenu(string descricao, int currentNumber, int pagesize);
+        Task<List<ImenuDto>> GetMenu(string descricao);
         Task<ImenuDto> Criar(ImenuDto menu);
         Task<bool> Editar(ImenuDto menu);
         Task<bool> Eliminar(int id);

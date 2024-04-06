@@ -42,9 +42,6 @@ namespace SGRMA.Api.Controllers
 
     //}
     //[Route("DXXRDV")]
-
-
-
     [ApiExplorerSettings(IgnoreApi = true)]
     public class CustomWebDocumentViewerController : WebDocumentViewerController
     {

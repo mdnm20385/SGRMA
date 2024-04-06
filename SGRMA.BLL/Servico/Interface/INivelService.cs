@@ -8,7 +8,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface INivelService
     {
         Task<List<NivelDto>> Lista();
-        Task<PaginationResponse<List<NivelDto>>> Lista(string descricao, int currentNumber, int pagesize);
+        Task<List<NivelDto>> Lista(string descricao);
         Task<NivelDto> Criar(NivelDto modelo);
         Task<bool> Editar(NivelDto modelo);
         Task<bool> Eliminar(string id);

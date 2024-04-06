@@ -46,48 +46,58 @@ namespace SGRMA.BLL.Servico
         
 
 
-        public async Task<PaginationResponse<List<AuxiliarDto>>> Lista(string descricao,string tabela, int currentNumber, int pagesize)
+        public async Task<List<AuxiliarDto>> Lista(string descricao,string tabela)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
 
 
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from auxiliar where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela}
-
-                            select * from auxiliar where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela}
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from auxiliar where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela}
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from auxiliar where tabela={tabela}
-
-                            select * from auxiliar where tabela={tabela}
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from auxiliar where tabela={tabela}
+                            order by codigo";
                 }
 
-                var auxiliarDto = await _auxiliarRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationAuxiliarDto(auxiliarDto);
-                return await result;
+                //var auxiliarDto = await _auxiliarRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationAuxiliarDto(auxiliarDto);
+                var auxiliarDt = await _auxiliarRepository.GetDataTable(qry);
+                var result = await GetAuxiliarDt(auxiliarDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<AuxiliarDto>> GetAuxiliarDt(DataTable auxiliarDt)
+        {
+            var auxiliarList=new List<AuxiliarDto>();
+            foreach (var dr in auxiliarDt.AsEnumerable())
+            {
+                var auxiliar=GetAuxiliarDr(dr);
+                auxiliarList.Add(auxiliar);
+            }
+
+            return auxiliarList;
+        }
+
+        private AuxiliarDto GetAuxiliarDr(DataRow dr)
+        {
+            var auxiliar = new AuxiliarDto();
+            auxiliar.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToInt32(dr["codigo"]) : 0;
+            auxiliar.Auxiliarchave = dr["auxiliarchave"].ToString();
+            auxiliar.Descricao = dr["descricao"].ToString();
+            auxiliar.Tabela = !string.IsNullOrEmpty(dr["tabela"].ToString()) ? Convert.ToDecimal(dr["tabela"]) : 0;
+            return auxiliar;
+        }
+
         private async Task<PaginationResponse<List<AuxiliarDto>>> ConvertToPaginationAuxiliarDto(DAL.Repository.PaginationResponse<List<Auxiliar>> auxiliar)
         {
             var data = GetConvertToAuxiliarDto(auxiliar.Data);

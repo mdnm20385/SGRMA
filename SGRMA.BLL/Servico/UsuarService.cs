@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.GetObject.Key;
@@ -26,7 +26,10 @@ namespace SGRMA.BLL.Servico
         private readonly INivelService _nivelService;
         private readonly IGenericRepository<Telefone> _telefoneRepository;
         private readonly IGenericRepository<Email> _emailRepository;
-        public UsuarService(IGenericRepository<Usuar> usuarRepository, IMapper mapper, IProvService provService, IAuxiliarService auxiliarService, INivelService nivelService, IGenericRepository<Telefone> telefoneRepository, IGenericRepository<Email> emailRepository)
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ITokenService _tokenService;
+        public UsuarService(IGenericRepository<Usuar> usuarRepository, IMapper mapper, IProvService provService, IAuxiliarService auxiliarService, INivelService nivelService, IGenericRepository<Telefone> telefoneRepository, IGenericRepository<Email> emailRepository, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService)
         {
             _usuarRepository = usuarRepository;
             _mapper = mapper;
@@ -35,6 +38,9 @@ namespace SGRMA.BLL.Servico
             _nivelService = nivelService;
             _telefoneRepository = telefoneRepository;
             _emailRepository = emailRepository;
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _tokenService = tokenService;
         }
 
 
@@ -53,49 +59,114 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<PaginationResponse<List<UsuarDto>>> GetUsuars(string nome, int currentNumber, int pagesize)
+        public async Task<List<UsuarDto>> GetUsuars(string nome)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
 
-                if (!string.IsNullOrEmpty(nome))
-                {
-                    qry = $@"
-                                select count(*) from usuar where lTrim(rTrim(username)) like '%{nome}%'
-
-                                select * from usuar where lTrim(rTrim(username)) like '%{nome}%'
-                                order by username 
-                                OFFSET {skip} rows FETCH NEXT {take} rows only";
-                }
-                else
-                {
-                    qry = $@"
-                            select count(*) from usuar
-
-                            select * from usuar
-                            order by username 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
-                }
+                qry = !string.IsNullOrEmpty(nome) ? $@" select * from usuar where lTrim(rTrim(username)) like '%{nome}%' order by username " : $@"select * from usuar order by username ";
 
 
-
-
-
-                var usuarList = await _usuarRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = await ConvertToPaginationUsuarDto(usuarList);
+                //var usuarList = await _usuarRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = await ConvertToPaginationUsuarDto(usuarList);
+                var usuarDt = await _usuarRepository.GetDataTable(qry);
+                var result = await GetUsuarDt(usuarDt);
                 return result;
             }
             catch
             {
                 throw;
             }
+        }
+
+        private async Task<List<UsuarDto>> GetUsuarDt(DataTable table)
+        {
+            var usuarList=new List<UsuarDto>();
+            foreach (var dr in table.AsEnumerable())
+            {
+                var usuar=GetUser(dr);
+                usuarList.Add(usuar);
+            }
+            return usuarList;
+        }
+
+        private UsuarDto GetUser(DataRow dr)
+        {
+            var usuarDto = new UsuarDto();
+            usuarDto.Codusar = !string.IsNullOrEmpty(dr["codusar"].ToString()) ? Convert.ToDecimal(dr["codusar"]) : 0;
+            usuarDto.Userchave = dr["userchave"].ToString();
+            usuarDto.Username = dr["username"].ToString();
+            usuarDto.Usaadmin = Convert.ToBoolean(dr["usaadmin"]);
+            usuarDto.Sexo = dr["sexo"].ToString();
+            usuarDto.Sexochave = dr["sexo"].ToString() == "Masculino" ? "1" : "2";
+            usuarDto.Login = dr["login"].ToString();
+            usuarDto.Cprm = dr["cprm"].ToString();
+            usuarDto.Cprmchave = _provService.GetProvchaves(dr["cprm"].ToString()).Result;
+            usuarDto.SelectCadastro = Convert.ToBoolean(dr["selectCadastro"]);
+            usuarDto.SelectRecrutamento = Convert.ToBoolean(dr["selectRecrutamento"]);
+            usuarDto.SelFrecenseamento = Convert.ToBoolean(dr["selFrecenseamento"]);
+            usuarDto.SelFrecenseador = Convert.ToBoolean(dr["selFrecenseador"]);
+            usuarDto.SelTecnicoCprm = Convert.ToBoolean(dr["selTecnicoCprm"]);
+            usuarDto.Selprogramas = Convert.ToBoolean(dr["selprogramas"]);
+            usuarDto.Pcs = Convert.ToBoolean(dr["pcs"]);
+            usuarDto.Selpcs = Convert.ToBoolean(dr["selpcs"]);
+            usuarDto.Selincorp = Convert.ToBoolean(dr["selincorp"]);
+            usuarDto.Transf = Convert.ToBoolean(dr["transf"]);
+            usuarDto.Uniselpcs = Convert.ToBoolean(dr["uniselpcs"]);
+            usuarDto.Uniselincorp = Convert.ToBoolean(dr["uniselincorp"]);
+            usuarDto.Sitadiam = Convert.ToBoolean(dr["sitadiam"]);
+            usuarDto.Seltabelas = Convert.ToBoolean(dr["seltabelas"]);
+            usuarDto.Selrelat = Convert.ToBoolean(dr["selrelat"]);
+            usuarDto.SelRdiversos = Convert.ToBoolean(dr["selRdiversos"]);
+            usuarDto.SelRecrutamento = Convert.ToBoolean(dr["selRecrutamento"]);
+            usuarDto.SelRdeclaracao = Convert.ToBoolean(dr["selRdeclaracao"]);
+            usuarDto.Seldesmob = Convert.ToBoolean(dr["seldesmob"]);
+            usuarDto.SelDesmobiliza = Convert.ToBoolean(dr["selDesmobiliza"]);
+            usuarDto.Seladmin = Convert.ToBoolean(dr["seladmin"]);
+            usuarDto.SelUtSistema = Convert.ToBoolean(dr["selUtSistema"]);
+            usuarDto.SelConfRelatorio = Convert.ToBoolean(dr["selConfRelatorio"]);
+            usuarDto.SelectControlarUtilizadorSistema = Convert.ToBoolean(dr["selectControlarUtilizadorSistema"]);
+            usuarDto.SelectControlarManceboProvincia = Convert.ToBoolean(dr["selectControlarManceboProvincia"]);
+            usuarDto.SelRecenProvincia = Convert.ToBoolean(dr["selRecenProvincia"]);
+            usuarDto.Selpais = Convert.ToBoolean(dr["selpais"]);
+            usuarDto.SelIncorpMan = Convert.ToBoolean(dr["selIncorpMan"]);
+            usuarDto.SelDesmobpMan = Convert.ToBoolean(dr["selDesmobpMan"]);
+            usuarDto.SelControlUser = Convert.ToBoolean(dr["selControlUser"]);
+            usuarDto.SelPriEntrada = Convert.ToBoolean(dr["selPriEntrada"]);
+            usuarDto.SelectDelegado = Convert.ToBoolean(dr["selectDelegado"]);
+            usuarDto.SelMilitar = Convert.ToBoolean(dr["selMilitar"]);
+            usuarDto.Patente = dr["patente"].ToString();
+            usuarDto.Patentechave = _auxiliarService.GetAuxiliarChaveByDesc(dr["patente"].ToString()).Result;
+            usuarDto.NivelAcademico = dr["nivelAcademico"].ToString();
+            usuarDto.NivelAcademicochave = _nivelService.GetNivelDesc(dr["nivelAcademico"].ToString()).Result;
+            usuarDto.Qcriou = dr["qcriou"].ToString();
+            usuarDto.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            usuarDto.Qalterou = dr["qalterou"].ToString();
+            usuarDto.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            usuarDto.SelectDeveloper = Convert.ToBoolean(dr["selectDeveloper"]);
+            usuarDto.Estaactivo = Convert.ToBoolean(dr["estaactivo"]);
+            usuarDto.SelDirectorA = Convert.ToBoolean(dr["selDirector_a"]);
+            usuarDto.SelLocalizacaoCprm = Convert.ToBoolean(dr["selLocalizacaoCprm"]);
+            usuarDto.SelMensagemEnvioSms = Convert.ToBoolean(dr["selMensagemEnvioSms"]);
+            usuarDto.SelAntigoSistema = Convert.ToBoolean(dr["selAntigoSistema"]);
+            usuarDto.SelConvocadosParaPcs = Convert.ToBoolean(dr["selConvocadosParaPcs"]);
+            usuarDto.SelIncorporacao = Convert.ToBoolean(dr["selIncorporacao"]);
+            usuarDto.SelControlIncorporacao = Convert.ToBoolean(dr["selControlIncorporacao"]);
+            usuarDto.SelMarcarCompilidoRefratario = Convert.ToBoolean(dr["selMarcarCompilidoRefratario"]);
+            usuarDto.UserChefeRepart = Convert.ToBoolean(dr["userChefeRepart"]);
+            usuarDto.SuperUtilizador = Convert.ToBoolean(dr["superUtilizador"]);
+            usuarDto.Drm = Convert.ToBoolean(dr["drm"]);
+            usuarDto.SelEnviarSms = Convert.ToBoolean(dr["selEnviarSms"]);
+            usuarDto.SelCombatente = Convert.ToBoolean(dr["selCombatente"]);
+            usuarDto.SelControlarUtilizadorFirmPcs = Convert.ToBoolean(dr["selControlarUtilizadorFirmPcs"]);
+            usuarDto.RolStamp = dr["rolStamp"].ToString();
+            //usuarDto.Acessos = GetAcesso(dr["userchave"].ToString());
+            //usuarDto.ControloUserFormularios = GetControloUserForm(dr["userchave"].ToString());
+            //usuarDto.Controlos = GetControls(dr["userchave"].ToString());
+            usuarDto.Email = GetEmails(dr["userchave"].ToString());
+            usuarDto.Telefone = GetTelefones(dr["userchave"].ToString());
+            return usuarDto;
         }
 
         private async Task<PaginationResponse<List<UsuarDto>>> ConvertToPaginationUsuarDto(DAL.Repository.PaginationResponse<List<Usuar>> usuarList)
@@ -601,9 +672,126 @@ namespace SGRMA.BLL.Servico
 
             return result;
         }
-        
+
+        public async Task<string> GetActivarUtilizadors(string userchave,string username)
+        {
+            try
+            {
+                var qry = $"update AspNetUsers set EmailConfirmed=1 where lTrim(rTrim(userchave))='{userchave.Trim()}'";
+                var updated = await _usuarRepository.InsertOrUpdate(qry);
+                return updated == "1" ? $"{username} foi activado com sucesso!" : $"Não foi possiver activar {username}";
+                
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        public async Task<Usuar> GetResetSenhas(string userchave)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(userchave))
+                {
+                    var qry = $"select * from usuar where lTrim(rTrim(userchave))='{userchave.Trim()}'";
+                    var userDt = await _usuarRepository.GetDataTable(qry);
+                    var result = GetUserDt(userDt);
+                    return result;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        public async Task<string> ResetSenhas(string login,string antigaSenha, string novaSenha)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(login) && !string.IsNullOrEmpty(novaSenha))
+                {
+                    
+
+                    var newPassword = GetPassword(novaSenha.Trim());
+                    var qry = $"update usuar set password = '{newPassword}', selPriEntrada=1 where lTrim(rTrim(login))= '{login.Trim()}'";
+                    var result = await _usuarRepository.InsertOrUpdate(qry);
+                    var user = await _usuarRepository.GetUserByUsernameAsync(login);
+
+                    if (user != null)
+                    {
+                        var mudarSenha = await _usuarRepository.ChangePasswordAsync(user, antigaSenha.Trim(), novaSenha.Trim());
+                        if (result == "1" && mudarSenha.Succeeded)
+                        {
+                            await CriarUserBd(login, novaSenha);
+
+                            return "A senha foi reiniciado com sucesso";
+                        }
+                        else
+                        {
+                            return "Não foi possivel reiniciar senha";
+                        }
+                    }
+                    else
+                    {
+                        return "O utilizador não existe";
+                    }
+                    
+                         
+                    }
+                else
+                {
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        public async Task<List<UsuarDto>> GetDelegadoByCprm(string cprm)
+        {
+            try
+            {
+                if (cprm.Contains("Zamb"))
+                {
+                    cprm = "Zambézia";
+                }
+                var qryDelegado = $"select * from usuar where cprm='{cprm.Trim()}' and selectDelegado=1 and estaactivo=0";
+                var usuarDelDt = await _usuarRepository.GetDataTable(qryDelegado);
+                var usuarDto = UsuarDelegado(usuarDelDt);
+                return usuarDto;
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        private Usuar GetUserDt(DataTable userDt)
+        {
+            var userList = new List<Usuar>();
+            foreach (var dr in userDt.AsEnumerable())
+            {
+                var user=new Usuar();
+                user.Userchave = dr["userchave"].ToString();
+                user.Login = dr["login"].ToString();
+                user.Username = dr["username"].ToString();
+                user.Password = GetPasswordDecription(dr["password"].ToString());
+                userList.Add(user);
+            }
+            var result = userList[0];
+            return result;
+        }
 
         
+
 
         private List<UsuarDto> UsuarDelegado(DataTable usuarDelDt)
         {
@@ -660,6 +848,26 @@ namespace SGRMA.BLL.Servico
             {
                 throw new TaskCanceledException(ex.Message);
             }
+        }
+
+        public async Task<SignInResult> ValidarCredenciais(LoginDto login)
+        {
+            var user = await _usuarRepository.GetUserByUsernameAsync(login.Email);
+            if (user!=null)
+            {
+                var result = await _signInManager.CheckPasswordSignInAsync(user, login.Senha, false);
+                return result;
+            }
+            else
+            {
+                return null;
+            }
+            
+        }
+
+        public string CreateToken(ApplicationUser user)
+        {
+           return _tokenService.CreateToken(user);
         }
 
         public async Task<UsuarDto> Criar(UsuarDto modelo)
@@ -1043,10 +1251,16 @@ namespace SGRMA.BLL.Servico
 
         private string GetPassword(string password)
         {
-            
             var txtKeys = TxtKeys.Key().Trim();
             var senhaCriptada = EncryptDecrypt.RsaEncrypt(password.Trim(), txtKeys);
             return senhaCriptada;
+        }
+
+        private string GetPasswordDecription(string password)
+        {
+            var txtKeys = TxtKeys.Key().Trim();
+            var passwordResult = EncryptDecrypt.RsaDecription(password.Trim(), txtKeys);
+            return passwordResult;
         }
 
         private SessionDto RetornaSessao(Usuar usuar)

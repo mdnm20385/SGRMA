@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,57 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<PaisesDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<PaisesDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from Paises where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and Descricao<>''
-
-                            select * from Paises where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and Descricao<>''
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Paises where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and Descricao<>''
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from Paises where Descricao<>''
-
-                            select * from Paises where Descricao<>''
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Paises where Descricao<>''
+                            order by codigo";
                 }
 
-                var paisDto = await _paisrRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationPaisDto(paisDto);
-                return await result;
+                //var paisDto = await _paisrRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationPaisDto(paisDto);
+                var paisDt = await _paisrRepository.GetDataTable(qry);
+                var result= await GetPaisDt(paisDt);
+                return result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<PaisesDto>> GetPaisDt(DataTable paisDt)
+        {
+            var paises=new List<PaisesDto>();
+            foreach (var dr in paisDt.AsEnumerable())
+            {
+                var pais=GetPaisDtDr(dr);
+                paises.Add(pais);
+            }
+            return paises;
+        }
+
+        private PaisesDto GetPaisDtDr(DataRow dr)
+        {
+            var pais = new PaisesDto();
+            pais.Paiseschave = dr["paiseschave"].ToString()!.Trim();
+            pais.Codigo = dr["Codigo"].ToString()!.Trim();
+            pais.Descricao = dr["Descricao"].ToString()!.Trim();
+            pais.Nacional = dr["nacional"].ToString()!.Trim();
+            pais.Defeito = Convert.ToBoolean(dr["defeito"]);
+            return pais;
+        }
+
         private async Task<PaginationResponse<List<PaisesDto>>> ConvertToPaginationPaisDto(DAL.Repository.PaginationResponse<List<Paise>> pais)
         {
             var data = GetConvertToPaisDto(pais.Data);

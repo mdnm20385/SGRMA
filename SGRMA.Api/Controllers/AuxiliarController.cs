@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _auxiliarService = auxiliarService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(int tabela)
@@ -57,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetAuxiliar")]
-        public async Task<IActionResult> GetAuxiliars(string descricao,string tabela, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetAuxiliars(string descricao,string tabela)
         {
-            BLL.Servico.PaginationResponse<List<AuxiliarDto>> rsp = null;
+            var rsp = new Response<List<AuxiliarDto>>();
             try
             {
-                rsp = await _auxiliarService.Lista(descricao, tabela, currentNumber, pagesize);
+                rsp.Value = await _auxiliarService.Lista(descricao, tabela);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -76,8 +79,8 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetAuxiliarByTable")]
         public async Task<IActionResult> GetAuxiliarByTables(int tabela)
@@ -97,7 +100,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetOpcaoAno")]
         public async Task<IActionResult> GetOpcaoAnos(string opcao)
@@ -115,6 +118,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] AuxiliarDto auxiliar)
@@ -135,7 +139,7 @@ namespace SGRMA.Api.Controllers
         }
 
 
-
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] AuxiliarDto auxiliar)
@@ -155,7 +159,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

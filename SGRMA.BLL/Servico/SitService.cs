@@ -36,38 +36,27 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<SitDto>>> Lista(string descricao,int tabela, int currentNumber, int pagesize)
+        public async Task<List<SitDto>> Lista(string descricao,int tabela)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from sit where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela} and descricao<>''
-
-                            select * from sit where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela} and descricao<>''
-                            order by codsit 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from sit where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and tabela={tabela} and descricao<>''
+                            order by codsit";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from sit where tabela={tabela} and descricao<>''
-
-                            select * from sit where tabela={tabela} and descricao<>''
-                            order by codsit 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from sit where tabela={tabela} and descricao<>''
+                            order by codsit";
                 }
 
-                var sitDto = await _sitRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationSitDto(sitDto);
+                //var sitDto = await _sitRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationSitDto(sitDto);
+                var sitDt = await _sitRepository.GetDataTable(qry);
+                var result = GetSitDt(sitDt);
                 return await result;
             }
             catch
@@ -75,7 +64,29 @@ namespace SGRMA.BLL.Servico
                 throw;
             }
         }
-        
+
+        private async Task<List<SitDto>> GetSitDt(DataTable sitDt)
+        {
+            var sitList=new List<SitDto>();
+            foreach (var dr in sitDt.AsEnumerable())
+            {
+                var sit=GetSitDtDr(dr);
+                sitList.Add(sit);
+            }
+
+            return sitList;
+        }
+
+        private SitDto GetSitDtDr(DataRow dr)
+        {
+            var sit = new SitDto();
+            sit.Codsit = !string.IsNullOrEmpty(dr["codsit"].ToString()) ? Convert.ToDecimal(dr["codsit"]) : 0;
+            sit.Descricao = dr["descricao"].ToString();
+            sit.Sitchave = dr["sitchave"].ToString();
+            sit.Tabela = !string.IsNullOrEmpty(dr["tabela"].ToString()) ? Convert.ToDecimal(dr["tabela"]) : 0;
+            return sit;
+        }
+
         private async Task<PaginationResponse<List<SitDto>>> ConvertToPaginationSitDto(DAL.Repository.PaginationResponse<List<Sit>> sit)
         {
             var data = GetConvertToSitDto(sit.Data);

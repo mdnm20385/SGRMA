@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _unidadeService = unidadeService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(int tipo)
@@ -57,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetUnidade")]
-        public async Task<IActionResult> GetUnidades(string descricao,string tipo, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetUnidades(string descricao,string tipo)
         {
-            BLL.Servico.PaginationResponse<List<UnidadeDto>> rsp = null;
+            var rsp = new Response<List<UnidadeDto>>();
             try
             {
-                rsp = await _unidadeService.Lista(descricao, tipo, currentNumber, pagesize);
+                rsp.Value = await _unidadeService.Lista(descricao, tipo);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -75,8 +78,8 @@ namespace SGRMA.Api.Controllers
             }
             return Ok(rsp);
         }
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetUnidadeTipo")]
         public async Task<IActionResult> GetUnidadeTipos(string tipo)
@@ -96,6 +99,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetUnidadechave")]
         public async Task<IActionResult> GetUnidadechaves(string unid)
@@ -114,6 +118,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] UnidadeDto unidade)
@@ -133,6 +138,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] UnidadeDto unidade)
@@ -152,7 +158,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

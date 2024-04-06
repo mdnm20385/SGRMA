@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting.Internal;
 using System;
 using System.IO;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace SGRMA.Api.Reports.DevReport.Declaracao
 {
@@ -66,19 +64,14 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             {
                 txtNivelAcademico.Value = "(" + nivelAcademico + ")";
             }
-
-            //txtDeclaracaoNo.Value = "Declaração nº ".ToUpper()+ numeroDeclaracao;
+            
             txtDeclaracaoNo.Value = "Declaração nº ".ToUpper() + nrDeclaracaoProvincial;
             txtSituacao.Value = "Regularizada";
             txtAno.Value = ano;
             xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
-            //if (cprm == "Cidade de Maputo")
-            //{
-            //    txtCprmEndereco.Value = "Secretaria Geral Rua Samuel Dabula Nkumbula n° 19   Email  crmcm@tdm.co.mz   telefax n° 21418994  2018 Linha Verde 800123456 ";
-            //}
+            
             txtCprmEndereco.Value = localizaCprm;
             txtDataImpressao.Value = dataValido.ToUpper();
-            //txtNrDeclaracaoProvincial.Value = nrDeclaracaoProvincial;
             txtNrDeclaracaoProvincial.Value = nim;
 
         }

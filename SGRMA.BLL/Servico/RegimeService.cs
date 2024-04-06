@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,55 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<RegimeDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<RegimeDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from regime where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-
-                            select * from regime where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from regime where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
+                            order by codigo";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from regime
-
-                            select * from regime
-                            order by codigo 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from regime
+                            order by codigo";
                 }
 
-                var regimeDto = await _regimeRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationRegimeDto(regimeDto);
-                return await result;
+                //var regimeDto = await _regimeRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationRegimeDto(regimeDto);
+                var regimeDt = await _regimeRepository.GetDataTable(qry);
+                var result = await GetRegimeDt(regimeDt);
+                return result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<RegimeDto>> GetRegimeDt(DataTable regimeDt)
+        {
+            var regimeList=new List<RegimeDto>();
+            foreach (var dr in regimeDt.AsEnumerable())
+            {
+                var regime = GetRegimeDtDr(dr);
+                regimeList.Add(regime);
+            }
+
+            return regimeList;
+        }
+
+        private RegimeDto GetRegimeDtDr(DataRow dr)
+        {
+            var regime = new RegimeDto();
+            regime.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToDecimal(dr["codigo"]) : 0;
+            regime.Descricao = dr["descricao"].ToString();
+            regime.Regimechave = dr["regimechave"].ToString();
+            return regime;
+        }
+
         private async Task<PaginationResponse<List<RegimeDto>>> ConvertToPaginationRegimeDto(DAL.Repository.PaginationResponse<List<Regime>> regime)
         {
             var data = GetConvertToRegimeDto(regime.Data);

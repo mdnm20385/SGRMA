@@ -38,7 +38,6 @@
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
             this.xrTableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrTableCell5 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell12 = new DevExpress.XtraReports.UI.XRTableCell();
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
@@ -48,7 +47,6 @@
             this.xrTable3 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow3 = new DevExpress.XtraReports.UI.XRTableRow();
             this.xrTableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrTableCell6 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell11 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrLabel8 = new DevExpress.XtraReports.UI.XRLabel();
@@ -119,7 +117,7 @@
             this.xrTable2.Name = "xrTable2";
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow2});
-            this.xrTable2.SizeF = new System.Drawing.SizeF(687F, 31.25F);
+            this.xrTable2.SizeF = new System.Drawing.SizeF(686.9998F, 31.25F);
             this.xrTable2.StylePriority.UseBorders = false;
             this.xrTable2.StylePriority.UseTextAlignment = false;
             this.xrTable2.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
@@ -128,7 +126,6 @@
             // 
             this.xrTableRow2.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
             this.xrTableCell4,
-            this.xrTableCell5,
             this.xrTableCell10,
             this.xrTableCell12});
             this.xrTableRow2.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
@@ -151,16 +148,6 @@
             this.xrTableCell4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell4.Weight = 0.47916717529296882D;
             // 
-            // xrTableCell5
-            // 
-            this.xrTableCell5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Obsevacao]")});
-            this.xrTableCell5.Multiline = true;
-            this.xrTableCell5.Name = "xrTableCell5";
-            this.xrTableCell5.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrTableCell5.Text = "xrTNomeEvento";
-            this.xrTableCell5.Weight = 2.4558335992376339D;
-            // 
             // xrTableCell10
             // 
             this.xrTableCell10.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
@@ -172,7 +159,7 @@
             this.xrTableCell10.StylePriority.UseTextAlignment = false;
             this.xrTableCell10.Text = "xrTNEventos";
             this.xrTableCell10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrTableCell10.Weight = 2.104830037518703D;
+            this.xrTableCell10.Weight = 2.5247401910433229D;
             // 
             // xrTableCell12
             // 
@@ -186,7 +173,7 @@
             this.xrTableCell12.Text = "xrTDataEvento";
             this.xrTableCell12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell12.TextFormatString = "{0:dd-MM-yyyy}";
-            this.xrTableCell12.Weight = 1.8301693391102403D;
+            this.xrTableCell12.Weight = 3.8660912573071538D;
             // 
             // ReportHeader
             // 
@@ -199,7 +186,7 @@
             this.xrLabel9,
             this.xrLabel10,
             this.xrPictureBoxSimbolo});
-            this.ReportHeader.HeightF = 365.8331F;
+            this.ReportHeader.HeightF = 323.3331F;
             this.ReportHeader.Name = "ReportHeader";
             // 
             // xrLabel1
@@ -208,25 +195,25 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "?txtNomeUtilizador")});
             this.xrLabel1.Font = new DevExpress.Drawing.DXFont("Arial", 18F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
             new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
-            this.xrLabel1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 229.9583F);
+            this.xrLabel1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 262.8331F);
             this.xrLabel1.Multiline = true;
             this.xrLabel1.Name = "xrLabel1";
             this.xrLabel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel1.SizeF = new System.Drawing.SizeF(687F, 23F);
+            this.xrLabel1.SizeF = new System.Drawing.SizeF(422.5417F, 23F);
             this.xrLabel1.StylePriority.UseFont = false;
             this.xrLabel1.StylePriority.UseTextAlignment = false;
             this.xrLabel1.Text = "xrLabel1";
-            this.xrLabel1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.xrLabel1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // xrLabel6
             // 
             this.xrLabel6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "?txtDataInicio_Fim")});
-            this.xrLabel6.LocationFloat = new DevExpress.Utils.PointFloat(279.2084F, 305.3331F);
+            this.xrLabel6.LocationFloat = new DevExpress.Utils.PointFloat(422.5417F, 262.8331F);
             this.xrLabel6.Multiline = true;
             this.xrLabel6.Name = "xrLabel6";
             this.xrLabel6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel6.SizeF = new System.Drawing.SizeF(407.7916F, 23F);
+            this.xrLabel6.SizeF = new System.Drawing.SizeF(264.4583F, 23F);
             this.xrLabel6.StylePriority.UseTextAlignment = false;
             this.xrLabel6.Text = "xrLabel4";
             this.xrLabel6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomRight;
@@ -237,7 +224,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "?txtTitulo")});
             this.xrLabelTitulo.Font = new DevExpress.Drawing.DXFont("Arial", 14.25F, DevExpress.Drawing.DXFontStyle.Bold, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
             new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
-            this.xrLabelTitulo.LocationFloat = new DevExpress.Utils.PointFloat(0F, 178.2082F);
+            this.xrLabelTitulo.LocationFloat = new DevExpress.Utils.PointFloat(0F, 204.0415F);
             this.xrLabelTitulo.Multiline = true;
             this.xrLabelTitulo.Name = "xrLabelTitulo";
             this.xrLabelTitulo.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -245,7 +232,7 @@
             this.xrLabelTitulo.StylePriority.UseFont = false;
             this.xrLabelTitulo.StylePriority.UseTextAlignment = false;
             this.xrLabelTitulo.Text = "xrLabelTitulo";
-            this.xrLabelTitulo.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.xrLabelTitulo.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // xrTable3
             // 
@@ -255,11 +242,11 @@
             this.xrTable3.BorderWidth = 2F;
             this.xrTable3.Font = new DevExpress.Drawing.DXFont("Arial", 14.25F, DevExpress.Drawing.DXFontStyle.Bold, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
             new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
-            this.xrTable3.LocationFloat = new DevExpress.Utils.PointFloat(0.0001430511F, 328.3331F);
+            this.xrTable3.LocationFloat = new DevExpress.Utils.PointFloat(0.0002288818F, 285.8331F);
             this.xrTable3.Name = "xrTable3";
             this.xrTable3.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow3});
-            this.xrTable3.SizeF = new System.Drawing.SizeF(687F, 37.5F);
+            this.xrTable3.SizeF = new System.Drawing.SizeF(686.9998F, 37.5F);
             this.xrTable3.StylePriority.UseBorders = false;
             this.xrTable3.StylePriority.UseBorderWidth = false;
             this.xrTable3.StylePriority.UseFont = false;
@@ -270,7 +257,6 @@
             // 
             this.xrTableRow3.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
             this.xrTableCell3,
-            this.xrTableCell6,
             this.xrTableCell8,
             this.xrTableCell11});
             this.xrTableRow3.Name = "xrTableRow3";
@@ -284,22 +270,14 @@
             this.xrTableCell3.Text = "N/O";
             this.xrTableCell3.Weight = 0.76000686368407533D;
             // 
-            // xrTableCell6
-            // 
-            this.xrTableCell6.Multiline = true;
-            this.xrTableCell6.Name = "xrTableCell6";
-            this.xrTableCell6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrTableCell6.Text = "NOME DO EVENTO";
-            this.xrTableCell6.Weight = 3.6360854357131966D;
-            // 
             // xrTableCell8
             // 
             this.xrTableCell8.Multiline = true;
             this.xrTableCell8.Name = "xrTableCell8";
             this.xrTableCell8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrTableCell8.StylePriority.UsePadding = false;
-            this.xrTableCell8.Text = "Nº DOS EVENTOS";
-            this.xrTableCell8.Weight = 3.1526478971910761D;
+            this.xrTableCell8.Text = "Nº DE FIRM";
+            this.xrTableCell8.Weight = 3.7392922388008065D;
             // 
             // xrTableCell11
             // 
@@ -307,8 +285,8 @@
             this.xrTableCell11.Name = "xrTableCell11";
             this.xrTableCell11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrTableCell11.StylePriority.UsePadding = false;
-            this.xrTableCell11.Text = "DATA DO EVENTO";
-            this.xrTableCell11.Weight = 2.7412582894536315D;
+            this.xrTableCell11.Text = "DATA";
+            this.xrTableCell11.Weight = 5.7906953098621532D;
             // 
             // xrLabel8
             // 
@@ -402,7 +380,7 @@
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSource = typeof(global::SGRMA.Api.Reports.DevReport.ConvocacaoPCS.ManceboPcs);
+            this.objectDataSource1.DataSource = typeof(global::SGRMA.Model.ManceboPcs);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
             // RelatorioControlUtilizadorSistema
@@ -453,7 +431,6 @@
         private DevExpress.XtraReports.UI.XRTable xrTable3;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow3;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell3;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell6;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell8;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell11;
         private DevExpress.XtraReports.UI.XRLabel xrLabel8;
@@ -463,7 +440,6 @@
         private DevExpress.XtraReports.UI.XRTable xrTable2;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow2;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell4;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell5;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell10;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell12;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;

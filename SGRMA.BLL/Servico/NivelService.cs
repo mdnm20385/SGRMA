@@ -47,46 +47,58 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<NivelDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<NivelDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
-
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from nivel where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
-
-                            select * from nivel where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
-                            order by codnivel 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from nivel where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%' and descricao<>''
+                            order by codnivel";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from nivel where descricao<>''
-
-                            select * from nivel where descricao<>''
-                            order by codnivel 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from nivel where descricao<>''
+                            order by codnivel";
                 }
 
-                var nivelDto = await _nivelRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationNivelDto(nivelDto);
-                return await result;
+                //var nivelDto = await _nivelRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationNivelDto(nivelDto);
+                var nivelDt = await _nivelRepository.GetDataTable(qry);
+                var result = await GetNivelDt(nivelDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<NivelDto>> GetNivelDt(DataTable nivelDt)
+        {
+            var nivelList=new List<NivelDto>();
+            foreach (var dr in nivelDt.AsEnumerable())
+            {
+                var nivel = GetNiveldtDr(dr);
+                nivelList.Add(nivel);
+            }
+            return nivelList;
+        }
+
+        private NivelDto GetNiveldtDr(DataRow dr)
+        {
+            var nivel = new NivelDto();
+            nivel.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
+            nivel.Descricao = dr["descricao"].ToString()!.Trim();
+            nivel.Qcriou = dr["qcriou"].ToString()!.Trim();
+            nivel.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            nivel.Qalterou = dr["qalterou"].ToString()!.Trim();
+            nivel.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            nivel.Nivelchave = dr["nivelchave"].ToString()!.Trim();
+            return nivel;
+        }
+
         private async Task<PaginationResponse<List<NivelDto>>> ConvertToPaginationNivelDto(DAL.Repository.PaginationResponse<List<Nivel>> nivel)
         {
             var data = GetConvertToNivelDto(nivel.Data);

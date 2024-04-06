@@ -14,7 +14,12 @@ namespace SGRMA.Api.Reports.DevReport.DadosRestritos
         public void ImprimirControloDadosManceboRegistado(DateTime dataRegisto, string nomeUtilizador, string cprm, string descricaoEvento, IWebHostEnvironment hostingEnvironment)
         {
             txtRepublicaMocambique.Value = "REPÚBLICA DE MOÇAMBIQUE".ToUpper();
-            var titulo = "Controlo de " + descricaoEvento + " do CPRM de " + cprm;
+            var titulo = string.Empty;
+            if (descricaoEvento.Equals("Inserir FIRM".Trim()))
+            {
+                titulo = "Controlo de Inserção de FIRM no SGRM".ToUpper();
+            }
+            
             if (cprm == "Cidade de Maputo")
             {
                 txtGovernoCidadeDe.Value = "GOVERNO DA " + cprm.ToUpper();
@@ -30,7 +35,7 @@ namespace SGRMA.Api.Reports.DevReport.DadosRestritos
 
 
             txtDataRegisto.Value = "Data de Registo: " + dataRegisto.ToString("dd-MM-yyyy");
-            txtNomeUtilizador.Value = nomeUtilizador.ToUpper();
+            txtNomeUtilizador.Value = "Operador(a): "+nomeUtilizador.ToUpper();
             txtDescricaoEvento.Value = descricaoEvento;
             var dataValido = cprm.ToUpper() + " , aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
             txtDataImpressa.Value = dataValido.ToUpper();

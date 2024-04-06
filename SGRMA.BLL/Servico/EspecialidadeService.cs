@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,66 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<EspecialidadeDto>>> Lista(string descricao, int currentNumber, int pagesize)
+        public async Task<List<EspecialidadeDto>> Lista(string descricao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from Especialidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-
-                            select * from Especialidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
-                            order by codEspecialidade 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Especialidade where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
+                            order by codEspecialidade";
                 }
                 else if (string.IsNullOrEmpty(descricao))
                 {
-                    qry = $@"
-                            select count(*) from Especialidade
-
-                            select * from Especialidade
-                            order by codEspecialidade 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from Especialidade
+                            order by codEspecialidade";
                 }
 
-                var especialidadeDto = await _especialidadeRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationEspecialidadeDto(especialidadeDto);
-                return await result;
+                //var especialidadeDto = await _especialidadeRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationEspecialidadeDto(especialidadeDto);
+                var especialidadeDt = await _especialidadeRepository.GetDataTable(qry);
+                var result = await GetEspecialidadeDt(especialidadeDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<EspecialidadeDto>> GetEspecialidadeDt(DataTable especialidadeDt)
+        {
+            var especialList=new List<EspecialidadeDto>();
+            foreach (var dr in especialidadeDt.AsEnumerable())
+            {
+                var esp=GetEspecialidadeDtDr(dr);
+                especialList.Add(esp);
+            }
+            return especialList;
+        }
+
+        private EspecialidadeDto GetEspecialidadeDtDr(DataRow dr)
+        {
+            var especialidade = new EspecialidadeDto();
+            especialidade.CodEspecialidade= !string.IsNullOrEmpty(dr["codEspecialidade"].ToString()) ? Convert.ToInt32(dr["codEspecialidade"]) : 0;
+            especialidade.EspecialidadeStamp = dr["especialidadeStamp"].ToString()!.Trim();
+            especialidade.Ramo = dr["ramo"].ToString()!.Trim();
+            especialidade.Familia = dr["familia"].ToString()!.Trim();
+            especialidade.Grupo = dr["grupo"].ToString()!.Trim();
+            especialidade.Fge = dr["fge"].ToString()!.Trim();
+            especialidade.CodigoEspecial = dr["codigoEspecial"].ToString()!.Trim();
+            especialidade.Descricao = dr["descricao"].ToString()!.Trim();
+            especialidade.Qcriou = dr["qcriou"].ToString()!.Trim();
+            especialidade.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            especialidade.Qalterou = dr["qalterou"].ToString()!.Trim();
+            especialidade.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            especialidade.OrgaoStamp = dr["orgaoStamp"].ToString()!.Trim();
+            return especialidade;
+
+        }
+
         private async Task<PaginationResponse<List<EspecialidadeDto>>> ConvertToPaginationEspecialidadeDto(DAL.Repository.PaginationResponse<List<Especialidade>> especial)
         {
             var data = GetConvertToEspecialidadeDto(especial.Data);

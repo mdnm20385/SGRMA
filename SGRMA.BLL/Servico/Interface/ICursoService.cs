@@ -8,7 +8,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface ICursoService
     {
         Task<List<CursoDto>> Lista();
-        Task<PaginationResponse<List<CursoDto>>> Lista(string descricao, int currentNumber, int pagesize);
+        Task<List<CursoDto>> Lista(string descricao);
         Task<CursoDto> Criar(CursoDto modelo);
         Task<bool> Editar(CursoDto modelo);
         Task<bool> Eliminar(string id);

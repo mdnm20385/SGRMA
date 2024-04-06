@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -20,6 +21,7 @@ namespace SGRMA.Api.Controllers
             _provService = provService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,7 +40,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
+
+        [Authorize]
         [HttpGet]
         [Route("GetProvByCprm")]
         public async Task<IActionResult> GetProvByCprms(string cprm)
@@ -58,7 +61,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string provchave)
@@ -78,6 +81,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetProvByStamp")]
         public async Task<IActionResult> GetProvByStamp(string provchave)
@@ -97,6 +101,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetProvchave")]
         public async Task<IActionResult> GetProvchaves(string prov)
@@ -128,6 +133,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] ProvDto prov)
@@ -153,6 +159,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] ProvDto prov)
@@ -172,7 +179,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-       
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

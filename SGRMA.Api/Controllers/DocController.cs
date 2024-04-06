@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _docService = docService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo()
@@ -57,15 +60,15 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetDoc")]
-        public async Task<IActionResult> GetDocs(string descricao,string tabela, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetDocs(string descricao)
         {
-            BLL.Servico.PaginationResponse<List<DocDto>> rsp = null;
+           var rsp = new Response<List<DocDto>>();
             try
             {
-                rsp = await _docService.Lista(descricao, tabela, currentNumber, pagesize);
+                rsp.Value = await _docService.Lista(descricao);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -76,7 +79,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetDocumentoDesc")]
         public async Task<IActionResult> GetDocumentoDescs(string doc)
@@ -94,6 +97,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] DocDto doc)
@@ -113,6 +117,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] DocDto doc)
@@ -132,7 +137,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

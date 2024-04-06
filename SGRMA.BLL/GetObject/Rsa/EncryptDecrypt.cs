@@ -38,8 +38,7 @@ namespace SGRMA.BLL.GetObject.Rsa
             }
             catch (Exception exception)
             {
-                return @"Utilizador nao existente "+exception;
-                //MessageBox.Show(@"Utilizador nao existente" + exception);
+                return @"Utilizador não existente "+exception;
             }
             
         }

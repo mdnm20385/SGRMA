@@ -142,6 +142,7 @@ ng g i Interfaces/Telefone
 ng g i Interfaces/Email
 ng g i Interfaces/Cadastro
 ng g i Interfaces/CadastroSituacao
+ng g i Interfaces/Params
 
 
 
@@ -181,6 +182,12 @@ ng g s Services/Relatorio
 ng g s Services/Declaracao
 ng g s Services/Funcao
 ng g s Services/AntigoSistema
+ng g s Services/Logout
+ng g s Services/TimeoutUser
+ng g s Services/MacAddress
+ng g s Services/ScreenSize
+
+
 
 ng g m Reutilizavel/Shared
 ng g s Reutilizavel/Utilidade
@@ -244,6 +251,19 @@ ng g c Components/Layout/Pages/Declaracao
 ng g c Components/Layout/Pages/Funcao
 ng g c Components/Layout/Pages/MatSelectSearch
 ng g c Components/Layout/Pages/AntigoSistema
+ng g c Components/Layout/Pages/ActivarUsuar
+ng g c Components/Layout/Pages/ResetSenha
+ng g c Components/Layout/Pages/Declaracao/DeclaracaoProcura
+
+ng g c Components/Layout/Pages/Declaracao/DeclaracaoNoActualSistema
+ng g c Components/Layout/Pages/Declaracao/DeclaracaoNoAntigoSistema
+ng g c Components/Layout/Pages/Declaracao/OutraDeclaracao
+
+
+
+
+
+
 
 ng g c Components/Layout/Pages/RelatorioDiverso
 ng g c Components/Layout/Pages/TesteFormarray
@@ -307,6 +327,12 @@ ng g c Components/Layout/Modals/modalAssociarFuncaoUtilizador
 ng g c Components/Layout/Modals/modalMudarsenha
 ng g c Components/Layout/Modals/modalControlarUtilizador
 ng g c Components/Layout/Modals/modalAntigoSistema
+ng g c Components/Layout/Modals/modalTeste
+ng g c Components/Layout/Modals/modalStepper --skip-tests 
+ng g c Components/Layout/Modals/modal-convocacao-pcs/listaProntoClasssificar --skip-tests 
+ng g c Components/Layout/Modals/modal-convocacao-pcs/listaSeleccionadoPCS --skip-tests
+ng g c Components/Layout/Modals/modal-convocacao-pcs/listaSelecaoFinalPCS --skip-tests
+
 
 
 
@@ -315,6 +341,11 @@ ng g c Components/Layout/Pages/TesteFormarray
 
 	
 ng g guard Reutilizavel/Guard/AuthGuard
+ng g interceptor Reutilizavel/interceptors/error --skip-tests --flat
+ng g interceptor Reutilizavel/interceptors/jwt --skip-tests --flat
+ng g interceptor Reutilizavel/interceptors/Timeout --skip-tests --flat
+ng g interceptor Components/Layout/LayoutDefault/LayoutDefault  --skip-tests --flat
+ng g interceptor Components/Layout/LayoutDefault/LayoutDefault  --skip-tests --flat
 
 
 npm i @coreui/angular@4.4.9
@@ -346,23 +377,36 @@ ng g c Components/Layout/LayoutDefault/LayoutDefaultHeader --skip-tests
 ng g c Components/Layout/LayoutDefault/LayoutDefault  --skip-tests --flat
 
 
+
+
 ng g c Components/Home --skip-tests
 npm i ngx-bootstrap@10.3.0
 
 ng g m Components/login/login --flat
-ng g m Components/login/login-routing --flat
+ng g m Components/login/login-routing --flat 
+
+ng g directive Components/directive/DateFormat --flat
+ng g directive Components/directive/DateMothYearFormat --flat
+ng g directive Components/directive/NumberOnly --flat
+
+
+
+
 
 
 git add .
 git commit -m "Limpeza do Codigo"
-git commit -m "Actualizacao Layout"
-git push -u origin main
-
-Funciona
 git push -u origin master
 
-git pull --rebase
-git push
+ng build --prod
+
+
+
+https://stackblitz.com/edit/so-angular-material-table-data?file=src%2Fapp%2Ftable%2Ftabla.component.ts
+
+https://stackoverflow.com/questions/58795595/pass-object-of-an-input-to-mattabledatasource-angular-material
+
+https://www.google.com/search?q=%40input+MatTableDataSource+angular&sca_esv=f25fd1d09a6b1709&sxsrf=ACQVn0_lUTRbddrgB5bppDKnHGefcjXCww%3A1711401441981&source=hp&ei=4ekBZvr1OcShkdUPpd6wuA0&iflsig=ANes7DEAAAAAZgH38QngsOpWPIavhPcJBWTONIRuNA4p&udm=&ved=0ahUKEwi66o-Yq5CFAxXEUKQEHSUvDNcQ4dUDCBU&uact=5&oq=%40input+MatTableDataSource+angular&gs_lp=Egdnd3Mtd2l6IiFAaW5wdXQgTWF0VGFibGVEYXRhU291cmNlIGFuZ3VsYXIyBRAhGKABMgUQIRigAUjZeFAAWLxvcAB4AJABAJgBowOgAdktqgEGMy0xNC4yuAEDyAEA-AEB-AECmAIQoAKaLsICBBAjGCfCAgQQABgDwgIFEAAYgATCAgsQABiABBixAxiDAcICCxAuGIAEGIoFGLEDwgIKEC4YgAQYigUYQ8ICDBAjGIAEGIoFGBMYJ8ICChAAGIAEGIoFGEPCAgsQLhiABBjHARivAcICCBAAGIAEGMsBwgIGEAAYBxgewgIFECEYnwWYAwCSBwYzLTE0LjKgB4tm&sclient=gws-wiz
 
 https://dev.to/prayatna/create-dynamic-nested-menu-items-in-angular-11hm
 https://dev.to/prayatna/create-dynamic-nested-menu-items-in-angular-11hm

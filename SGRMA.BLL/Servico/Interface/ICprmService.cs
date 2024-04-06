@@ -6,7 +6,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface ICprmService
     {
         Task<List<CprmDto>> Lista();
-        Task<PaginationResponse<List<CprmDto>>> Lista(string descricao, int currentNumber, int pagesize);
+        Task<List<CprmDto>> Lista(string descricao);
         Task<CprmDto> Criar(CprmDto modelo);
         Task<bool> Editar(CprmDto modelo);
         Task<bool> Eliminar(string id);

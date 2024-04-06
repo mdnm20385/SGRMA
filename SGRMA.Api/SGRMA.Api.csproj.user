@@ -48,10 +48,10 @@
     <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoMenorIdades.cs">
       <SubType>XtraReport</SubType>
     </Compile>
-    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoRefratario.cs">
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoMaiorIdades.cs">
       <SubType>XtraReport</SubType>
     </Compile>
-    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoMaiorIdades.cs">
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoRefratario.cs">
       <SubType>XtraReport</SubType>
     </Compile>
     <Compile Update="Reports\DevReport\Desmobilizado\RelatorioManceboDesmobilizado.cs">

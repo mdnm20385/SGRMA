@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _nivelService = nivelService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string codnivel)
@@ -56,17 +59,17 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
 
 
+        [Authorize]
         [HttpGet]
         [Route("GetNivel")]
-        public async Task<IActionResult> GetNivels(string descricao, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetNivels(string descricao)
         {
-            BLL.Servico.PaginationResponse<List<NivelDto>> rsp = null;
+            var rsp = new Response<List<NivelDto>>();
             try
             {
-                rsp = await _nivelService.Lista(descricao, currentNumber, pagesize);
+                rsp.Value = await _nivelService.Lista(descricao);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -76,7 +79,8 @@ namespace SGRMA.Api.Controllers
             }
             return Ok(rsp);
         }
-        
+
+        [Authorize]
         [HttpGet]
         [Route("GetNivelDesc")]
         public async Task<IActionResult> GetNivelDescs(string nivel)
@@ -94,6 +98,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] NivelDto nivel)
@@ -113,6 +118,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] NivelDto nivel)
@@ -132,7 +138,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

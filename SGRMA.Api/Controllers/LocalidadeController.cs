@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -19,6 +20,7 @@ namespace SGRMA.Api.Controllers
             _localidService = localidService;
         }
 
+        [Authorize]
         [HttpGet]
         [Route("Lista")]
         public async Task<IActionResult> Lista()
@@ -38,6 +40,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetCodigo")]
         public async Task<IActionResult> GetMaxCodigo(string padchave)
@@ -57,7 +60,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpGet]
         [Route("GetLocalid/{id}")]
         public async Task<IActionResult> GetLocalidade(string id)
@@ -77,8 +80,8 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
 
+        [Authorize]
         [HttpGet]
         [Route("GetLocalidByPad")]
         public async Task<IActionResult> GetLocalidByPad(string padchave)
@@ -97,7 +100,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        
+        [Authorize]
         [HttpGet]
         [Route("GetLocalidByPadDesc")]
         public async Task<IActionResult> GetLocalidByPadDescs(string pad)
@@ -116,6 +119,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpGet]
         [Route("GetLocalidchaveByLocal")]
         public async Task<IActionResult> GetLocalidchaveByLocals(string localid)
@@ -133,6 +137,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] LocalidDto localid)
@@ -152,6 +157,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
         [HttpPut]
         [Route("Editar")]
         public async Task<IActionResult> Editar([FromBody] LocalidDto localid)
@@ -171,7 +177,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-
+        [Authorize]
         [HttpDelete]
         [Route("Eliminar/{id}")]
         public async Task<IActionResult> Eliminar(string id)

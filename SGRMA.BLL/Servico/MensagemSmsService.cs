@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -35,46 +36,60 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<PaginationResponse<List<MensagemSmsDto>>> Lista(string situacao, int currentNumber, int pagesize)
+        public async Task<List<MensagemSmsDto>> Lista(string situacao)
         {
             try
             {
-                int maxPageSize = 50;
-                pagesize = pagesize < maxPageSize ? pagesize : maxPageSize;
-
-                int skip = (currentNumber - 1) * pagesize;
-                int take = pagesize;
 
                 var qry = string.Empty;
                 if (!string.IsNullOrEmpty(situacao))
                 {
-                    qry = $@"
-                            select count(*) from MensagemSms where lTrim(rTrim(tipoSituacao)) like '%{situacao.Trim()}%'
-
-                            select * from MensagemSms where lTrim(rTrim(tipoSituacao)) like '%{situacao.Trim()}%'
-                            order by codMensagemSms 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from MensagemSms where lTrim(rTrim(tipoSituacao)) like '%{situacao.Trim()}%'
+                            order by codMensagemSms";
                 }
                 else
                 {
-                    qry = $@"
-                            select count(*) from MensagemSms
-
-                            select * from MensagemSms
-                            order by codMensagemSms 
-                            OFFSET {skip} rows FETCH NEXT {take} rows only";
+                    qry = $@"select * from MensagemSms
+                            order by codMensagemSms";
                 }
 
-                var mensagemSmsDto = await _mensagemSmsRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                var result = ConvertToPaginationMensagemSmsDto(mensagemSmsDto);
-                return await result;
+                //var mensagemSmsDto = await _mensagemSmsRepository.GetObjectPagination(currentNumber, pagesize, qry);
+                //var result = ConvertToPaginationMensagemSmsDto(mensagemSmsDto);
+                var mensagemSmsDt = await _mensagemSmsRepository.GetDataTable(qry);
+                var result = await GetMensagemSmsDt(mensagemSmsDt);
+                return  result;
             }
             catch
             {
                 throw;
             }
         }
-        
+
+        private async Task<List<MensagemSmsDto>> GetMensagemSmsDt(DataTable mensagemSmsDt)
+        {
+            var mensagemList=new List<MensagemSmsDto>();
+            foreach (var dr in mensagemSmsDt.AsEnumerable())
+            {
+                var mensagem= GetMensagemSmsDtDr(dr);
+                mensagemList.Add(mensagem);
+            }
+            return mensagemList;
+        }
+
+        private MensagemSmsDto GetMensagemSmsDtDr(DataRow dr)
+        {
+            var mensagem = new MensagemSmsDto();
+            mensagem.CodMensagemSms = !string.IsNullOrEmpty(dr["codMensagemSms"].ToString()) ? Convert.ToDecimal(dr["codMensagemSms"]) : 0;
+            mensagem.MensagemSmsStamp = dr["mensagemSmsStamp"].ToString()!.Trim();
+            mensagem.TipoSituacao = dr["tipoSituacao"].ToString()!.Trim();
+            mensagem.Mensagem = dr["mensagem"].ToString()!.Trim();
+            mensagem.Qcriou = dr["qcriou"].ToString()!.Trim();
+            mensagem.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+            mensagem.Qalterou = dr["qalterou"].ToString()!.Trim();
+            mensagem.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+            return mensagem;
+        }
+
         private async Task<PaginationResponse<List<MensagemSmsDto>>> ConvertToPaginationMensagemSmsDto(DAL.Repository.PaginationResponse<List<MensagemSms>> MensagemSms)
         {
             var data = GetConvertToMensagemSmsDto(MensagemSms.Data);
