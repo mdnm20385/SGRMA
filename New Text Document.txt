@@ -34,7 +34,8 @@ npm config set registry https://registry.npmjs.org/sidenavbar1
 
 https://registry.npmjs.org/sidenavbar1
 
-npm install devexpress-reporting-angular
+npm install devexpress-reporting-angular@23.1.4
+npm i devextreme-angular@23.1.4
 
 npm uninstall devexpress-reporting-angular --save 
 npm uninstall devexpress-reporting-angular devextreme @devexpress/analytics-core
@@ -141,8 +142,10 @@ ng g i Interfaces/Funcao
 ng g i Interfaces/Telefone
 ng g i Interfaces/Email
 ng g i Interfaces/Cadastro
-ng g i Interfaces/CadastroSituacao
+ng g i Interfaces/CadastroSituacao  
 ng g i Interfaces/Params
+ng g i Interfaces/Provincia
+ng g i Interfaces/DashBoard
 
 
 
@@ -254,10 +257,19 @@ ng g c Components/Layout/Pages/AntigoSistema
 ng g c Components/Layout/Pages/ActivarUsuar
 ng g c Components/Layout/Pages/ResetSenha
 ng g c Components/Layout/Pages/Declaracao/DeclaracaoProcura
+ng g c Components/Layout/Pages/GraficoControlMancebo
+ng g c Components/Layout/Pages/dash-board/AdminDashboard --skip-tests
+ng g c Components/Layout/Pages/dash-board/UserDashboard --skip-tests
+ng g c Components/Layout/Pages/dash-board/DeledadoDashboard --skip-tests
+ng g c Components/Layout/Pages/dash-board/ReservaTerrDashboard --skip-tests
+ng g c Components/Layout/Pages/dash-board/RhDashboard --skip-tests
+
 
 ng g c Components/Layout/Pages/Declaracao/DeclaracaoNoActualSistema
 ng g c Components/Layout/Pages/Declaracao/DeclaracaoNoAntigoSistema
 ng g c Components/Layout/Pages/Declaracao/OutraDeclaracao
+ng g c Components/Layout/Pages/Reutilizavel/CustomTable
+
 
 
 
@@ -332,6 +344,9 @@ ng g c Components/Layout/Modals/modalStepper --skip-tests
 ng g c Components/Layout/Modals/modal-convocacao-pcs/listaProntoClasssificar --skip-tests 
 ng g c Components/Layout/Modals/modal-convocacao-pcs/listaSeleccionadoPCS --skip-tests
 ng g c Components/Layout/Modals/modal-convocacao-pcs/listaSelecaoFinalPCS --skip-tests
+ng g c Components/Layout/Modals/modalChart --skip-tests
+ng g c Components/Layout/Modals/modalPieChart --skip-tests
+
 
 
 
@@ -355,6 +370,13 @@ npm i @coreui/icons-angular@4.4.7
 npm i @coreui/utils@2.0.0
 npm i ngx-scrollbar@11.0.0
 npm i font-awesome
+
+npm install feather-icons --save
+npm install  @types/feather-icons --save-dev
+
+npm uninstall feather-icons --save
+npm uninstall  @types/feather-icons --save-dev
+
 
 
 npm uninstall @coreui/angular@4.4.9

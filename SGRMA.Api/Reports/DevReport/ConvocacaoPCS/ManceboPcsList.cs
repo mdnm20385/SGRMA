@@ -95,6 +95,18 @@ namespace SGRMA.Api.Reports.DevReport.ConvocacaoPCS
                 _sqlCon.Close();
                 manceboList = UserControlar(datatable, observasao);
             }
+            else if (origem == "MapaEstatistico")
+            {
+                var listaProv = qry.Trim();
+                var listProv = JsonConvert.DeserializeObject<List<ManceboPcs>>(listaProv);
+                manceboList = listProv;
+            }
+            else if (origem== "MapaEstatisticoGeralCPRM")
+            {
+                var listaProv = qry.Trim(); 
+                var listProv = JsonConvert.DeserializeObject<List<ManceboPcs>>(listaProv);
+                manceboList = listProv;
+            }
 
             return manceboList;
         }

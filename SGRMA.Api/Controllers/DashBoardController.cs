@@ -5,6 +5,8 @@ using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using System;
 using System.Threading.Tasks;
+using DevExpress.DataAccess.Native.DataFederation.QueryBuilder;
+using System.Collections.Generic;
 
 namespace SGRMA.Api.Controllers
 {
@@ -38,5 +40,88 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetSituacaoManceboUser")]
+        public async Task<IActionResult> GetSituacaoManceboUsers(string login)
+        {
+            var rsp = new Response<DashBoardDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _dashBoardService.GetSituacaoManceboUsers(login);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        
+        [Authorize]
+        [HttpGet]
+        [Route("GetMapaSituacaoManceboUser")]
+        public async Task<IActionResult> GetMapaSituacaoManceboUsers(string login)
+        {
+            var rsp = new Response<List<DashBoardDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _dashBoardService.GetMapaSituacaoManceboUsers(login);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetSituacaoManceboAdmin")]
+        public async Task<IActionResult> GetSituacaoManceboAdmins()
+        {
+            var rsp = new Response<DashBoardDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _dashBoardService.GetSituacaoManceboAdmins();
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetMapaSituacaoManceboAdmin")]
+        public async Task<IActionResult> GetMapaSituacaoManceboAdmins()
+        {
+            var rsp = new Response<List<DashBoardDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _dashBoardService.GetMapaSituacaoManceboAdmins();
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
     }
 }

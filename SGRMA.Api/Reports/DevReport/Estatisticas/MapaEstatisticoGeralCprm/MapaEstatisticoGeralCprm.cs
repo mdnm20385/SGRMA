@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using DevExpress.XtraRichEdit;
+using Microsoft.AspNetCore.Hosting;
+using SGRMA.Model;
 
 namespace SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm
 {
@@ -14,7 +17,7 @@ namespace SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm
         {
             InitializeComponent();
         }
-        public void ImprimirMapaEstatGeralCprm(string cprm, string tipoMapa, string mapaDescricao, DateTime dtpInicio, DateTime dtpFim, string qry, List<Provincias> esfectivoProv)
+        public void ImprimirMapaEstatGeralCprm(string cprm, string situacao, string tipoMapa, DateTime dtpInicio, DateTime dtpFim, IWebHostEnvironment hostingEnvironment)
         {
             txtRepublicaMocambique.Value = "REPÚBLICA DE MOÇAMBIQUE".ToUpper();
             string dataValido;
@@ -22,8 +25,7 @@ namespace SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm
             {
                 txtGovernoCidadeDe.Value = "GOVERNO DA " + cprm.ToUpper();
                 txtCprm.Value = "CENTRO DE RECRUTAMENTO E MOBILIZAÇÃO DA ".ToUpper() + cprm.ToUpper();
-                //txtTitulo.Value = (tipoMapa+" de Mancebos "+mapaDescricao).ToUpper();
-                txtTitulo.Value = mapaDescricao.ToUpper();
+                txtTitulo.Value = situacao.ToUpper();
                 txtCrm.Value = "Centro de Recrutamento e Mobilização da " + cprm;
                 dataValido = "Maputo, aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
 
@@ -32,28 +34,18 @@ namespace SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm
             {
                 txtGovernoCidadeDe.Value = "GOVERNO DE " + cprm.ToUpper();
                 txtCprm.Value = "CENTRO DE RECRUTAMENTO E MOBILIZAÇÃO DE " + cprm.ToUpper();
-                txtTitulo.Value = (tipoMapa + " de Mancebos " + mapaDescricao).ToUpper();
+                txtTitulo.Value = (tipoMapa + " de Mancebos " + situacao).ToUpper();
                 txtCrm.Value = "Centro de Recrutamento e Mobilização de " + cprm;
                 dataValido = cprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
             }
             
-            //xrPictureBoxSimbolos.ImageUrl = Application.StartupPath + "\\Simbolo\\Simbolo_Republica.jpg";
+            xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
             
-
-            //Label teste = new Label();
-            //var font = new Font(teste.Font.FontFamily, teste.Font.Size, FontStyle.Bold);
-            //var richTextBox = new RichTextBox();
-
-            //richTextBox.SelectedText = "Welcome, ";
-            //richTextBox.SelectionFont = new Font(richTextBox.Font, FontStyle.Bold);
-            //string ss = richTextBox.Text;
-
             var docServer1 = new RichEditDocumentServer();
             docServer1.Document.DefaultCharacterProperties.FontSize = 16;
             docServer1.Document.DefaultCharacterProperties.ForeColor = Color.Red;
 
             txtDataImpressao.Value = dataValido.ToUpper();
-            objectDataSource1.DataSource = esfectivoProv;
             txtDataMapa.Value = "Mapa de: " + dtpInicio.ToString("dd-MM-yyyy") + " à " + dtpFim.ToString("dd-MM-yyyy");
         }
         private void xrTableCellCprmTotal_BeforePrint(object sender, System.ComponentModel.CancelEventArgs e)

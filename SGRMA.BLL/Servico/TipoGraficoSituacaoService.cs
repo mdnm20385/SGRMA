@@ -50,9 +50,7 @@ namespace SGRMA.BLL.Servico
                     qry = $@"select * from TipoGraficoSituacao
                             order by codTipoGraficoSituacao";
                 }
-
-                //var tipoDto = await _tipoGraficoSituacaoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationTipoDto(tipoDto);
+                
                 var tipoDt = await _tipoGraficoSituacaoRepository.GetDataTable(qry);
                 var result = await GetTipoDt(tipoDt);
                 return  result;

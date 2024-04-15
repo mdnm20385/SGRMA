@@ -2976,6 +2976,113 @@ namespace SGRMA.BLL.Servico
             }
         }
 
+        public async Task<List<ProvinciaDto>> GetMapaGraficos(string situacao, string tipoGraf, string dataInicio, string dataFim)
+        {
+            try
+            {
+                var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
+                List<ProvinciaDto> provList = new List<ProvinciaDto>();
+                #region Mapas Estatísticos
+                if (tipoGraf.Trim() == "Mapa Estatístico".Trim())
+                {
+                    var qry = $"select * from (select CaboDelgado=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Cabo Delgado'),CidadeMaputo=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Cidade de Maputo'),Gaza=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Gaza'),Inhambane=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Inhambane'),Manica=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Manica'),Nampula=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Nampula'),Niassa=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Niassa'),ProvinciaMaputo=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Provincia de Maputo'),Sofala=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Sofala'),Tete=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Tete'),Zambezia=(select count(*) from mancebo where situacao='{situacao.Trim()}' and {periodo} and cprm='Zambezia')) temp";
+                    var responseDt = await _manceboRepository.GetDataTable(qry);
+                    provList = GetProvinciaList(responseDt, "");
+                }
+                #endregion
+
+                #region Mapa Estatístico de CPRM's
+                if (tipoGraf.Trim() == "Mapa Estatístico Geral dos CPRM")
+                {
+                    var qry = $"select 'Pronto a Classificar' as descricao, * from (select 	CaboDelgado=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Pronto a Classificar' and {periodo} and cprm='Cidade de Maputo')) 	temp union select 'Conscritos' as descricao, * from (select CaboDelgado=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Cabo Delgado'),Niassa=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Conscrito' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Pronto a Incorporar' as descricao, * from (select CaboDelgado=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Cabo Delgado'),Niassa=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Pronto a Incorporar' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Alistados' as descricao, * from (select 	CaboDelgado=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Alistado' and {periodo} and cprm='Cidade de Maputo')) 	temp union select 'Recruta Incorporado' as descricao, * from (select 	CaboDelgado=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Recruta Incorporado' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Aguarda Classificação' as descricao, * from (select 	CaboDelgado=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Aguarda Classificação' and {periodo} and cprm='Cidade de Maputo')) 	temp union select 'Inaptos' as descricao, * from (select CaboDelgado=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Cabo Delgado'),Niassa=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Inapto' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Compelido' as descricao, * from (select CaboDelgado=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Compelido' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Refratário' as descricao, * from (select 	CaboDelgado=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Cabo Delgado'), Niassa=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Refratário' and {periodo} and cprm='Cidade de Maputo')) temp union select 'Reserva de Disponibilidade' as descricao, * from (select CaboDelgado=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Cabo Delgado'),Niassa=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Niassa'),Nampula=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Nampula'),Zambezia=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Zambezia'),Tete=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Tete'),Manica=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Manica'),Sofala=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Sofala'),Inhambane=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Inhambane'),Gaza=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Gaza'),ProvinciaMaputo=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Provincia de Maputo'),CidadeMaputo=(select count(*) from mancebo where situacao='Desmobilizado' and {periodo} and cprm='Cidade de Maputo')) temp";
+                    var responseDt = await _manceboRepository.GetDataTable(qry);
+                    provList = GetProvinciaList(responseDt, tipoGraf);
+                }
+                #endregion
+
+
+                #region Gráfico de Barras
+                if (tipoGraf.Trim() == "Gráfico de Barras".Trim())
+                {
+                    var qry = $"select cprm,count(*) as contador from mancebo  where situacao='{situacao.Trim()}' and {periodo} and cprm<>'' group by cprm";
+                    var responseDt = await _manceboRepository.GetDataTable(qry);
+                    provList = GetCprmList(responseDt);
+                }
+                #endregion
+
+
+                #region Gráfico de Circulo
+                if (tipoGraf.Trim() == @"Gráfico de Circulo".Trim())
+                {
+                    var qry = $"select cprm,count(*) as contador from mancebo  where situacao='{situacao.Trim()}' and {periodo} and cprm<>'' group by cprm";
+                    var responseDt = await _manceboRepository.GetDataTable(qry);
+                    provList = GetCprmList(responseDt);
+                }
+                #endregion
+
+                return provList;
+            }
+            catch(Exception ex)
+            {
+
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+        private List<ProvinciaDto> GetCprmList(DataTable responseDt)
+        {
+            var provList = new List<ProvinciaDto>();
+            foreach (var dr in responseDt.AsEnumerable())
+            {
+                var cprm = GetCprm(dr);
+                provList.Add(cprm);
+            }
+            return provList;
+        }
+
+        private ProvinciaDto GetCprm(DataRow dr)
+        {
+            var cprm = new ProvinciaDto();
+            cprm.Nome = dr[0].ToString();
+            if (!string.IsNullOrEmpty(dr[1].ToString()))
+            {
+                cprm.Contador = Convert.ToInt32(dr[1]);
+            }
+            else
+            {
+                cprm.Contador = 0;
+            }
+            return cprm;
+        }
+
+        private List<ProvinciaDto> GetProvinciaList(DataTable responseDt, string descricao)
+        {
+            List<ProvinciaDto> provList = new List<ProvinciaDto>();
+            foreach (var dr in responseDt.AsEnumerable())
+            {
+                var prov= GetProvincia(dr, descricao);
+                provList.Add(prov);
+            }
+            return provList;
+        }
+
+        private ProvinciaDto GetProvincia(DataRow dr,string descricao)
+        {
+            var prov = new ProvinciaDto();
+            prov.CaboDelgado = dr["CaboDelgado"].ToString();
+            prov.Niassa = dr["Niassa"].ToString();
+            prov.Nampula = dr["Nampula"].ToString();
+            prov.Zambezia = dr["Zambezia"].ToString();
+            prov.Tete = dr["Tete"].ToString();
+            prov.Manica = dr["Manica"].ToString();
+            prov.Sofala = dr["Sofala"].ToString();
+            prov.Inhambane = dr["Inhambane"].ToString();
+            prov.Gaza = dr["Gaza"].ToString();
+            prov.ProvinciaMaputo = dr["ProvinciaMaputo"].ToString();
+            prov.CidadeMaputo = dr["CidadeMaputo"].ToString();
+            prov.Descricao = descricao.Trim() == "Mapa Estatístico Geral dos CPRM".Trim() ? dr["Descricao"].ToString() : "";
+            return prov;
+        }
+
         private async Task<List<ManceboPcs>> GetManceboInaptos(DataTable mancDt)
         {
             var listaMancebo = new List<ManceboPcs>();

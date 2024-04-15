@@ -3,24 +3,52 @@
   "WorkspaceRootPath": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\reports\\service\\customreportstoragewebextension.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\reports\\service\\customreportstoragewebextension.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\dashboardservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\dashboardservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\reports\\devreport\\convocacaopcs\\mancebopcslist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\reports\\devreport\\convocacaopcs\\mancebopcslist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\interface\\idashboardservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\interface\\idashboardservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\reports\\devreport\\incorporacao\\relatorioincorporacao.cs||{95027D70-C6B4-4736-8A48-AD3582187321}",
-      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\reports\\devreport\\incorporacao\\relatorioincorporacao.cs||{95027D70-C6B4-4736-8A48-AD3582187321}"
+      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\controllers\\dashboardcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\controllers\\dashboardcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\reports\\devreport\\incorporacao\\relatorioincorporacao.cs||{95027D70-C6B4-4736-8A48-AD3582187321}|Form",
-      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\reports\\devreport\\incorporacao\\relatorioincorporacao.cs||{95027D70-C6B4-4736-8A48-AD3582187321}|Form"
+      "AbsoluteMoniker": "D:0:0:{660BFF38-55A5-48B3-A577-2C79CB8B2D97}|SGRMA.DTO\\SGRMA.DTO.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.dto\\dashboarddto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{660BFF38-55A5-48B3-A577-2C79CB8B2D97}|SGRMA.DTO\\SGRMA.DTO.csproj|solutionrelative:sgrma.dto\\dashboarddto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\manceboservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\manceboservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\interface\\imanceboservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\interface\\imanceboservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\pcsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\pcsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\interface\\ipcsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\interface\\ipcsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\controllers\\pcscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\controllers\\pcscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\controllers\\mancebocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\controllers\\mancebocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.api\\controllers\\usuarcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBC5F604-8AEB-4952-A28A-C7C8ADA9B1A1}|SGRMA.Api\\SGRMA.Api.csproj|solutionrelative:sgrma.api\\controllers\\usuarcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|d:\\users\\gaspar\\source\\repos\\sgrma\\sgrma\\sgrma.bll\\servico\\interface\\iusuarservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3056F1BB-04CB-44D0-972E-4405BB3EEE67}|SGRMA.BLL\\SGRMA.BLL.csproj|solutionrelative:sgrma.bll\\servico\\interface\\iusuarservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,70 +58,161 @@
       "DocumentGroups": [
         {
           "DockedHeight": 198,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "RelatorioIncorporacao.cs [Design]",
-              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "RelativeDocumentMoniker": "SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs [Design]",
-              "RelativeToolTip": "SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs [Design]",
+              "Title": "DashBoardDto.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.DTO\\DashBoardDto.cs",
+              "RelativeDocumentMoniker": "SGRMA.DTO\\DashBoardDto.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.DTO\\DashBoardDto.cs",
+              "RelativeToolTip": "SGRMA.DTO\\DashBoardDto.cs",
+              "ViewState": "AQIAAAQAAAAAAAAAAAA+wBIAAAAeAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-04-05T17:51:55.739Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2024-04-15T16:08:33.874Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "RelatorioIncorporacao.cs",
-              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "RelativeDocumentMoniker": "SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "RelativeToolTip": "SGRMA.Api\\Reports\\DevReport\\Incorporacao\\RelatorioIncorporacao.cs",
-              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAgAAABCAAAA",
+              "DocumentIndex": 6,
+              "Title": "PcsService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\PcsService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\PcsService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\PcsService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\PcsService.cs",
+              "ViewState": "AQIAAGwCAAAAAAAAAAAAwNICAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-04-05T17:50:37.293Z",
+              "WhenOpened": "2024-04-15T10:19:11.839Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IPcsService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IPcsService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\Interface\\IPcsService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IPcsService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\Interface\\IPcsService.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAsAAAAVAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-15T10:19:06.426Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "PcsController.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\PcsController.cs",
+              "RelativeDocumentMoniker": "SGRMA.Api\\Controllers\\PcsController.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\PcsController.cs",
+              "RelativeToolTip": "SGRMA.Api\\Controllers\\PcsController.cs",
+              "ViewState": "AQIAAKAAAAAAAAAAAADwv6wAAAAvAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-15T10:18:54.434Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "CustomReportStorageWebExtension.cs",
-              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\Service\\CustomReportStorageWebExtension.cs",
-              "RelativeDocumentMoniker": "SGRMA.Api\\Reports\\Service\\CustomReportStorageWebExtension.cs",
-              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\Service\\CustomReportStorageWebExtension.cs",
-              "RelativeToolTip": "SGRMA.Api\\Reports\\Service\\CustomReportStorageWebExtension.cs",
-              "ViewState": "AQIAAIwDAAAAAAAAAIA1wJQDAABYAAAA",
+              "Title": "DashBoardService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\DashBoardService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\DashBoardService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\DashBoardService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\DashBoardService.cs",
+              "ViewState": "AQIAAG0AAAAAAAAAAAAcwHQAAABMAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-04-04T21:34:57.832Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "ManceboController.cs",
-              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\ManceboController.cs",
-              "RelativeDocumentMoniker": "SGRMA.Api\\Controllers\\ManceboController.cs",
-              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\ManceboController.cs",
-              "RelativeToolTip": "SGRMA.Api\\Controllers\\ManceboController.cs",
-              "ViewState": "AQIAAIUCAAAAAAAAAADgv5ACAAAPAAAA",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-04-03T06:12:20.576Z",
+              "WhenOpened": "2024-04-15T09:56:19.885Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "ManceboPcsList.cs",
-              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\ConvocacaoPCS\\ManceboPcsList.cs",
-              "RelativeDocumentMoniker": "SGRMA.Api\\Reports\\DevReport\\ConvocacaoPCS\\ManceboPcsList.cs",
-              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Reports\\DevReport\\ConvocacaoPCS\\ManceboPcsList.cs",
-              "RelativeToolTip": "SGRMA.Api\\Reports\\DevReport\\ConvocacaoPCS\\ManceboPcsList.cs",
-              "ViewState": "AQIAAC0AAAAAAAAAAAAYwBMAAAAAAAAA",
+              "Title": "IDashBoardService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IDashBoardService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\Interface\\IDashBoardService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IDashBoardService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\Interface\\IDashBoardService.cs",
+              "ViewState": "AQIAAAMAAAAAAAAAAAApwAwAAAAaAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-04-02T21:36:22.816Z",
+              "WhenOpened": "2024-04-15T09:55:55.739Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "DashBoardController.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\DashBoardController.cs",
+              "RelativeDocumentMoniker": "SGRMA.Api\\Controllers\\DashBoardController.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\DashBoardController.cs",
+              "RelativeToolTip": "SGRMA.Api\\Controllers\\DashBoardController.cs",
+              "ViewState": "AQIAAE4AAAAAAAAAAAAqwF0AAABEAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-15T09:43:44.307Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ManceboService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\ManceboService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\ManceboService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\ManceboService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\ManceboService.cs",
+              "ViewState": "AQIAANcLAAAAAAAAAAAewOELAAAIAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-07T08:22:33.196Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "IManceboService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IManceboService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\Interface\\IManceboService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IManceboService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\Interface\\IManceboService.cs",
+              "ViewState": "AQIAADQAAAAAAAAAAIAywDkAAAAwAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-10T19:31:40.797Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ManceboController.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\ManceboController.cs",
+              "RelativeDocumentMoniker": "SGRMA.Api\\Controllers\\ManceboController.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\ManceboController.cs",
+              "RelativeToolTip": "SGRMA.Api\\Controllers\\ManceboController.cs",
+              "ViewState": "AQIAANUDAAAAAAAAAAAAwNwDAAAIAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-07T08:22:33.368Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "IUsuarService.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IUsuarService.cs",
+              "RelativeDocumentMoniker": "SGRMA.BLL\\Servico\\Interface\\IUsuarService.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.BLL\\Servico\\Interface\\IUsuarService.cs",
+              "RelativeToolTip": "SGRMA.BLL\\Servico\\Interface\\IUsuarService.cs",
+              "ViewState": "AQIAAAMAAAAAAAAAAAAjwA0AAAAbAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-07T08:51:44.563Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "UsuarController.cs",
+              "DocumentMoniker": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\UsuarController.cs",
+              "RelativeDocumentMoniker": "SGRMA.Api\\Controllers\\UsuarController.cs",
+              "ToolTip": "D:\\Users\\Gaspar\\source\\repos\\SGRMA\\SGRMA\\SGRMA.Api\\Controllers\\UsuarController.cs",
+              "RelativeToolTip": "SGRMA.Api\\Controllers\\UsuarController.cs",
+              "ViewState": "AQIAAFkAAAAAAAAAAAASwGcAAAAjAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-07T08:24:44.061Z",
               "EditorCaption": ""
             }
           ]

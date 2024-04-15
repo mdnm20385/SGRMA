@@ -233,6 +233,7 @@ namespace SGRMA.Utility
             CreateMap<Relatorio, RelatorioDto>().ReverseMap();
             CreateMap<Declaracao, DeclaracaoDto>().ReverseMap();
             CreateMap<Cadastro, CadastroDto>().ReverseMap();
+            CreateMap<Provincia, ProvinciaDto>().ReverseMap();
 
 
             #endregion

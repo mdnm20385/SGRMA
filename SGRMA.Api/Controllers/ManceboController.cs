@@ -981,5 +981,27 @@ namespace SGRMA.Api.Controllers
 
 
 
+        
+        [Authorize]
+        [HttpGet]
+        [Route("GetMapaGrafico")]
+        public async Task<IActionResult> GetMapaGraficos(string situacao, string tipoGraf, string dataInicio, string dataFim)
+        {
+            var rsp = new Response<List<ProvinciaDto>>();
+            try
+            {
+                rsp.Value = await _manceboService.GetMapaGraficos(situacao, tipoGraf, dataInicio, dataFim);
+                rsp.Status = true;
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+
     }
 }

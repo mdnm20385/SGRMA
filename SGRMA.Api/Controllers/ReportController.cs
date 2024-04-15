@@ -47,6 +47,7 @@ namespace SGRMA.Api.Controllers
     {
         public CustomWebDocumentViewerController(IWebDocumentViewerMvcControllerService controllerService) : base(controllerService)
         {
+
         }
     }
     /*

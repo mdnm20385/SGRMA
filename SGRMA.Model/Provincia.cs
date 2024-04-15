@@ -1,6 +1,6 @@
-﻿namespace SGRMA.Api.Reports.DevReport.Estatisticas
+﻿namespace SGRMA.Model
 {
-    public class Provincias
+    public class Provincia
     {
         public string CaboDelgado { get; set; }
         public string Niassa { get; set; }

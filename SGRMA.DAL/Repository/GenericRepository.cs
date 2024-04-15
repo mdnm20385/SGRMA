@@ -13,6 +13,7 @@ using SGRMA.DAL.DbContext;
 using SGRMA.DAL.Enum;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.Model;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace SGRMA.DAL.Repository
 {
@@ -166,8 +167,8 @@ namespace SGRMA.DAL.Repository
             {
                 _sqlCon.Open();
                 var sqlComando = new SqlCommand(v, _sqlCon);
+                sqlComando.CommandTimeout = 5000;
                 var result = await GetReturnTable(sqlComando);
-                sqlComando.CommandTimeout = 20000;
                 _sqlCon.Close();
                 return result;
             }

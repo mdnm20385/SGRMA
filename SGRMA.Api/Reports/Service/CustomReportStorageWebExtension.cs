@@ -13,7 +13,10 @@ using SGRMA.Api.Reports.DevReport.ControlRegistoUtilizador;
 using SGRMA.Api.Reports.DevReport.ConvocacaoPCS;
 using SGRMA.Api.Reports.DevReport.DadosRestritos;
 using SGRMA.Api.Reports.DevReport.Declaracao;
+using SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticaSituacao;
+using SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm;
 using SGRMA.Api.Reports.DevReport.Incorporacao;
+using SGRMA.BLL.GetObject;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.Model;
 
@@ -242,8 +245,6 @@ namespace SGRMA.Api.Reports.Service
                         {
                             dictionary.Add(parameterName, parameters.Get(parameterName));
                         }
-                        
-
 
                         var dataManc = dictionary["dataManc"];
                         var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
@@ -408,6 +409,43 @@ namespace SGRMA.Api.Reports.Service
                             report.DataSource = CreateObjectDataSource(reportName.Trim(), qry);
                         }
                         #endregion
+                    }else if (reportName.Trim() == "MapaEstatistico")
+                    {
+                        #region Mapa Estatistico
+                        foreach (string parameterName in parameters.AllKeys)
+                        {
+                            dictionary.Add(parameterName, parameters.Get(parameterName));
+                        }
+                        var cprm = dictionary["cprm"]!.Trim();
+                        var situacao = dictionary["situacao"]!.Trim();
+                        var tipoGraf = dictionary["tipoGraf"]!.Trim();
+                        var dataInicio = Convert.ToDateTime(dictionary["dataInicio"]);
+                        var dataFim = Convert.ToDateTime(dictionary["dataFim"]);
+                        var listProv = dictionary["listProv"];
+                        report = CreateReportMapaGrafico(cprm, situacao, tipoGraf, dataInicio, dataFim, listProv, "MapaEstatistico");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), listProv);
+
+                        #endregion
+                    }
+                    else if (reportName.Trim() == "MapaEstatisticoGeralCPRM")
+                    {
+                        #region Mapa Estatistico Geral dos CPRM
+                        foreach (string parameterName in parameters.AllKeys)
+                        {
+                            dictionary.Add(parameterName, parameters.Get(parameterName));
+                        }
+
+                        var cprm = dictionary["cprm"]!.Trim();
+                        var situacao = dictionary["situacao"]!.Trim();
+                        var tipoGraf = dictionary["tipoGraf"]!.Trim();
+                        var dataInicio = Convert.ToDateTime(dictionary["dataInicio"]);
+                        var dataFim = Convert.ToDateTime(dictionary["dataFim"]);
+                        var listProv = dictionary["listProv"];
+
+                        report = CreateReportMapaGrafico(cprm, situacao, tipoGraf,dataInicio,dataFim,"","MapaEstatisticoGeralCPRM");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), listProv);
+
+                        #endregion
                     }
 
 
@@ -493,11 +531,41 @@ namespace SGRMA.Api.Reports.Service
                 report.ImprimirMancebosInaptos(cprm, sexo, _hostingEnvironment);
                 return report;
             }
+            else if (origem.Trim() == "ListaMancebosInaptos")
+            {
+                var report = new RelatotioListaMancebosInaptos();
+                report.ImprimirMancebosInaptos(cprm, sexo, _hostingEnvironment);
+                return report;
+            }
             else
             {
                 return null;
             }
         }
+
+        #region Mapas e graficos
+
+        private XtraReport CreateReportMapaGrafico(string cprm,string situacao, string tipoGraf,DateTime dataInicio,DateTime dataFim,string listProv, string origem)
+        {
+            
+            if (origem.Trim() == "MapaEstatistico".Trim())
+            {
+                var report = new MapaEstatisticoEstadoMancebo();
+                report.ImprimirEstatManceboEstado(cprm, situacao, tipoGraf, dataInicio, dataFim,listProv, _hostingEnvironment);
+                return report;
+            }else if (origem.Trim() == "MapaEstatisticoGeralCPRM".Trim())
+            {
+                var report = new MapaEstatisticoGeralCprm();
+                report.ImprimirMapaEstatGeralCprm(cprm,situacao,tipoGraf,dataInicio,dataFim,_hostingEnvironment);
+                return report;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        #endregion
 
         #region ControloUser
         private XtraReport CreateReportControloUser(DateTime dataRegisto, string nomeUtilizador, string cprm, string descricaoEvento, string origem)
@@ -890,6 +958,32 @@ namespace SGRMA.Api.Reports.Service
                 var parameter1 = new Parameter("qry", typeof(string), qry);
                 dataSource.Parameters.Add(parameter1);
                 var parameter2 = new Parameter("origem", typeof(string), "ControlarUtilizador".Trim());
+                dataSource.Parameters.Add(parameter2);
+                dataSource.Constructor = ObjectConstructorInfo.Default;
+                dataSource.DataMember = "GetData";
+                return dataSource;
+            }
+            if (reportName.StartsWith("MapaEstatistico"))
+            {
+                var dataSource = new ObjectDataSource();
+                dataSource.Name = "MapaEstatistico";
+                dataSource.DataSource = typeof(ManceboPcsList);
+                var parameter1 = new Parameter("qry", typeof(string), qry);
+                dataSource.Parameters.Add(parameter1);
+                var parameter2 = new Parameter("origem", typeof(string), "MapaEstatistico".Trim());
+                dataSource.Parameters.Add(parameter2);
+                dataSource.Constructor = ObjectConstructorInfo.Default;
+                dataSource.DataMember = "GetData";
+                return dataSource;
+            }
+            if (reportName.StartsWith("MapaEstatisticoGeralCPRM"))
+            {
+                var dataSource = new ObjectDataSource();
+                dataSource.Name = "MapaEstatisticoGeralCPRM";
+                dataSource.DataSource = typeof(ManceboPcsList);
+                var parameter1 = new Parameter("qry", typeof(string), qry);
+                dataSource.Parameters.Add(parameter1);
+                var parameter2 = new Parameter("origem", typeof(string), "MapaEstatisticoGeralCPRM".Trim());
                 dataSource.Parameters.Add(parameter2);
                 dataSource.Constructor = ObjectConstructorInfo.Default;
                 dataSource.DataMember = "GetData";

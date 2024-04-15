@@ -588,7 +588,6 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var model = GetModelPicMancebo(modelo);
-                //var picModelo = _mapper.Map<Pic>(model);
                 var picEncontrado = await _picRepository.Obter(u => u.Picschave == model.Picschave);
                 if (picEncontrado == null)
                 {
