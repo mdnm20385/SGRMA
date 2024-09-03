@@ -27,19 +27,10 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from prov order by codprov";
-                var provDt = _provRepository.GetDataTable(qry).Result;
-                var provlist = new List<ProvDto>();
-                foreach(DataRow dr in provDt.Rows)
-                {
-                    var provDto = new ProvDto();
-                    provDto.Codprov = Convert.ToDecimal(dr["codprov"]);
-                    provDto.Provchave = dr["provchave"].ToString()!.Trim();
-                    provDto.Descricao = dr["descricao"].ToString()!.Trim();
-                    provDto.Paiseschave = dr["paiseschave"].ToString()!.Trim();
-                    provlist.Add(provDto);
-                }
+                var provDt = _provRepository.GetObjectList(qry).Result;
+                var result = _mapper.Map<List<Prov>, List<ProvDto>>(provDt);
 
-                return provlist;
+                return result;
             }
             catch
             {
@@ -60,19 +51,10 @@ namespace SGRMA.BLL.Servico
                 }
 
                 var qry = !string.IsNullOrEmpty(cprm) ? $"select * from prov where descricao='{cprm!.Trim()}'" : $"select * from prov";
-                var provDt = _provRepository.GetDataTable(qry).Result;
-                var provlist = new List<ProvDto>();
-                foreach (DataRow dr in provDt.Rows)
-                {
-                    var provDto = new ProvDto();
-                    provDto.Codprov = Convert.ToDecimal(dr["codprov"]);
-                    provDto.Provchave = dr["provchave"].ToString()!.Trim();
-                    provDto.Descricao = dr["descricao"].ToString()!.Trim();
-                    provDto.Paiseschave = dr["paiseschave"].ToString()!.Trim();
-                    provlist.Add(provDto);
-                }
+                var provDt = _provRepository.GetObjectList(qry).Result;
+                var result = _mapper.Map<List<Prov>, List<ProvDto>>(provDt);
 
-                return provlist;
+                return result;
 
             }
             catch
@@ -168,16 +150,16 @@ namespace SGRMA.BLL.Servico
 
         public ProvDto GetProvDesc(string descricao)
         {
-            ProvDto provDto = new ProvDto();
+            var provDto = new ProvDto();
             if (!string.IsNullOrEmpty(descricao))
             {
+                if (descricao.Contains("Zamb"))
+                {
+                    descricao = "Zambezia";
+                }
                 var qry = $"select * from prov where lTrim(rTrim(descricao))='{descricao.Trim()}'";
-                var provDt = _provRepository.GetDataTable(qry).Result;
-                provDto.Provchave= provDt.Rows[0]["provchave"].ToString()?.Trim();
-                provDto.Descricao = provDt.Rows[0]["descricao"].ToString()?.Trim();
-                provDto.Codprov = Convert.ToDecimal(provDt.Rows[0]["codprov"]);
-
-                return provDto;
+                var prov = _provRepository.GetObject(qry).Result;
+                return _mapper.Map<Prov,ProvDto>(prov);
             }
             else
             {
@@ -190,17 +172,8 @@ namespace SGRMA.BLL.Servico
             if (!string.IsNullOrEmpty(prov))
             {
                 var qry = $"select * from prov where lTrim(rTrim(descricao))='{prov.Trim()}'";
-                var provDt = _provRepository.GetDataTable(qry).Result;
-                if (provDt.Rows.Count>0)
-                {
-                    var provchave = provDt.Rows[0]["provchave"].ToString()!.Trim();
-                    return provchave;
-                }
-                else
-                {
-                    return "";
-                }
-                
+                var provDt = _provRepository.GetObject(qry).Result;
+                return provDt!=null ? provDt.Provchave : "";
             }
             else
             {
@@ -210,29 +183,24 @@ namespace SGRMA.BLL.Servico
 
         public ProvDto GetProvByChave(string recprovchave)
         {
-            var provDto = new ProvDto();
             if (!string.IsNullOrEmpty(recprovchave))
             {
                 var qry = $"select * from prov where lTrim(rTrim(provchave))='{recprovchave.Trim()}'";
-                var provDt = _provRepository.GetDataTable(qry).Result;
-                provDto.Codprov = Convert.ToDecimal(provDt.Rows[0]["codprov"]);
-                provDto.Provchave = provDt.Rows[0]["provchave"].ToString();
-                provDto.Descricao = provDt.Rows[0]["descricao"].ToString();
-                provDto.Paiseschave = provDt.Rows[0]["paiseschave"].ToString();
-
+                var provDt = _provRepository.GetObject(qry).Result;
+                var provDto = _mapper.Map<Prov, ProvDto>(provDt);
                 return provDto;
             }
             else
             {
-                return provDto;
+                return null;
             }
         }
 
         public async Task<string> GetProvByStamp(string provchave)
         {
             var qry = $"select * from prov where lTrim(rTrim(provchave))='{provchave}'";
-            var contratoDt = await _provRepository.GetDataTable(qry);
-            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["descricao"].ToString();
+            var prov = await _provRepository.GetObject(qry);
+            return prov!=null ? prov.Descricao : null;
         }
     }
 }

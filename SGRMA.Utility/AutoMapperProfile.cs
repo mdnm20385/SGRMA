@@ -18,8 +18,6 @@ namespace SGRMA.Utility
 
             #region Menu
 
-            CreateMap<Menu, MenuDto>().ReverseMap();
-
             #endregion
 
             #region Usuar
@@ -229,12 +227,24 @@ namespace SGRMA.Utility
             CreateMap<Psicot, PsicotDto>().ReverseMap();
             CreateMap<ExmeMedicAux, ExmeMedicAuxDto>().ReverseMap();
             CreateMap<Orient, OrientDto>().ReverseMap();
+            CreateMap<Junta, JuntaDto>().ReverseMap();
             CreateMap<Sitl, SitlDto>().ReverseMap();
             CreateMap<Relatorio, RelatorioDto>().ReverseMap();
             CreateMap<Declaracao, DeclaracaoDto>().ReverseMap();
             CreateMap<Cadastro, CadastroDto>().ReverseMap();
             CreateMap<Provincia, ProvinciaDto>().ReverseMap();
-
+            CreateMap<Mancdoc, MancdocDto>().ReverseMap();
+            CreateMap<Formac, FormacDto>().ReverseMap();
+            CreateMap<Manclingua, ManclinguaDto>().ReverseMap();
+            CreateMap<ConheTecnico, ConheTecnicoDto>().ReverseMap();
+            CreateMap<ConheDesportivo, ConheDesportivoDto>().ReverseMap();
+            CreateMap<Mancfam, MancfamDto>().ReverseMap();
+            CreateMap<Telefone, TelefoneDto>().ReverseMap();
+            CreateMap<Email, EmailDto>().ReverseMap();
+            CreateMap<ImenuItemRol, ImenuItemRolDto>().ReverseMap(); 
+            CreateMap<MenuRol, MenuRolDto>().ReverseMap(); 
+            CreateMap<MacAddressDispositivo, MacAddressDispositivoDto>().ReverseMap();
+            CreateMap<ControloUserSistema, ControloUserSistemaDto>().ReverseMap();
 
             #endregion
 

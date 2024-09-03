@@ -14,11 +14,13 @@ namespace SGRMA.BLL.Servico
     {
         private readonly IGenericRepository<ImenuItem> _imenuItemRepository;
         private readonly IMapper _mapper;
+        private readonly IImenuItemRolService _imenuItemRolService;
 
-        public ImenuItemService(IGenericRepository<ImenuItem> imenuItemRepository, IMapper mapper)
+        public ImenuItemService(IGenericRepository<ImenuItem> imenuItemRepository, IMapper mapper, IImenuItemRolService imenuItemRolService)
         {
             _imenuItemRepository = imenuItemRepository;
             _mapper = mapper;
+            _imenuItemRolService = imenuItemRolService;
         }
         public async Task<List<ImenuItemDto>> Lista()
         {
@@ -37,16 +39,39 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var menuItemCriado = await _imenuItemRepository.Criar(_mapper.Map<ImenuItem>(modelo));
-                if (menuItemCriado.ImenuItemStamp == 0)
+                var menuCriado = new ImenuItem();
+                using (var dbtransaction = _imenuItemRepository.ReturnDataBaseContext().BeginTransaction())
                 {
-                    throw new TaskCanceledException("Não foi possivel criar submenu");
+                    try
+                    {
+                        var menuItemCriado = await _imenuItemRepository.Criar(_mapper.Map<ImenuItem>(modelo));
+                        if (menuItemCriado.ImenuItemStamp == 0)
+                        {
+                            throw new TaskCanceledException("Não foi possivel criar submenu");
+                        }
+
+                        var query = await _imenuItemRepository.Consultar(u => u.ImenuItemStamp == menuItemCriado.ImenuItemStamp);
+                        menuItemCriado = query.First();
+
+                        
+                        var imr = new ImenuItemRolDto();
+                        imr.ImenuStamp = modelo.ImenuStamp;
+                        imr.RolStamp = modelo.RolStamp;
+                        imr.ImenuItemStamp = menuItemCriado.ImenuItemStamp;
+
+                        var imenuItemRol= await _imenuItemRolService.Criar(imr);
+
+                        dbtransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        dbtransaction.Rollback();
+                        throw new TaskCanceledException("Erro: " + ex.Message);
+                    }
                 }
 
-                var query = await _imenuItemRepository.Consultar(u => u.ImenuItemStamp == menuItemCriado.ImenuItemStamp);
-                menuItemCriado = query.First();
 
-                return _mapper.Map<ImenuItemDto>(menuItemCriado);
+                return _mapper.Map<ImenuItemDto>(menuCriado);
 
             }
             catch (Exception ex)

@@ -64,8 +64,11 @@ namespace SGRMA.IOC
             service.AddScoped<IRelatorioService, RelatorioService>();
             service.AddScoped<IDeclaracaoService, DeclaracaoService>();
             service.AddScoped<IAntigoSistemaService, AntigoSistemaService>();
-            service.AddScoped<ITokenService, TokenService>();
-
+            service.AddScoped<ITokenService, TokenService>(); 
+            service.AddScoped<IImenuItemRolService, ImenuItemRolService>(); 
+            service.AddScoped<IMenuRolService, MenuRolService>();
+            service.AddScoped<IComputerInfoService, ComputerInfoService>();
+            service.AddScoped<IControloUserSistemaService, ControloUserSistemaService>();
         }
     }
 }

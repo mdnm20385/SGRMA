@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -25,24 +24,25 @@ namespace SGRMA.BLL.Servico
        
 
 
-        public async Task<List<ControloUserFormularioDto>> GetControloUserFormulario(string username, string login, DateTime dataInicio, DateTime dataFim)
+        public async Task<List<ControloUserFormularioDto>> GetControloUserFormulario(string username, string login, DateTime dataInicio, DateTime dataFim, bool intervaloAnos)
         {
             try
             {
-                var qry = string.Empty;
+                string qry;
 
                 var cond = string.Empty;
                 cond = cond + $" and lTrim(rTrim(qcriou)) ='{login.Trim()}'";
-                var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
-
-               
-
-                qry = $@"select * from ControloUserFormulario where {periodo} {cond}
+                var periodo = string.Empty;
+                periodo = intervaloAnos ? $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')" : $"convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dataInicio:yyyy/MM/dd}')";
+                var result = new List<ControloUserFormularioDto>();
+                if (!string.IsNullOrEmpty(username))
+                {
+                    qry = $@"select * from ControloUserFormulario where {periodo} {cond}
                             order by codControloUserFormulario";
+                    var controloUser = await _controloUserFormularioRepository.GetObjectList(qry);
+                    result = await GetUserFormulario(controloUser);
+                }
 
-
-                var controloUser = await _controloUserFormularioRepository.GetDataTable(qry);
-                var result =await GetUserFormulario(controloUser);
                 return  result;
             }
             catch (Exception ex)
@@ -50,6 +50,16 @@ namespace SGRMA.BLL.Servico
                 throw new TaskCanceledException(ex.Message);
             }
         }
+        private Task<List<ControloUserFormularioDto>> GetUserFormulario(List<ControloUserFormulario> table)
+        {
+            var userFormularioList = _mapper.Map<List<ControloUserFormulario>, List<ControloUserFormularioDto>>(table);
+            foreach (var userFormulario in userFormularioList.AsEnumerable())
+            {
+                userFormulario.QcData = userFormulario.Qcdatahora.ToString("dd/MM/yyyy");
+            }
+            return Task.FromResult(userFormularioList);
+        }
+
 
         public async Task<ControloUserFormularioDto> AddControlUserForms(string nomeUtilizador,string cprm,string login,string userchave, string inicioSessao, string fechoSessao, string abrirFormNormal, string fecharFormNormal,
             string textFormulario, string form, string text, string inicio, string fecho)
@@ -80,7 +90,6 @@ namespace SGRMA.BLL.Servico
                 {
                     formulario = "Fim da Sessão";
                     horaEntrada = "";
-                    horaSaida = string.Empty;
 
                     if (DateTime.Now.Minute >= 0 && DateTime.Now.Minute <= 9)
                     {
@@ -94,7 +103,6 @@ namespace SGRMA.BLL.Servico
 
                 if (abrirFormNormal == "2")
                 {
-                    horaEntrada = string.Empty;
                     formulario = textFormulario;
                     horaSaida = "";
 
@@ -113,7 +121,6 @@ namespace SGRMA.BLL.Servico
                 if (fecharFormNormal == "3")
                 {
                     horaEntrada = "";
-                    horaSaida = string.Empty;
                     formulario = textFormulario;
 
                     if (DateTime.Now.Minute >= 0 && DateTime.Now.Minute <= 9)
@@ -154,88 +161,10 @@ namespace SGRMA.BLL.Servico
 
         public async Task<int> GetMaxCodigo()
         {
-            int cod = await _controloUserFormularioRepository.Maxiomo("ControloUserFormulario", "codControloUserFormulario", "");
+            var cod = await _controloUserFormularioRepository.Maxiomo("ControloUserFormulario", "codControloUserFormulario", "");
             return cod;
         }
-
-        private async Task<List<ControloUserFormularioDto>> GetUserFormulario(DataTable table)
-        {
-            var userFormularioList = new List<ControloUserFormularioDto>();
-            foreach (DataRow dr in table.Rows)
-            {
-                var userFormulario=GetUserFormularioDt(dr);
-                userFormularioList.Add(userFormulario);
-            }
-            return userFormularioList;
-        }
-
-        private ControloUserFormularioDto GetUserFormularioDt(DataRow dr)
-        {
-            var controloUser = new ControloUserFormularioDto();
-            controloUser.CodControloUserFormulario = !string.IsNullOrEmpty(dr["codControloUserFormulario"].ToString()) ? Convert.ToDecimal(dr["codControloUserFormulario"]) : 0; 
-            controloUser.ControloUserFormularioStamp = dr["controloUserFormularioStamp"].ToString(); 
-            controloUser.NomeUser = dr["nomeUser"].ToString();
-            controloUser.Cprm = dr["cprm"].ToString();
-            controloUser.DescricaoFormulario = dr["descricaoFormulario"].ToString();
-            controloUser.NomeFormulario = dr["nomeFormulario"].ToString();
-            controloUser.TextFormulario = dr["textFormulario"].ToString();
-            controloUser.InicioFormulario = dr["inicioFormulario"].ToString();
-            controloUser.FechoFormulario = dr["fechoFormulario"].ToString();
-            controloUser.HoraEntrada = dr["horaEntrada"].ToString();
-            controloUser.HoraSaida = dr["horaSaida"].ToString();
-            controloUser.Qcriou = dr["qcriou"].ToString();
-            controloUser.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            controloUser.QcData = Convert.ToDateTime(dr["qcdatahora"]).ToString("dd/MM/yyyy");
-            controloUser.ComputerName = dr["computerName"].ToString(); 
-            controloUser.ContaStatus = Convert.ToBoolean(dr["contaStatus"]);
-            controloUser.Userchave = dr["userchave"].ToString();
-            return controloUser;
-        }
-
-        private async Task<PaginationResponse<List<ControloUserFormularioDto>>> ConvertToPaginationControloUserDto(DAL.Repository.PaginationResponse<List<ControloUserFormulario>> controloUser)
-        {
-            var data = GetConvertToControloUserDto(controloUser.Data);
-
-            var result = new PaginationResponse<List<ControloUserFormularioDto>>(controloUser.TotalCount, data, controloUser.CurrentPageNumber, controloUser.PageSize);
-
-            return result;
-        }
         
-        private List<ControloUserFormularioDto> GetConvertToControloUserDto(List<ControloUserFormulario> controloUserData)
-        {
-            var listControlo = new List<ControloUserFormularioDto>();
-
-            foreach (var controloUser in controloUserData)
-            {
-                var controloDto = GetControloUser(controloUser);
-                listControlo.Add(controloDto);
-            }
-            return listControlo;
-        }
-
-        private ControloUserFormularioDto GetControloUser(ControloUserFormulario controlo)
-        {
-            var controloUser = new ControloUserFormularioDto();
-            controloUser.CodControloUserFormulario = controlo.CodControloUserFormulario;
-            controloUser.ControloUserFormularioStamp = controlo.ControloUserFormularioStamp;
-            controloUser.NomeUser = controlo.NomeUser;
-            controloUser.Cprm = controlo.Cprm;
-            controloUser.DescricaoFormulario = controlo.DescricaoFormulario;
-            controloUser.NomeFormulario = controlo.NomeFormulario;
-            controloUser.TextFormulario = controlo.TextFormulario;
-            controloUser.InicioFormulario = controlo.InicioFormulario;
-            controloUser.FechoFormulario = controlo.FechoFormulario;
-            controloUser.HoraEntrada = controlo.HoraEntrada;
-            controloUser.HoraSaida = controlo.HoraSaida;
-            controloUser.Qcriou = controlo.Qcriou;
-            controloUser.Qcdatahora = controlo.Qcdatahora;
-            controloUser.QcData = Convert.ToDateTime(controloUser.Qcdatahora).ToString("dd/MM/yyyy");
-            controloUser.ComputerName = controlo.ComputerName;
-            controloUser.ContaStatus = controlo.ContaStatus;
-            controloUser.Userchave = controlo.Userchave;
-            return controloUser;
-        }
-
         public async Task<ControloUserFormularioDto> Criar(ControloUserFormularioDto modelo)
         {
             try

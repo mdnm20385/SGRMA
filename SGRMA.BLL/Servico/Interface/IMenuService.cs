@@ -8,7 +8,7 @@ namespace SGRMA.BLL.Servico.Interface
     {
         Task<List<MenuDto>> Lista(string idUtilizador);
         Task<MenuDto> Criar(MenuDto modelo);
-        Task<bool> Editar(MenuDto modelo);
+        Task<bool> Editar(ImenuDto modelo);
         Task<bool> Eliminar(int id);
     }
 }

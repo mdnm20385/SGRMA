@@ -4,26 +4,31 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
+using Org.BouncyCastle.Ocsp;
 using SGRMA.BLL.Servico.Interface;
+using SGRMA.DAL.Repository;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.DTO;
 using SGRMA.DTO.MenuCore;
 using SGRMA.Model;
-using SGRMA.Model.MenuCore;
 
 namespace SGRMA.BLL.Servico
 {
     public class ImenuService : IImenuService
     {
-        private readonly IGenericRepository<Imenu> _imenuRepository;
+        private readonly IGenericRepository<Imenu> _imenuRepository; 
+        private readonly IGenericRepository<MenuRol> _menuRolRepository;
+        private readonly IGenericRepository<ImenuItem> _imenuItemRepository;
         private readonly IMapper _mapper;
-
-        public ImenuService(IGenericRepository<Imenu> imenuRepository, IMapper mapper)
+        private readonly IMenuRolService _menuRolService;
+        
+        public ImenuService(IGenericRepository<Imenu> imenuRepository, IMapper mapper, IMenuRolService menuRolService, IGenericRepository<MenuRol> menuRolRepository, IGenericRepository<ImenuItem> imenuItemRepository)
         {
             _imenuRepository = imenuRepository;
             _mapper = mapper;
+            _menuRolService = menuRolService;
+            _menuRolRepository = menuRolRepository;
+            _imenuItemRepository = imenuItemRepository;
         }
 
         public async Task<List<ImenuDto>> Lista(string userchave)
@@ -33,10 +38,6 @@ namespace SGRMA.BLL.Servico
                 var qry = $"select * from usuar u join MenuRol mr on u.rolStamp=mr.rolStamp join IMenu im on mr.IMenuStamp=im.IMenuStamp where userchave='{userchave!.Trim()}'";
                 var listaMenu = await _imenuRepository.GetDataTable(qry);
                 var listaImenu = ListaMenus(listaMenu);
-                //var listaImenu = await _imenuRepository.Consultar();
-                //var list = listaImenu.Include(x => x.ImenuItems);
-                //return _mapper.Map<List<ImenuDto>>(list.ToList());
-
                 return listaImenu;
             }
             catch (Exception ex)
@@ -66,19 +67,9 @@ namespace SGRMA.BLL.Servico
         
         private List<ImenuItemDto> GetImenuItem(int imenuStamp,string rolStamp)
         {
-            var lista = new List<ImenuItemDto>();
             var qry = $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'";
-            var listaImenuItem =  _imenuRepository.GetDataTable(qry)!.Result;
-            foreach (var listaMenu in listaImenuItem.AsEnumerable())
-            {
-                var imenuDto = new ImenuItemDto();
-                imenuDto.ImenuItemStamp = Convert.ToInt32(listaMenu["ImenuItemStamp"]);
-                imenuDto.Text = listaMenu["text"].ToString();
-                imenuDto.Icon = listaMenu["icon"].ToString();
-                imenuDto.RouterLink = listaMenu["routerLink"].ToString();
-                lista.Add(imenuDto);
-            }
-
+            var listaImenuItem =  _imenuItemRepository.GetObjectList(qry)!.Result;
+            var lista=_mapper.Map<List<ImenuItem>, List<ImenuItemDto>>(listaImenuItem);
             return lista;
         }
 
@@ -89,7 +80,6 @@ namespace SGRMA.BLL.Servico
                 var qry = $"select * from usuar u join MenuRol mr on u.rolStamp=mr.rolStamp join IMenu im on mr.IMenuStamp=im.IMenuStamp where userchave='{userchave!.Trim()}'";
                 var listaMenu = await _imenuRepository.GetDataTable(qry);
                 var listaImenu = DataTableToListaCoreMenu(listaMenu,develop);
-
                 return listaImenu;
             }
             catch(Exception ex)
@@ -128,6 +118,7 @@ namespace SGRMA.BLL.Servico
         {
             var lista = new List<NavDataItemDto>();
             string qry = develop ? $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}'" : $"select * from IMenuItem im join IMenuItemRol mir on im.IMenuItemStamp=mir.IMenuItemStamp join Rol r on mir.rolStamp=r.rolStamp where mir.IMenuStamp={imenuStamp} and r.rolStamp='{rolStamp!.Trim()}' and text<>'Menu' and text<>'Activar Utilizador' and text<>'Reset Senha'";
+
             var listaNavDataItem = _imenuRepository.GetDataTable(qry)!.Result;
             foreach (var listaMenu in listaNavDataItem.AsEnumerable())
             {
@@ -144,19 +135,8 @@ namespace SGRMA.BLL.Servico
         public async Task<List<ImenuDto>> GetLista()
         {
             var qry = "select * from IMenu";
-            var menuDt = await _imenuRepository.GetDataTable(qry);
-            List<ImenuDto> menuList = new List<ImenuDto>();
-            foreach (DataRow dr in menuDt.Rows)
-            {
-                ImenuDto imenuItem = new ImenuDto();
-                imenuItem.ImenuStamp = Convert.ToInt32(dr["ImenuStamp"]);
-                imenuItem.Text = dr["Text"].ToString();
-                imenuItem.Icon = dr["Icon"].ToString();
-                imenuItem.RouterLink = dr["RouterLink"].ToString();
-                menuList.Add(imenuItem);
-            }
-
-            return menuList;
+            var menuDt = await _imenuRepository.GetObjectList(qry);
+           return _mapper.Map<List<Imenu>, List<ImenuDto>>(menuDt);
         }
 
         public async Task<List<ImenuDto>> GetMenu(string descricao)
@@ -165,22 +145,12 @@ namespace SGRMA.BLL.Servico
             {
                 var qry = string.Empty;
 
-                if (!string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select * from IMenu where lTrim(rTrim(text)) like '%{descricao.Trim()}%'
-                            order by IMenuStamp";
-                }
-                else
-                {
-                    qry = $@"select  * from IMenu 
-                            order by text";
-                }
+                qry = !string.IsNullOrEmpty(descricao) ? $@"select * from IMenu where lTrim(rTrim(text)) like '%{descricao.Trim()}%'
+                            order by IMenuStamp" : "select  * from IMenu order by text";
 
-
-                //var menuDt = await _imenuRepository.GetObjectPagination(currentNumber, pagesize, qry.Trim());
-                //var result = ConvertToPaginationImenuDto(menuDt);
-                var menuDt = await _imenuRepository.GetDataTable(qry);
-                var result = await GetImenuDt(menuDt);
+                var menu = await _imenuRepository.GetObjectList(qry);
+                var menuList = _mapper.Map<List<Imenu>, List<ImenuDto>>(menu);
+                var result =await GetMenuList(menuList);
                 return  result;
             }
             catch (Exception ex)
@@ -189,105 +159,70 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private async Task<List<ImenuDto>> GetImenuDt(DataTable menuDt)
+        private async Task<List<ImenuDto>> GetMenuList(List<ImenuDto> menu)
         {
-            var imenuList=new List<ImenuDto>();
-            foreach (var dr in menuDt.AsEnumerable())
+            foreach (var imenu in menu)
             {
-                var menu = GetMenuDtDr(dr);
-                imenuList.Add(menu);
-            }
-            return imenuList;
-        }
-
-        private ImenuDto GetMenuDtDr(DataRow dr)
-        {
-            var imenu = new ImenuDto();
-            imenu.ImenuStamp = !string.IsNullOrEmpty(dr["ImenuStamp"].ToString()) ? Convert.ToInt32(dr["ImenuStamp"]) : 0;
-            imenu.Text = dr["text"].ToString()!.Trim();
-            imenu.Icon = dr["icon"].ToString()!.Trim();
-            imenu.RouterLink = dr["routerLink"].ToString()!.Trim();
-            imenu.ImenuItems = GetImenuItems(imenu.ImenuStamp).Result;
-            return imenu;
-        }
-
-        private async Task<PaginationResponse<List<ImenuDto>>> ConvertToPaginationImenuDto(DAL.Repository.PaginationResponse<List<Imenu>> menu)
-        {
-            try
-            {
-                var data = GetConvertToImenuDto(menu.Data);
-                var result = new PaginationResponse<List<ImenuDto>>(menu.TotalCount, data, menu.CurrentPageNumber, menu.PageSize);
-
-                return result;
-            }
-            catch(Exception ex)
-            {
-                throw new TaskCanceledException(ex.Message);
-            }
-        }
-
-        private List<ImenuDto> GetConvertToImenuDto(List<Imenu> menuData)
-        {
-            var listImenuDto = new List<ImenuDto>();
-            foreach (var menu in menuData)
-            {
-                var manceboDto = GetImenu(menu);
-                listImenuDto.Add(manceboDto);
+                imenu.ImenuItems = await GetImenuItemList(imenu.ImenuStamp);
             }
 
-            return listImenuDto;
+            return menu;
         }
 
-        private ImenuDto GetImenu(Imenu menu)
+        private async Task<List<ImenuItemDto>> GetImenuItemList(int imenuStamp)
         {
-            var imenudto = new ImenuDto();
-            imenudto.ImenuStamp = menu.ImenuStamp;
-            imenudto.Text = menu.Text;
-            imenudto.Icon = menu.Icon;
-            imenudto.RouterLink = menu.RouterLink;
-            imenudto.ImenuItems = GetImenuItems(menu.ImenuStamp).Result;
-            return imenudto;
+            var qry = $"select * from ImenuItem where ImenuStamp={imenuStamp}";
+            var imenuItemDt = await _imenuItemRepository.GetObjectList(qry);
+            var result= _mapper.Map<List<ImenuItem>, List<ImenuItemDto>>(imenuItemDt);
+            return result;
         }
-
-        private async Task<List<ImenuItemDto>> GetImenuItems(int menuImenuStamp)
-        {
-            var qry =$"select * from ImenuItem where ImenuStamp={menuImenuStamp}";
-            var imenuItemDt = await _imenuRepository.GetDataTable(qry);
-
-            List<ImenuItemDto> imenuItemList = new List<ImenuItemDto>();
-            
-            foreach (DataRow dr in imenuItemDt.Rows)
-            {
-                ImenuItemDto imenuItem = new ImenuItemDto();
-                imenuItem.ImenuItemStamp = Convert.ToInt32(dr["ImenuItemStamp"]);
-                imenuItem.ImenuStamp = Convert.ToInt32(dr["ImenuStamp"]);
-                imenuItem.Text = dr["text"].ToString(); 
-                imenuItem.Icon = dr["icon"].ToString();
-                imenuItem.RouterLink = dr["routerLink"].ToString();
-                imenuItemList.Add(imenuItem);
-            }
-            return imenuItemList;
-        }
+        
 
         public async Task<ImenuDto> Criar(ImenuDto modelo)
         {
             try
             {
-                var menuCriado = await _imenuRepository.Criar(_mapper.Map<Imenu>(modelo));
-                if (menuCriado.ImenuStamp==0)
+                var menuCriado = new Imenu();
+                using (var dbtransaction = _imenuRepository.ReturnDataBaseContext().BeginTransaction())
                 {
-                    throw new TaskCanceledException("Nao foi possivel criar menu");
+                    try
+                    {
+                        menuCriado = await _imenuRepository.Criar(_mapper.Map<Imenu>(modelo));
+                        if (menuCriado.ImenuStamp == 0)
+                        {
+                            throw new TaskCanceledException("Nao foi possivel criar menu");
+                        }
+
+                        var query = await _imenuRepository.Consultar(u => u.ImenuStamp == menuCriado.ImenuStamp);
+                        menuCriado = query.First();
+
+                        var menuRol = new MenuRolDto();
+                        menuRol.ImenuStamp = menuCriado.ImenuStamp;
+                        menuRol.RolStamp = modelo.RolStamp;
+                        var menuRolCriado = await _menuRolService.Criar(menuRol);
+
+                        dbtransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        dbtransaction.Rollback();
+                        throw new TaskCanceledException("Erro: " + ex.Message);
+                    }
                 }
-
-                var query = await _imenuRepository.Consultar(u => u.ImenuStamp == menuCriado.ImenuStamp);
-                menuCriado = query.First();
-
+                
                 return _mapper.Map<ImenuDto>(menuCriado);
 
             }
             catch (Exception ex)
             {
-                throw new TaskCanceledException(ex.Message);
+                if (ex.InnerException != null)
+                {
+                    throw new TaskCanceledException(ex.InnerException.Message);
+                }
+                else
+                {
+                    throw new TaskCanceledException(ex.Message);
+                }
             }
         }
 
@@ -295,28 +230,61 @@ namespace SGRMA.BLL.Servico
 
         public async Task<bool> Editar(ImenuDto modelo)
         {
+            bool resposta = false;
             try
             {
-                var menuModelo = _mapper.Map<Imenu>(modelo);
-                var menuEncontrado = await _imenuRepository.Obter(u => u.ImenuStamp == modelo.ImenuStamp);
-                if (menuEncontrado == null)
+                using (var dbtransaction = _imenuRepository.ReturnDataBaseContext().BeginTransaction())
                 {
-                    throw new TaskCanceledException("Menu não existe");
-                }
-                #region Passarem de Parametro
-                menuEncontrado.Text = menuModelo.Text;
-                menuEncontrado.Icon = menuModelo.Icon;
-                menuEncontrado.RouterLink = menuModelo.RouterLink;
-                #endregion
+                    try
+                    {
+                        var menuModelo = _mapper.Map<Imenu>(modelo);
+                        var menuEncontrado = await _imenuRepository.Obter(u => u.ImenuStamp == modelo.ImenuStamp);
+                        if (menuEncontrado == null)
+                        {
+                            throw new TaskCanceledException("Menu não existe");
+                        }
 
-                bool resposta = await _imenuRepository.Editar(menuEncontrado);
-                if (!resposta)
-                    throw new TaskCanceledException("Nao foi possivel actualizar menu");
+                        #region Passarem de Parametro
+
+                        menuEncontrado.Text = menuModelo.Text;
+                        menuEncontrado.Icon = menuModelo.Icon;
+                        menuEncontrado.RouterLink = menuModelo.RouterLink;
+
+                        #endregion
+
+                         resposta = await _imenuRepository.Editar(menuEncontrado);
+                        if (!resposta)
+                            throw new TaskCanceledException("Nao foi possivel actualizar menu");
+
+                        //var menuRol = new MenuRolDto();
+                        //var menuRolEncontrado= _menuRolRepository.Obter()
+                        //menuRol.ImenuStamp = menuCriado.ImenuStamp;
+                        //menuRol.RolStamp = modelo.RolStamp;
+                        //var menuRolCriado = await _menuRolService.Criar(menuRol);
+
+
+                        dbtransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        dbtransaction.Rollback();
+                        throw new TaskCanceledException("Erro: " + ex.Message);
+                    }
+
+                    
+                }
                 return resposta;
             }
             catch (Exception ex)
             {
-                throw new TaskCanceledException(ex.Message);
+                if (ex.InnerException != null)
+                {
+                    throw new TaskCanceledException(ex.InnerException.Message);
+                }
+                else
+                {
+                    throw new TaskCanceledException(ex.Message);
+                }
             }
         }
 

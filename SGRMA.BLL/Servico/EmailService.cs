@@ -4,15 +4,23 @@ using MailKit.Net.Smtp;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
 using MailKit.Security;
-using MimeKit.Text;
 using MimeKit;
-using MailKit.Net.Smtp;
+using SGRMA.DAL.Repository.Interface;
+using SGRMA.Model;
+using AutoMapper;
 
 namespace SGRMA.BLL.Servico
 {
     public  class EmailService : IEmailService
     {
-        public async Task<string> SendEmailAsync(MailrequestDto mailrequest, EmailSettingsDto emailSettings)
+        private readonly IGenericRepository<Usuar> _usuarRepository;
+        private readonly IMapper _mapper;
+        public EmailService(IGenericRepository<Usuar> usuarRepository, IMapper mapper)
+        {
+            _usuarRepository = usuarRepository;
+            _mapper = mapper;
+        }
+        public async Task<bool> SendEmailAsync(MailrequestDto mailrequest, EmailSettingsDto emailSettings)
         {
             try
             {
@@ -23,19 +31,25 @@ namespace SGRMA.BLL.Servico
                 var builder = new BodyBuilder();
                 builder.HtmlBody = mailrequest.Body;
                 email.Body = builder.ToMessageBody();
-                using var smtp = new SmtpClient();
-                smtp.Connect(emailSettings.Host, emailSettings.Port, SecureSocketOptions.StartTls);
-                smtp.Authenticate(emailSettings.Email, emailSettings.Password);
-                await smtp.SendAsync(email);
-                smtp.Disconnect(true);
 
-                return "Enviado com sucesso";
+                using (var smtp = new SmtpClient())
+                {
+                    smtp.Connect(emailSettings.Host, emailSettings.Port, SecureSocketOptions.StartTls);
+                    smtp.Authenticate(emailSettings.Email, emailSettings.Password);
+                    await smtp.SendAsync(email);
+                    smtp.Disconnect(true);
+                    return true;
+                }
+                
             }
             catch (Exception ex)
             {
                 throw new TaskCanceledException(ex.Message);
             }
+            return false;
+
         }
+
         
     }
 }

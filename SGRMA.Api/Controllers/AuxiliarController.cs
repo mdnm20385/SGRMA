@@ -108,7 +108,11 @@ namespace SGRMA.Api.Controllers
             var rsp = string.Empty;
             try
             {
-                rsp = await _auxiliarService.GetAuxiliarChaveByDesc(opcao);
+                var aux = await _auxiliarService.GetAuxiliarByDesc(opcao);
+                if (aux != null)
+                {
+                    rsp = aux.Auxiliarchave;
+                }
             }
             catch
             {

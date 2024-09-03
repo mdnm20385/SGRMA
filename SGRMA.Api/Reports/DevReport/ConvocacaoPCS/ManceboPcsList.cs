@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
+using DevExpress.Office.Utils;
+using DevExpress.XtraCharts.Native;
 using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
 using SGRMA.BLL.GetObject;
@@ -106,15 +109,46 @@ namespace SGRMA.Api.Reports.DevReport.ConvocacaoPCS
                 var listaProv = qry.Trim(); 
                 var listProv = JsonConvert.DeserializeObject<List<ManceboPcs>>(listaProv);
                 manceboList = listProv;
+            }else if (origem == "Desmobilizado")
+            {
+                var listaManc = qry.Trim();
+                var manc = JsonConvert.DeserializeObject<List<Mancebo>>(listaManc);
+                var listaMancs = GetMancList(manc);
+                manceboList = listaMancs;
             }
 
             return manceboList;
         }
-        
 
+        private List<ManceboPcs> GetMancList(List<Mancebo> mancList)
+        {
+            var manceboPcsList=new List<ManceboPcs>();
+            foreach (var mancebo in mancList.AsEnumerable())
+            {
+                var manc = GetManc(mancebo);
+                manceboPcsList.Add(manc);
+            }
+            return manceboPcsList;
+        }
 
+        private ManceboPcs GetManc(Mancebo mancebo)
+        {
+            var manc = new ManceboPcs();
+            manc.Nim = mancebo.Nim;
+            manc.Nome = mancebo.Nome;
+            manc.Sexo = mancebo.Sexo;
+            manc.Cprm = mancebo.Cprm;
+            manc.Prprov = mancebo.Prprov;
+            manc.Prdist = mancebo.Prdist;
+            manc.Prpadm = mancebo.Prpadm;
+            manc.Prlocalid = mancebo.Prlocalid;
+            manc.Situacao = mancebo.Situacao;
+            manc.OrgaoDescricao = mancebo.OrgaoDescricao;
+            manc.UnidadeDescricao = mancebo.UnidadeDescricao;
+            manc.OrdemServico = mancebo.OrdemServico;
+            return manc;
+        }
 
-    
 
         private List<ManceboPcs> ControlarUtilizador(DataTable datatable)
         {

@@ -36,7 +36,7 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<List<SitDto>> Lista(string descricao,int tabela)
+        public async Task<List<SitDto>> Lista(string descricao, int tabela)
         {
             try
             {
@@ -67,10 +67,10 @@ namespace SGRMA.BLL.Servico
 
         private async Task<List<SitDto>> GetSitDt(DataTable sitDt)
         {
-            var sitList=new List<SitDto>();
+            var sitList = new List<SitDto>();
             foreach (var dr in sitDt.AsEnumerable())
             {
-                var sit=GetSitDtDr(dr);
+                var sit = GetSitDtDr(dr);
                 sitList.Add(sit);
             }
 
@@ -95,7 +95,7 @@ namespace SGRMA.BLL.Servico
 
             return result;
         }
-        
+
         private List<SitDto> GetConvertToSitDto(List<Sit> sitData)
         {
             var listSit = new List<SitDto>();
@@ -156,9 +156,9 @@ namespace SGRMA.BLL.Servico
                 sitEncontrado.Descricao = sitModelo.Descricao;
                 sitEncontrado.Sitchave = sitModelo.Sitchave;
                 sitEncontrado.Tabela = sitModelo.Tabela;
-        #endregion
+                #endregion
 
-        bool resposta = await _sitRepository.Editar(sitEncontrado);
+                bool resposta = await _sitRepository.Editar(sitEncontrado);
                 if (!resposta)
                     throw new TaskCanceledException("Não foi possivel actualizar sit");
                 return resposta;
@@ -196,7 +196,7 @@ namespace SGRMA.BLL.Servico
         public async Task<int> GetMaxCodigo(int tabela)
         {
             var condicao = string.Empty;
-            if (tabela!=0)
+            if (tabela != 0)
             {
                 condicao = $"tabela={tabela}";
             }
@@ -224,12 +224,12 @@ namespace SGRMA.BLL.Servico
                 sitDto.Codsit = Convert.ToDecimal(sit["codsit"]);
                 sitDto.Descricao = sit["descricao"].ToString()!.Trim();
                 sitDto.Sitchave = sit["sitchave"].ToString()!.Trim();
-                sitDto.Tabela= Convert.ToDecimal(sit["tabela"]);
+                sitDto.Tabela = Convert.ToDecimal(sit["tabela"]);
                 sitList.Add(sitDto);
             }
             return sitList;
         }
-        
+
 
         public SitDto GetSitDesc(string descricao)
         {
@@ -238,7 +238,7 @@ namespace SGRMA.BLL.Servico
             {
                 var qry = $"select * from sit where lTrim(rTrim(descricao))='{descricao.Trim()}'";
                 var sitDt = _sitRepository.GetDataTable(qry).Result;
-                if (sitDt.Rows.Count>0)
+                if (sitDt.Rows.Count > 0)
                 {
                     sitDto.Sitchave = sitDt.Rows[0]["sitchave"].ToString()?.Trim();
                     sitDto.Codsit = Convert.ToDecimal(sitDt.Rows[0]["codsit"]);
@@ -250,7 +250,7 @@ namespace SGRMA.BLL.Servico
                 {
                     return sitDto;
                 }
-                
+
             }
             else
             {
@@ -265,7 +265,7 @@ namespace SGRMA.BLL.Servico
             foreach (DataRow sitDto in sitDt.Rows)
             {
                 var sit = new SitDto();
-                sit.Codsit =Convert.ToDecimal(sitDto["Codsit"]);
+                sit.Codsit = Convert.ToDecimal(sitDto["Codsit"]);
                 sit.Sitchave = sitDto["Sitchave"].ToString();
                 sit.Descricao = sitDto["Descricao"].ToString();
                 sit.Tabela = Convert.ToDecimal(sitDto["Tabela"]);
@@ -284,17 +284,9 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(desc))
                 {
                     var qry = $"select * from sit where lTrim(rTrim(descricao)) ='{desc.Trim()}'";
-                    var dt = await _sitRepository.GetDataTable(qry);
-                    if (dt.Rows.Count > 0)
-                    {
-                        var result = dt.Rows[0]["sitchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
-                    
+                    var sit = await _sitRepository.GetObject(qry);
+                    return sit != null ? sit.Sitchave.Trim() : "";
+
                 }
                 else
                 {
@@ -332,15 +324,15 @@ namespace SGRMA.BLL.Servico
         {
             var qry = "select * from sitl order by descricao";
             var sitlDt = await _sitRepository.GetDataTable(qry);
-            var sitlList= GetSitlList(sitlDt);
+            var sitlList = GetSitlList(sitlDt);
             return sitlList;
         }
 
         public async Task<List<SitDto>> GetSituacao()
         {
             List<SitDto> sitList = new List<SitDto>();
-           DataTable dt = new DataTable("Testtable");
-            DataColumn[] dtcol = { new DataColumn ("descricao"),new DataColumn("sitchave")};
+            DataTable dt = new DataTable("Testtable");
+            DataColumn[] dtcol = { new DataColumn("descricao"), new DataColumn("sitchave") };
             dt.Columns.AddRange(dtcol);
 
             DataRow dr = dt.NewRow();
@@ -364,10 +356,24 @@ namespace SGRMA.BLL.Servico
                     sit.Sitchave = item["sitchave"].ToString();
                     sitList.Add(sit);
                 }
-                
+
             }
 
             return sitList;
+        }
+
+        public string GetFuncao(string funcao)
+        {
+            if (!string.IsNullOrEmpty(funcao))
+            {
+                var qry = $"select * from sit where lTrim(rTrim(descricao))='{funcao.Trim()}'";
+                var sit = _sitRepository.GetObject(qry).Result;
+                return sit != null ? sit.Sitchave!.Trim() : "";
+            }
+            else
+            {
+                return "";
+            }
         }
 
         private List<SitlDto> GetSitlList(DataTable sitlDt)

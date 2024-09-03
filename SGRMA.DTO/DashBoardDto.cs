@@ -12,10 +12,14 @@ namespace SGRMA.DTO
         public int? TotalGeralProntoIncorp { get; set; }
         public int? TotalGeralAc { get; set; }
         public int? TotalGeralInapto { get; set; }
-        public List<ManceboDto> Mancebo { get; set; }
         public string DiaSemana { get; set; }
         public string DataSemana { get; set; }
         public int Contador { get; set; }
         public string NomeProv { get; set; }
+        public int TotalRi { get; set; }
+        public int TotalDesm { get; set; }
+        public string AnoDesm { get; set; }
+        public int Codprov { get; set; }
+        public string FirmPcs { get; set; }
     }
 }

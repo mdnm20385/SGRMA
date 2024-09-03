@@ -55,9 +55,7 @@ namespace SGRMA.BLL.Servico
                     qry = $@"select * from curso where descricao<>''
                             order by codigo ";
                 }
-
-                //var cursoDto = await _cursoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationCursoDto(cursoDto);
+                
                 var cursoDt = await _cursoRepository.GetDataTable(qry);
                 var result = await GetCursDt(cursoDt);
                 return  result;
@@ -89,41 +87,7 @@ namespace SGRMA.BLL.Servico
             return curso;
         }
 
-        private async Task<PaginationResponse<List<CursoDto>>> GetCursoDto(DataTable cursoDt)
-        {
-            throw new NotImplementedException();
-        }
-
-        private async Task<PaginationResponse<List<CursoDto>>> ConvertToPaginationCursoDto(DAL.Repository.PaginationResponse<List<Curso>> curso)
-        {
-            var data = GetConvertToCursoDto(curso.Data);
-
-            var result = new PaginationResponse<List<CursoDto>>(curso.TotalCount, data, curso.CurrentPageNumber, curso.PageSize);
-
-            return result;
-        }
         
-        private List<CursoDto> GetConvertToCursoDto(List<Curso> cursoData)
-        {
-            var listCurso = new List<CursoDto>();
-
-            foreach (var curso in cursoData)
-            {
-                var cursoDto = GetCurso(curso);
-                listCurso.Add(cursoDto);
-            }
-            return listCurso;
-        }
-
-        private CursoDto GetCurso(Curso curso)
-        {
-            var curs = new CursoDto();
-            curs.Codigo = curso.Codigo;
-            curs.Descricao = curso.Descricao;
-            curs.Cursochave = curso.Cursochave;
-            curs.Militar = curso.Militar;
-            return curs;
-        }
 
         public async Task<CursoDto> Criar(CursoDto modelo)
         {
@@ -205,27 +169,19 @@ namespace SGRMA.BLL.Servico
             return codCurso;
         }
 
-        public async Task<string> GetCursochave(string curso)
+        public async Task<CursoDto> GetCursochave(string curso)
         {
             try
             {
                 if (!string.IsNullOrEmpty(curso))
                 {
                     var qry = $"select * from curso where lTrim(rTrim(descricao)) ='{curso.Trim()}'";
-                    var dt = await _cursoRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["cursochave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var dt = await _cursoRepository.GetObject(qry);
+                    return dt!=null ? _mapper.Map<Curso, CursoDto>(dt) : null;
                 }
                 else
                 {
-                    return "";
+                    return null;
                 }
             }
             catch (Exception ex)
@@ -235,24 +191,20 @@ namespace SGRMA.BLL.Servico
 
         }
 
-        public CursoDto GetCursoByChave(string cursochave)
+        public async Task<CursoDto> GetCursoByChave(string cursochave)
         {
             try
             {
-                var curso = new CursoDto();
                 if (!string.IsNullOrEmpty(cursochave))
                 {
                     var qry = $"select * from curso where lTrim(rTrim(cursochave)) ='{cursochave.Trim()}'";
-                    var dt = _cursoRepository.GetDataTable(qry).Result;
-                    curso.Codigo = Convert.ToDecimal(dt.Rows[0]["codigo"]);
-                    curso.Descricao = dt.Rows[0]["descricao"].ToString();
-                    curso.Cursochave= dt.Rows[0]["cursochave"].ToString();
-                    curso.Militar = Convert.ToBoolean(dt.Rows[0]["militar"]);
+                    var dt =await _cursoRepository.GetObject(qry);
+                    var curso = _mapper.Map<Curso, CursoDto>(dt);
                     return curso;
                 }
                 else
                 {
-                    return curso;
+                    return null;
                 }
             }
             catch (Exception ex)

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -27,16 +26,8 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from docs";
-                var docDt = _docRepository.GetDataTable(qry).Result;
-                List<DocDto> docList = new List<DocDto>();
-                foreach (DataRow item in docDt.Rows)
-                {
-                    DocDto docDto = new DocDto();
-                    docDto.Codigo = Convert.ToDecimal(item["codigo"]);
-                    docDto.Docchave = item["docchave"].ToString()!.Trim();
-                    docDto.Descricao = item["descricao"].ToString()!.Trim();
-                    docList.Add(docDto);
-                }
+                var docDt = _docRepository.GetObjectList(qry).Result;
+                var docList = _mapper.Map<List<Doc>, List<DocDto>>(docDt);
 
                 return docList;
             }
@@ -53,21 +44,12 @@ namespace SGRMA.BLL.Servico
             {
 
                 var qry = string.Empty;
-                if (!string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select * from docs where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
+                qry = !string.IsNullOrEmpty(descricao) ? $@"select * from docs where lTrim(rTrim(descricao)) like '%{descricao.Trim()}%'
+                            order by codigo" : $@"select * from docs
                             order by codigo";
-                }
-                else if (string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select * from docs
-                            order by codigo";
-                }
-
-                //var docDto = await _docRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationDocDto(docDto);
-                var docDt = await _docRepository.GetDataTable(qry);
-                var result = await GetDocDt(docDt);
+                
+                var docDt = await _docRepository.GetObjectList(qry);
+                var result = _mapper.Map<List<Doc>, List<DocDto>>(docDt);
                 return  result;
             }
             catch
@@ -75,59 +57,8 @@ namespace SGRMA.BLL.Servico
                 throw;
             }
         }
-
-        private async Task<List<DocDto>> GetDocDt(DataTable docDt)
-        {
-            var docList=new List<DocDto>();
-            foreach (var dr in docDt.AsEnumerable())
-            {
-                var doc=GetDocDr(dr);
-                docList.Add(doc);
-            }
-            return docList;
-        }
-
-        private DocDto GetDocDr(DataRow dr)
-        {
-            var doc = new DocDto();
-            doc.Codigo = !string.IsNullOrEmpty(dr["codigo"].ToString()) ? Convert.ToInt32(dr["codigo"]) : 0;
-            doc.Descricao = dr["descricao"].ToString()!.Trim();
-            doc.Docchave = dr["docchave"].ToString()!.Trim();
-            doc.Bi = Convert.ToBoolean(dr["bi"]);
-            return doc;
-        }
-
-        private async Task<PaginationResponse<List<DocDto>>> ConvertToPaginationDocDto(DAL.Repository.PaginationResponse<List<Doc>> doc)
-        {
-            var data = GetConvertToDocDto(doc.Data);
-
-            var result = new PaginationResponse<List<DocDto>>(doc.TotalCount, data, doc.CurrentPageNumber, doc.PageSize);
-
-            return result;
-        }
         
-        private List<DocDto> GetConvertToDocDto(List<Doc> docData)
-        {
-            var listDoc = new List<DocDto>();
-
-            foreach (var doc in docData)
-            {
-                var docDto = GetDoc(doc);
-                listDoc.Add(docDto);
-            }
-            return listDoc;
-        }
-
-        private DocDto GetDoc(Doc docs)
-        {
-            var doc = new DocDto();
-            doc.Codigo = docs.Codigo;
-            doc.Descricao = docs.Descricao;
-            doc.Docchave = docs.Docchave;
-            doc.Bi = docs.Bi;
-            return doc;
-        }
-
+        
         public async Task<DocDto> Criar(DocDto modelo)
         {
             try
@@ -211,19 +142,16 @@ namespace SGRMA.BLL.Servico
         
         public DocDto GetDoc(string recenDocumento)
         {
-            var docDto = new DocDto();
             if (!string.IsNullOrEmpty(recenDocumento))
             {
                 var qry = $"select * from docs where lTrim(rTrim(descricao))='{recenDocumento.Trim()}'";
-                var docDt = _docRepository.GetDataTable(qry).Result;
-                docDto.Codigo = Convert.ToDecimal(docDt.Rows[0]["codigo"]);
-                docDto.Docchave = docDt.Rows[0]["docchave"].ToString()!.Trim();
-                docDto.Descricao = docDt.Rows[0]["descricao"].ToString()!.Trim();
+                var docDt = _docRepository.GetObject(qry).Result;
+                var docDto = _mapper.Map<Doc, DocDto>(docDt);
                 return docDto;
             }
             else
             {
-                return docDto;
+                return null;
             }
         }
 
@@ -242,10 +170,10 @@ namespace SGRMA.BLL.Servico
                         doc = "Talão";
                     }
                     var qry = $"select * from docs where lTrim(rTrim(descricao)) ='{doc.Trim()}'";
-                    var dt = await _docRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
+                    var dt = await _docRepository.GetObject(qry);
+                    if (dt!=null)
                     {
-                        var result = dt.Rows[0]["docchave"].ToString()!.Trim();
+                        var result = dt.Docchave!.Trim();
                         return result;
                     }
                     else
@@ -267,21 +195,17 @@ namespace SGRMA.BLL.Servico
 
         public DocDto GetDocByDocchave(string docchave)
         {
-            var doc = new DocDto();
             if (!string.IsNullOrEmpty(docchave))
             {
 
                 var qry = $"select * from docs where lTrim(rTrim(docchave))='{docchave.Trim()}'";
-                var docDt = _docRepository.GetDataTable(qry).Result;
-                doc.Codigo = Convert.ToDecimal(docDt.Rows[0]["codigo"]);
-                doc.Docchave = docDt.Rows[0]["docchave"].ToString()!.Trim();
-                doc.Descricao = docDt.Rows[0]["descricao"].ToString()!.Trim();
-                doc.Bi = Convert.ToBoolean(docDt.Rows[0]["bi"]);
+                var docDt = _docRepository.GetObject(qry).Result;
+                var doc = _mapper.Map<Doc, DocDto>(docDt);
                 return doc;
             }
             else
             {
-                return doc;
+                return null;
             }
         }
     }

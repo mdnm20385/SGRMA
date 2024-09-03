@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AutoMapper;
 using SGRMA.BLL.GetObject;
@@ -54,21 +52,31 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<List<RecenDto>> Lista(string nome, int tipo)
+        public async Task<List<RecenDto>> Lista(string nome, string cprm,string rol, int tipo)
         {
             try
             {
                 var qry = string.Empty;
+                var cond= string.Empty;
+                if (!string.IsNullOrEmpty(rol) && rol.Trim() == "Utilizador Normal".Trim() || rol.Trim() == "Chefe da Repartição".Trim())
+                {
+                    cond += $"and lTrim(rTrim(cprm))='{cprm.Trim()}'";
+                }
+
+                var dia = DateTime.Now;
+                var data = $" and convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dia:yyyy/MM/dd}')";
+
+
                 if (!string.IsNullOrEmpty(nome))
                 {
                     if (tipo == 1)
                     {
-                        qry = @$"select * from Recen where lTrim(rTrim(nome)) like '%{nome.Trim()}%' and nome<>'' and  tipo=1 
+                        qry = @$"select * from Recen where lTrim(rTrim(nome)) like '%{nome.Trim()}%' and nome<>'' and no=(select max(no) from Recen where nome like '%{nome.Trim()}%') {cond} and tipo=1 
                        order by qcdatahora";
                     }
                     else if (tipo == 0)
                     {
-                        qry = @$"select * from Recen where lTrim(rTrim(nome)) like '%{nome.Trim()}%' and nome<>'' and tipo=0 
+                        qry = @$"select * from Recen where lTrim(rTrim(nome)) like '%{nome.Trim()}%' and nome<>'' {cond} and tipo=0 
                        order by qcdatahora";
                     }
                 }
@@ -76,21 +84,17 @@ namespace SGRMA.BLL.Servico
                 {
                     if (tipo == 1)
                     {
-                        qry = @$"select * from Recen where nome<>'' and  tipo=1 
-                       order by qcdatahora";
+                        qry = @$"select * from Recen where nome<>'' {cond} {data}  and  tipo=1 order by qcdatahora";
                     }
                     else if (tipo == 0)
                     {
-                        qry = @$"select * from Recen where nome<>'' and tipo=0 
-                       order by qcdatahora";
+                        qry = @$"select * from Recen where nome<>'' {cond} {data} and tipo=0  order by qcdatahora";
                     }
                 }
-
-                //var recenList = await _recenRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationRecenDto(recenList);
-                var recenDt = await _recenRepository.GetDataTable(qry);
-                var result = await GetRecenDt(recenDt);
-                return result;
+                
+                var recenDt = await _recenRepository.GetObjectList(qry);
+                return !string.IsNullOrEmpty(nome) ? GetRecenDtoObjects(recenDt) : GetRecenObject(recenDt);
+                
             }
             catch
             {
@@ -98,59 +102,22 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private async Task<List<RecenDto>> GetRecenDt(DataTable recenDt)
+        
+
+        
+
+        private List<RecenDto> GetRecenObject(List<Recen> recen)
         {
-            var recenList = new List<RecenDto>();
-            foreach (var dr in recenDt.AsEnumerable())
+            var result= new List<RecenDto>();
+            foreach (var recenDt in recen.AsEnumerable())
             {
-                var recen = GetRecenDtDr(dr);
-                recenList.Add(recen);
+                var recenDto = GetRecen(recenDt);
+                result.Add(recenDto);
             }
-            return recenList;
+            return result;
         }
 
-        private RecenDto GetRecenDtDr(DataRow dr)
-        {
-            var recen = new RecenDto();
-            recen.No = !string.IsNullOrEmpty(dr["no"].ToString()) ? Convert.ToDecimal(dr["no"]) : 0;
-            recen.Recenchave = dr["Recenchave"].ToString()!.Trim();
-            recen.Nome = dr["nome"].ToString();
-            recen.Morada = dr["morada"].ToString();
-            recen.Codmprov = !string.IsNullOrEmpty(dr["codmprov"].ToString()) ? Convert.ToDecimal(dr["codmprov"]) : 0;
-            recen.Morprov = dr["morprov"].ToString();
-            recen.Codmdist = !string.IsNullOrEmpty(dr["codmdist"].ToString()) ? Convert.ToDecimal(dr["codmdist"]) : 0;
-            recen.Mordist = dr["mordist"].ToString();
-            recen.Codmpad = !string.IsNullOrEmpty(dr["codmpad"].ToString()) ? Convert.ToDecimal(dr["codmpad"]) : 0;
-            recen.Morpad = dr["morpad"].ToString();
-            recen.Morlocalidade = dr["morlocalidade"].ToString();
-            recen.Codnprov = !string.IsNullOrEmpty(dr["codnprov"].ToString()) ? Convert.ToDecimal(dr["codnprov"]) : 0;
-            recen.Nascprov = dr["nascprov"].ToString();
-            recen.Telef = dr["telef"].ToString();
-            recen.Nuit = dr["nuit"].ToString();
-            recen.Documento = dr["documento"].ToString();
-            recen.Numdoc = dr["numdoc"].ToString();
-            recen.Nivel = dr["nivel"].ToString();
-            recen.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
-            recen.Sexo = dr["sexo"].ToString();
-            recen.Datanasc = Convert.ToDateTime(dr["datanasc"]);
-            recen.Datanascimento = Convert.ToDateTime(recen.Datanasc).ToString("dd/MM/yyyy");
-            var anoNasc = recen.Datanasc.Year;
-            var anoActual = DateTime.Now.Year;
-            var idate = anoActual - anoNasc;
-            recen.Idade = idate.ToString();
-            recen.Cprm = dr["cprm"].ToString();
-            recen.Patente = dr["patente"].ToString();
-            recen.Funcao = dr["funcao"].ToString();
-            recen.Tipo = Convert.ToBoolean(dr["tipo"]);
-            recen.Militar = Convert.ToBoolean(dr["militar"]);
-            recen.Qcriou = dr["qcriou"].ToString();
-            recen.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            recen.Qalterou = dr["qalterou"].ToString();
-            recen.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-            recen.ActivarDesactivar = Convert.ToBoolean(dr["activarDesactivar"]);
-            return recen;
-        }
-
+      
         public async Task<List<RecenDto>> GetRecenceador(string prov, DateTime dataInicio, DateTime dataFim)
         {
             try
@@ -167,199 +134,18 @@ namespace SGRMA.BLL.Servico
                             order by nome";
 
 
-                var recenList = await _recenRepository.GetDataTable(qry);
-                var result = GetRecenceadorDt(recenList);
-                return await result;
+                var recen = await _recenRepository.GetObjectList(qry);
+                var result =  GetRecenDtoObjects(recen);
+                return result;
             }
             catch
             {
                 throw;
             }
         }
+        
 
-        private async Task<List<RecenDto>> GetRecenceadorDt(DataTable table)
-        {
-            var recenList = new List<RecenDto>();
-            var count = table.Rows.Count;
-            foreach (DataRow dr in table.Rows)
-            {
-                var recen = GetRecenceadorDtDr(dr);
-                recenList.Add(recen);
-            }
-
-            return recenList;
-        }
-
-        private RecenDto GetRecenceadorDtDr(DataRow dr)
-        {
-            var recenDto = new RecenDto();
-
-            recenDto.Recenchave = dr["Recenchave"].ToString();
-            recenDto.No = !string.IsNullOrEmpty(dr["no"].ToString()) ? Convert.ToDecimal(dr["no"]) : 0;
-            recenDto.Nome = dr["nome"].ToString();
-            recenDto.Morada = dr["morada"].ToString();
-
-            var provDto = _provService.GetProvDesc(dr["morprov"].ToString());
-            if (provDto != null)
-            {
-                recenDto.Codmprov = provDto.Codprov;
-                recenDto.Provchave = provDto.Provchave;
-                recenDto.Morprov = provDto.Descricao;
-            }
-            else
-            {
-                recenDto.Provchave = "";
-                recenDto.Morprov = "";
-                recenDto.Codmprov = 0;
-            }
-
-            var distritoDto = _distritoService.GetDistDesc(dr["mordist"].ToString());
-
-            if (distritoDto != null)
-            {
-                recenDto.Codmdist = distritoDto.Coddist;
-                recenDto.Distchave = distritoDto.Distchave;
-                recenDto.Mordist = distritoDto.Descricao;
-            }
-            else
-            {
-                recenDto.Codmdist = 0;
-                recenDto.Distchave = "";
-                recenDto.Mordist = "";
-            }
-
-            var padDto = _postoAdministrativoService.GetPadDesc(dr["morpad"].ToString());
-            if (padDto != null)
-            {
-                recenDto.Codmpad = padDto.Codpad;
-                recenDto.Padchave = padDto.Padchave;
-                recenDto.Morpad = padDto.Pad;
-            }
-
-
-            var localidDto = _localidService.GetLocalidDesc(dr["morlocalidade"].ToString());
-            if (localidDto != null)
-            {
-                recenDto.Localidchave = localidDto.Localidchave;
-                recenDto.Morlocalidade = localidDto.Descricao;
-            }
-            else
-            {
-                recenDto.Localidchave = "";
-                recenDto.Morlocalidade = "";
-            }
-
-
-
-            var nascprov = _provService.GetProvDesc(dr["nascprov"].ToString());
-            if (nascprov != null)
-            {
-                recenDto.Codnprov = nascprov.Codprov;
-                recenDto.Nascprov = nascprov.Descricao;
-                recenDto.Nascprovchave = nascprov.Provchave;
-            }
-            else
-            {
-                recenDto.Codnprov = 0;
-                recenDto.Morlocalidade = "";
-                recenDto.Nascprovchave = "";
-            }
-
-            recenDto.Telef = dr["telef"].ToString();
-            recenDto.Nuit = dr["nuit"].ToString();
-
-            if (!string.IsNullOrEmpty(dr["documento"].ToString()))
-            {
-                var docDto = _docService.GetDoc(dr["documento"].ToString());
-                if (docDto != null)
-                {
-                    recenDto.Documento = docDto.Descricao.Trim();
-                    recenDto.Docchave = docDto.Docchave.Trim();
-                    recenDto.Numdoc = dr["numdoc"].ToString();
-                }
-                else
-                {
-                    recenDto.Documento = "";
-                    recenDto.Docchave = "";
-                }
-            }
-
-
-
-
-            var niveldto = _nivelService.GetNivel(dr["nivel"].ToString());
-            if (niveldto != null)
-            {
-                recenDto.Codnivel = niveldto.Codnivel;
-                recenDto.Nivelchave = niveldto.Nivelchave;
-                recenDto.Nivel = niveldto.Descricao;
-            }
-            else
-            {
-                recenDto.Codnivel = 0;
-                recenDto.Nivelchave = "";
-                recenDto.Nivel = "";
-            }
-
-
-
-
-
-            recenDto.Sexo = dr["sexo"].ToString();
-            recenDto.Datanasc = Convert.ToDateTime(dr["datanasc"]);
-            recenDto.Datanascimento = Convert.ToDateTime(dr["datanasc"]).ToString("dd/MM/yyyy");
-            var anoNasc = recenDto.Datanasc.Year;
-            var anoActual = DateTime.Now.Year;
-            var idate = anoActual - anoNasc;
-            recenDto.Idade = idate.ToString();
-
-
-            var cprm = _provService.GetProvDesc(dr["cprm"].ToString());
-            if (cprm != null)
-            {
-                recenDto.ProvchaveCprm = cprm.Provchave;
-                recenDto.Cprm = cprm.Descricao;
-            }
-
-            var patente = _auxiliarService.GetAuxiliarDesc(dr["patente"].ToString());
-            if (patente != null)
-            {
-                recenDto.Patentechave = patente.Auxiliarchave;
-                recenDto.Patente = patente.Descricao;
-            }
-
-            if (!string.IsNullOrEmpty(dr["funcao"].ToString()))
-            {
-                var funcao = _sitService.GetSitDesc(dr["funcao"].ToString());
-                if (funcao != null)
-                {
-                    recenDto.Funcaochave = funcao.Sitchave;
-                    recenDto.Funcao = funcao.Descricao;
-                }
-            }
-
-            recenDto.Tipo = Convert.ToBoolean(dr["tipo"].ToString());
-            recenDto.Militar = Convert.ToBoolean(dr["militar"].ToString());
-            recenDto.Qcriou = dr["qcriou"].ToString();
-            recenDto.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"].ToString());
-            recenDto.Qalterou = dr["qalterou"].ToString();
-            recenDto.Qadatahora = Convert.ToDateTime(dr["qadatahora"].ToString());
-            recenDto.ActivarDesactivar = Convert.ToBoolean(dr["activarDesactivar"]);
-            recenDto.Contrato = GetContrato(dr["recenchave"].ToString()).Result;
-            return recenDto;
-        }
-
-
-        private async Task<PaginationResponse<List<RecenDto>>> ConvertToPaginationRecenDto(DAL.Repository.PaginationResponse<List<Recen>> recen)
-        {
-            var data = GetConvertToRecenDto(recen.Data);
-
-            var result = new PaginationResponse<List<RecenDto>>(recen.TotalCount, data, recen.CurrentPageNumber, recen.PageSize);
-
-            return result;
-        }
-
-        private List<RecenDto> GetConvertToRecenDto(List<Recen> recenData)
+        private List<RecenDto> GetRecenDtoObjects(List<Recen> recenData)
         {
             var listRecens = new List<RecenDto>();
             foreach (var listRecen in recenData)
@@ -377,7 +163,6 @@ namespace SGRMA.BLL.Servico
             recenDto.No = recen.No;
             recenDto.Nome = recen.Nome;
             recenDto.Morada = recen.Morada;
-
             var provDto = _provService.GetProvDesc(recen.Morprov);
             if (provDto != null)
             {
@@ -391,7 +176,7 @@ namespace SGRMA.BLL.Servico
                 recenDto.Morprov = "";
                 recenDto.Codmprov = 0;
             }
-
+            
             var distritoDto = _distritoService.GetDistDesc(recen.Mordist);
 
             if (distritoDto != null)
@@ -462,10 +247,7 @@ namespace SGRMA.BLL.Servico
                     recenDto.Docchave = "";
                 }
             }
-
-
-
-
+            
             var niveldto = _nivelService.GetNivel(recen.Nivel);
             if (niveldto != null)
             {
@@ -479,11 +261,7 @@ namespace SGRMA.BLL.Servico
                 recenDto.Nivelchave = "";
                 recenDto.Nivel = "";
             }
-
-
-
-
-
+            
             recenDto.Sexo = recen.Sexo;
             recenDto.Datanasc = recen.Datanasc;
             recenDto.Datanascimento = Convert.ToDateTime(recen.Datanasc).ToString("dd/MM/yyyy");
@@ -491,8 +269,8 @@ namespace SGRMA.BLL.Servico
             var anoActual = DateTime.Now.Year;
             var idate = anoActual - anoNasc;
             recenDto.Idade = idate.ToString();
-
-
+            
+            
             var cprm = _provService.GetProvDesc(recen.Cprm);
             if (cprm != null)
             {
@@ -500,7 +278,7 @@ namespace SGRMA.BLL.Servico
                 recenDto.Cprm = cprm.Descricao;
             }
 
-            var patente = _auxiliarService.GetAuxiliarDesc(recen.Patente);
+            var patente = _auxiliarService.GetAuxiliarByDesc(recen.Patente).Result;
             if (patente != null)
             {
                 recenDto.Patentechave = patente.Auxiliarchave;
@@ -531,21 +309,8 @@ namespace SGRMA.BLL.Servico
         private async Task<List<ContratoDto>> GetContrato(string recenchave)
         {
             var qry = $"select * from contrato where lTrim(rTrim(Recenchave))='{recenchave.Trim()}'";
-            var contratoDt = await _recenRepository.GetDataTable(qry);
-            List<ContratoDto> contratoDtoList = new List<ContratoDto>();
-            foreach (DataRow item in contratoDt.Rows)
-            {
-                var contrato = new ContratoDto();
-                contrato.Contractochave = item["contractochave"].ToString();
-                contrato.Nomecontrato = item["nomecontrato"].ToString();
-                contrato.LocalRealizacao = item["localRealizacao"].ToString();
-                contrato.DataAssinatura = Convert.ToDateTime(item["dataAssinatura"]);
-                contrato.Recenchave = item["Recenchave"].ToString();
-
-                contratoDtoList.Add(contrato);
-
-            }
-
+            var contratoDt = await _contratoRepository.GetObjectList(qry);
+            var contratoDtoList = _mapper.Map<List<Contrato>, List<ContratoDto>>(contratoDt);
             return contratoDtoList;
         }
 
@@ -895,40 +660,17 @@ namespace SGRMA.BLL.Servico
 
                     if (opcao == 1)
                     {
-                        //Inserir Mancebo
-                        qry = $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
-
+                        qry = $"select DISTINCT r.Recenchave,nome,cprm from Recen r join contrato c on r.Recenchave=c.Recenchave where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} or YEAR(dataAssinatura) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
                     }
                     else if (opcao == 2)
                     {
-                        //Actualizar Mancebo
-
-                        if (!string.IsNullOrEmpty(recenNome))
-                        {
-                            qry = $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and tipo=1";
-                        }
-                        else
-                        {
-                            qry = $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
-                        }
-
+                        qry = !string.IsNullOrEmpty(recenNome) ? $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and tipo=1" : $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
                     }
+                    
 
-
-
-
-
-                    var dt = await _recenRepository.GetDataTable(qry);
-
-
-                    foreach (DataRow dr in dt.Rows)
-                    {
-                        var recenDto = new RecenDto();
-                        recenDto.Recenchave = dr["recenchave"].ToString();
-                        recenDto.Nome = dr["nome"].ToString();
-                        recenList.Add(recenDto);
-                    }
-
+                    var dt = await _recenRepository.GetObjectList(qry);
+                    recenList = _mapper.Map<List<Recen>, List<RecenDto>>(dt);
+                    recenList = recenList.Where(x => x.Cprm!.Trim().Equals(cprm.Trim())).ToList();
                     return recenList;
                 }
                 else
@@ -944,23 +686,16 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<string> GetRecenseadorByNome(string nome)
+        public async Task<string> GetRecenseadorByNome(string nome,string tipo)
         {
             try
             {
-                if (!string.IsNullOrEmpty(nome))
+                if (!string.IsNullOrEmpty(nome) && !string.IsNullOrEmpty(tipo))
                 {
-                    var qry = $"select * from recen where lTrim(rTrim(nome)) ='{nome.Trim()}' and tipo=1";
-                    var dt = await _recenRepository.GetDataTable(qry);
-                    if (dt.Rows.Count > 0)
-                    {
-                        var result = dt.Rows[0]["Recenchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var nomequotes =await _recenRepository.CheckSingleQuote(nome);
+                    var qry = $"select * from recen where lower(lTrim(rTrim(nome))) ='{nomequotes.ToLower().Trim()}' and tipo={tipo}";
+                    var recen = await _recenRepository.GetObject(qry);
+                    return recen!=null ? recen.Recenchave.Trim() : "";
                 }
                 else
                 {
@@ -975,59 +710,21 @@ namespace SGRMA.BLL.Servico
 
         }
 
-
-
+        
         public async Task<List<RecenDto>> GetNomeContralador(string prov, string cond)
         {
             try
             {
-                var recenList = new List<RecenDto>();
                 if (!string.IsNullOrEmpty(prov))
                 {
                     var qry = $"select * from recen where lTrim(rTrim(cprm)) ='{prov.Trim()}' and tipo=0 " + cond;
-                    var recenDt = await _recenRepository.GetDataTable(qry);
-                    foreach (DataRow dr in recenDt.Rows)
-                    {
-                        var recen = new RecenDto();
-                        recen.Recenchave = dr["recenchave"].ToString()!.Trim();
-                        recen.No = Convert.ToDecimal(dr["no"]);
-                        recen.Nome = dr["nome"].ToString();
-                        recen.Morada = dr["morada"].ToString();
-                        recen.Codmprov = Convert.ToDecimal(dr["codmprov"]);
-                        recen.Morprov = dr["morprov"].ToString();
-                        recen.Codmdist = Convert.ToDecimal(dr["codmdist"]);
-                        recen.Mordist = dr["mordist"].ToString();
-                        recen.Codmpad = Convert.ToDecimal(dr["codmpad"]);
-                        recen.Morpad = dr["morpad"].ToString();
-                        recen.Morlocalidade = dr["morlocalidade"].ToString();
-                        recen.Codnprov = Convert.ToDecimal(dr["codnprov"]);
-                        recen.Nascprov = dr["nascprov"].ToString();
-                        recen.Telef = dr["telef"].ToString();
-                        recen.Nuit = dr["nuit"].ToString();
-                        recen.Documento = dr["documento"].ToString();
-                        recen.Numdoc = dr["numdoc"].ToString();
-                        recen.Nivel = dr["nivel"].ToString();
-                        recen.Codnivel = Convert.ToDecimal(dr["codnivel"]);
-                        recen.Sexo = dr["sexo"].ToString();
-                        recen.Datanasc = Convert.ToDateTime(dr["datanasc"]);
-                        recen.Cprm = dr["cprm"].ToString();
-                        recen.Patente = dr["patente"].ToString();
-                        recen.Funcao = dr["funcao"].ToString();
-                        recen.Tipo = Convert.ToBoolean(dr["tipo"]);
-                        recen.Militar = Convert.ToBoolean(dr["militar"]);
-                        recen.Qcriou = dr["qcriou"].ToString();
-                        recen.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-                        recen.Qalterou = dr["qalterou"].ToString();
-                        recen.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-                        recen.ActivarDesactivar = Convert.ToBoolean(dr["activarDesactivar"]);
-                        recenList.Add(recen);
-                    }
-
+                    var recenDt = await _recenRepository.GetObjectList(qry);
+                    var recenList = _mapper.Map<List<Recen>, List<RecenDto>>(recenDt);
                     return recenList;
                 }
                 else
                 {
-                    return recenList;
+                    return null;
                 }
 
             }
@@ -1041,9 +738,10 @@ namespace SGRMA.BLL.Servico
         {
             if (!string.IsNullOrEmpty(nome))
             {
-                var qry = $"select cprm from recen where lTrim(rTrim(nome)) ='{nome.Trim()}'";
-                var recenDt = await _recenRepository.GetDataTable(qry);
-                return recenDt.Rows.Count > 0 ? recenDt.Rows[0][0].ToString() : "";
+                var nomequotes = await _recenRepository.CheckSingleQuote(nome);
+                var qry = $"select cprm from recen where lower(lTrim(rTrim(nome))) ='{nomequotes.ToLower().Trim()}'";
+                var recen = await _recenRepository.GetObject(qry);
+                return recen != null ? recen.Cprm.Trim() : "";
             }
             else
             {
@@ -1078,8 +776,8 @@ namespace SGRMA.BLL.Servico
             if (!string.IsNullOrEmpty(recenchave))
             {
                 var qry = $"select nome from recen where lTrim(rTrim(recenchave)) ='{recenchave.Trim()}'";
-                var recenDt = await _recenRepository.GetDataTable(qry);
-                return recenDt.Rows.Count > 0 ? recenDt.Rows[0][0].ToString() : "";
+                var recenDt = await _recenRepository.GetObject(qry);
+                return recenDt!=null ? recenDt.Nome.Trim() : "";
             }
             else
             {

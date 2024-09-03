@@ -274,16 +274,8 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(nivel))
                 {
                     var qry = $"select * from nivel where lTrim(rTrim(descricao)) ='{nivel.Trim()}'";
-                    var dt = await _nivelRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["nivelchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var dt = await _nivelRepository.GetObject(qry);
+                    return dt != null ? dt.Nivelchave!.Trim() : "";
                 }
                 else
                 {
@@ -319,5 +311,6 @@ namespace SGRMA.BLL.Servico
                 return nivel;
             }
         }
+        
     }
 }

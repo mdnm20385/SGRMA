@@ -66,7 +66,7 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpPut]
         [Route("Editar")]
-        public async Task<IActionResult> Editar([FromBody] MenuDto menu)
+        public async Task<IActionResult> Editar([FromBody] ImenuDto menu)
         {
             var rsp = new Response<bool>();
             try

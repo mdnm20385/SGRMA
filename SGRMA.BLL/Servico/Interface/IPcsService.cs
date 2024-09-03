@@ -8,7 +8,7 @@ namespace SGRMA.BLL.Servico.Interface
     public interface IPcsService
     {
         Task<List<PicDto>> Lista();
-        Task<PaginationResponse<List<PcsManceboDto>>> GetPics(string nimNome, int currentNumber, int pagesize);
+        Task<List<PcsManceboDto>> GetPics(string nimNome, string login, string rol,bool visualizar);
         Task<PicDto> Criar(PicDto modelo);
         Task<bool> Editar(PicDto modelo);
         Task<bool> Eliminar(string id);

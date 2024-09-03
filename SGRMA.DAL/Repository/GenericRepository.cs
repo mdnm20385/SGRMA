@@ -13,7 +13,6 @@ using SGRMA.DAL.DbContext;
 using SGRMA.DAL.Enum;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.Model;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace SGRMA.DAL.Repository
 {
@@ -48,8 +47,8 @@ namespace SGRMA.DAL.Repository
         {
             try
             {
-                _dbContext.Set<TModelo>().Add(modelo);
-                await _dbContext.SaveChangesAsync();
+               var teste= _dbContext.Set<TModelo>().Add(modelo);
+               await _dbContext.SaveChangesAsync();
                 return modelo;
             }
             catch (Exception e)
@@ -65,7 +64,7 @@ namespace SGRMA.DAL.Repository
                 await _dbContext.SaveChangesAsync();
                 return true;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 throw;
             }
@@ -116,10 +115,48 @@ namespace SGRMA.DAL.Repository
             }
         }
 
+        public async Task<List<TModelo>> GetObjectList(string qry)
+        {
+
+            //using (var conn = new SqlConnection(_dbContext.Database.GetDbConnection().ConnectionString))
+            //{
+            //    conn.Open();
+            //    var reader = conn.QueryMultiple(qry, commandTimeout: 20000);
+
+            //    List<TModelo> mancebos = reader.Read<TModelo>().ToList();
+            //    var result = new List<TModelo>(mancebos);
+            //    conn.Close();
+            //    return result;
+            //}
+
+            await _sqlCon.OpenAsync();
+            var reader = _sqlCon.QueryMultiple(qry, commandTimeout: 20000);
+            var modeloList = reader.Read<TModelo>().ToList();
+            var result = new List<TModelo>(modeloList);
+            await _sqlCon.CloseAsync();
+            return result;
+        }
+
+        public async Task<TModelo> GetObject(string qry)
+        {
+            //using (var conn = new SqlConnection(_dbContext.Database.GetDbConnection().ConnectionString))
+            //{
+            //    conn.Open();
+            //    var reader = await conn.QueryFirstOrDefaultAsync<TModelo>(qry, commandTimeout: 20000);
+            //    var result = reader;
+            //    conn.Close();
+            //    return result;
+            //}
+
+            await _sqlCon.OpenAsync();
+            var reader = await _sqlCon.QueryFirstOrDefaultAsync<TModelo>(qry, commandTimeout: 20000);
+            await _sqlCon.CloseAsync();
+            return reader;
+        }
+
         public async Task<int> Maxiomo(string tabela, string campo, string condicao)
         {
-            var sql = string.Empty;
-            var number = 0;
+            string sql;
             try
             {
                 if (string.IsNullOrEmpty(condicao))
@@ -134,7 +171,7 @@ namespace SGRMA.DAL.Repository
                 _sqlCon.Open();
                 var sqlComando = new SqlCommand(sql, _sqlCon);
                 var result = await GetReturnTable(sqlComando);
-                number = Convert.ToInt32(result.Rows[0][0]);
+                var number = Convert.ToInt32(result.Rows[0][0]);
                 _sqlCon.Close();
                 return number;
             }
@@ -240,7 +277,7 @@ namespace SGRMA.DAL.Repository
 
             string tipoUtilizador = TipoUtilizador.Normal.ToString();
             ApplicationUser newUser = await GetUserByUsernameAsync(model.Login);
-            await AddUserToRoleAsync(newUser, tipoUtilizador);
+            //await AddUserToRoleAsync(newUser, tipoUtilizador);
             return newUser;
         }
 
@@ -262,6 +299,29 @@ namespace SGRMA.DAL.Repository
         {
             var db=  this._dbContext.Database;
             return db;
+        }
+
+        public async Task<string> CheckSingleQuote(string stringNome)
+        {
+
+            var result = string.Empty;
+            if (stringNome.Contains("'"))
+            {
+                int quoteIndex = stringNome.IndexOf("'");
+                if (quoteIndex >= 0)
+                {
+                    var leftFragment = stringNome.Substring(0, quoteIndex);
+                    var rightFragment = stringNome.Substring(quoteIndex + 1);
+                    result = leftFragment + "''" + rightFragment;
+                }
+                return result;
+            }
+            else
+            {
+                result = stringNome;
+                return stringNome;
+            }
+
         }
     }
 }

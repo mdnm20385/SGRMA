@@ -13,8 +13,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Eliminar(string id);
         Task<List<AuxiliarDto>> GetAuxiliarByTables(int tabela);
         Task<int> GetMaxCodigo(int tabela);
-        AuxiliarDto GetAuxiliarDesc(string descricao);
-        Task<string> GetAuxiliarChaveByDesc(string opcao);
+        Task<AuxiliarDto> GetAuxiliarByDesc(string descricao);
         Task<string> GetAuxiliarDescByChave(string auxiliarchave);
     }
 }

@@ -228,16 +228,8 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(unid))
                 {
                     var qry = $"select * from unidade where lTrim(rTrim(descricao)) ='{unid.Trim()}'";
-                    var dt = await _unidadeRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["unidchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var unidade = await _unidadeRepository.GetObject(qry);
+                    return unidade!=null ? unidade.Unidchave : "";
                 }
                 else
                 {

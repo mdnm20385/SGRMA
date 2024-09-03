@@ -45,24 +45,14 @@ namespace SGRMA.Api.Controllers
         [HttpGet]
         [Route("ControloUser")]
         public async Task<IActionResult> Lista(string prov, string user, string controlo, bool drm, string dataInicio,
-            string dataFim)
+            string dataFim, bool intervaloAnos)
         {
             
             var rsp = new Response<List<ControloDto>>();
             try
             {
-                if (!string.IsNullOrEmpty(prov) && !string.IsNullOrEmpty(user) && !string.IsNullOrEmpty(controlo) && dataInicio!= "Invalid date" && dataFim!= "Invalid date")
-                {
-                    rsp.Status = true;
-                    rsp.Value = await _controloService.Lista(prov, user, controlo, drm, dataInicio, dataFim);
-                    
-                }
-                else
-                {
-                    rsp= null;
-                }
-
-
+                rsp.Status = true;
+                rsp.Value = await _controloService.Lista(prov, user, controlo, drm, dataInicio, dataFim, intervaloAnos);
             }
             catch (Exception ex)
             {

@@ -14,7 +14,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<ManceboDto> Criar(ManceboDto modelo);
         Task<bool> Editar(ManceboDto modelo);
         Task<bool> Eliminar(string id);
-        Task<PaginationResponse<List<ManceboDto>>> GetMancebos(string nimNome, int currentNumber, int pagesize);
+        Task<List<ManceboDto>> GetMancebos(string nimNome, string login, string rol);
         Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao, DateTime dataInicio, DateTime dataFim);
 
         Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim);
@@ -56,5 +56,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<List<ManceboPcs>>> EstatisticaIncorporacaoPorEspecialidade(string cprm, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos);
         Task<List<List<ManceboPcs>>> RelatorioListaMancebosInaptos(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos);
         Task<List<ProvinciaDto>> GetMapaGraficos(string situacao, string tipoGraf, string dataInicio, string dataFim);
+        Task<List<ManceboDto>> GetDesmobilizados(string prov, string dist, string postoadmin, string localid, string orgao, string unidadeOrgao, string dataDesmInicio, string dataDesmFim, bool intervaloAnos);
     }
 }

@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using SGRMA.Api.Reports.DevReport.ConvocacaoPCS;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
@@ -86,14 +85,14 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("EditalPcsPorDistrito")]
-        public async Task<IActionResult> EditalPcsPorDistritos(string prov,string dist, string postoadmin, string localid, string sexo, string dataApresInicio, string dataApresFim, bool intervaloAnos)
+        public async Task<IActionResult> EditalPcsPorDistritos(string prov, string dist, string postoadmin, string localid, string sexo, string dataApresInicio, string dataApresFim, bool intervaloAnos)
         {
             var rsp = new Response<List<List<ManceboPcs>>>();
             try
             {
 
                 rsp.Status = true;
-                rsp.Value = await _manceboService.EditalPcsPorDistrito(prov,dist,postoadmin,localid,sexo,dataApresInicio,dataApresFim,intervaloAnos);
+                rsp.Value = await _manceboService.EditalPcsPorDistrito(prov, dist, postoadmin, localid, sexo, dataApresInicio, dataApresFim, intervaloAnos);
             }
             catch (Exception ex)
             {
@@ -148,13 +147,13 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("EditalIncorporacaoPorDistrito")]
-        public async Task<IActionResult> EditalIncorporacaoPorDistritos(string cprm,string dist,string postoadmin,string localid, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos,string turno,string nivelAcademico,string destino)
+        public async Task<IActionResult> EditalIncorporacaoPorDistritos(string cprm, string dist, string postoadmin, string localid, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos, string turno, string nivelAcademico, string destino)
         {
             var rsp = new Response<List<List<ManceboPcs>>>();
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _manceboService.EditalIncorporacaoPorDistritos(cprm,dist,postoadmin,localid,sexo,dataIncorpInicio,dataIncorpFim,intervaloAnos,turno,nivelAcademico,destino);
+                rsp.Value = await _manceboService.EditalIncorporacaoPorDistritos(cprm, dist, postoadmin, localid, sexo, dataIncorpInicio, dataIncorpFim, intervaloAnos, turno, nivelAcademico, destino);
             }
             catch (Exception ex)
             {
@@ -188,7 +187,7 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("EstatisticaIncorporacaoPorEspecialidade")]
-        public async Task<IActionResult> EstatisticaIncorporacaoPorEspecialidades(string cprm,string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos)
+        public async Task<IActionResult> EstatisticaIncorporacaoPorEspecialidades(string cprm, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos)
         {
             var rsp = new Response<List<List<ManceboPcs>>>();
             try
@@ -208,7 +207,7 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("RelatorioListaMancebosInapto")]
-        public async Task<IActionResult> RelatorioListaMancebosInaptos(string cprm,string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos)
+        public async Task<IActionResult> RelatorioListaMancebosInaptos(string cprm, string sexo, string dataIncorpInicio, string dataIncorpFim, bool intervaloAnos)
         {
             var rsp = new Response<List<List<ManceboPcs>>>();
             try
@@ -248,12 +247,12 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetMancs")]
-        public async Task<IActionResult> GetManc(string nimNome, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetManc(string nimNome, string login, string rol)
         {
-            BLL.Servico.PaginationResponse<List<ManceboDto>> rsp = null;
+            var rsp = new Response<List<ManceboDto>>();
             try
             {
-                rsp = await _manceboService.GetMancebos(nimNome, currentNumber, pagesize);
+                rsp.Value = await _manceboService.GetMancebos(nimNome, login, rol);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -272,7 +271,7 @@ namespace SGRMA.Api.Controllers
             Response<List<ManceboDto>> rsp = new Response<List<ManceboDto>>();
             try
             {
-                rsp.Value= await _manceboService.GetRecrutaIncoporados(nimNome);
+                rsp.Value = await _manceboService.GetRecrutaIncoporados(nimNome);
                 rsp.Status = true;
 
             }
@@ -281,7 +280,7 @@ namespace SGRMA.Api.Controllers
                 rsp!.Status = false;
                 rsp.Msg = ex.Message;
             }
-            return Ok(rsp); 
+            return Ok(rsp);
         }
 
 
@@ -328,14 +327,14 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetControlarFirmPcsIntroduzida")]
-        public async Task<IActionResult> GetControlarFirmPcsIntroduzidas(string prov, string dist, string pad,string localid,string situacao,
+        public async Task<IActionResult> GetControlarFirmPcsIntroduzidas(string prov, string dist, string pad, string localid, string situacao,
             DateTime dataInicio, DateTime dataFim)
         {
-            
+
             var rsp = new Response<List<ManceboDto>>();
             try
             {
-                if (!string.IsNullOrEmpty(situacao) && situacao.Trim() != "undefined".Trim() )
+                if (!string.IsNullOrEmpty(situacao) && situacao.Trim() != "undefined".Trim())
                 {
                     rsp.Status = true;
                     rsp.Value = await _manceboService.ControlarFirmPcsIntroduzida(prov, dist, pad, localid, situacao, dataInicio, dataFim);
@@ -350,27 +349,19 @@ namespace SGRMA.Api.Controllers
                 rsp!.Status = false;
                 rsp.Msg = ex.Message;
             }
-            return Ok(rsp); 
+            return Ok(rsp);
         }
         [Authorize]
         [HttpGet]
         [Route("GetMarcarCompilidoRefratario")]
-        public async Task<IActionResult> GetMarcarCompilidoRefratario(string prov,string tipoSituacao, DateTime dataInicio, DateTime dataFim)
+        public async Task<IActionResult> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim)
         {
             var rsp = new Response<List<ManceboDto>>();
             try
             {
+                rsp.Value = await _manceboService.GetMarcarCompilidoRefratario(prov, tipoSituacao, dataInicio, dataFim);
+                rsp.Status = true;
 
-                if (!string.IsNullOrEmpty(prov) && prov.Trim() != "undefined".Trim() && !string.IsNullOrEmpty(tipoSituacao) && tipoSituacao.Trim() != "undefined".Trim())
-                {
-                    rsp.Value = await _manceboService.GetMarcarCompilidoRefratario(prov, tipoSituacao, dataInicio, dataFim);
-                    rsp.Status = true;
-                }
-                else
-                {
-                    return null;
-                }
-               
             }
             catch (Exception ex)
             {
@@ -422,6 +413,25 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        [Authorize]
+        [HttpGet]
+        [Route("GetDesmobilizado")]
+        public async Task<IActionResult> GetDesmobilizados(string prov, string dist, string postoadmin, string localid, string orgao, string unidadeOrgao, string dataDesmInicio, string dataDesmFim, bool intervaloAnos)
+        {
+            var rsp = new Response<List<ManceboDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _manceboService.GetDesmobilizados(prov,dist,postoadmin,localid,orgao,unidadeOrgao,dataDesmInicio,dataDesmFim,intervaloAnos);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
 
         [Authorize]
         [HttpPost]
@@ -626,7 +636,7 @@ namespace SGRMA.Api.Controllers
             mancConvocacao.Sexo = sexo;
             mancConvocacao.AmbosSexos = ambosSexos;
             mancConvocacao.DataNascInicio = dataNascInicio;
-            mancConvocacao.DataNascFim = dataNascFim; 
+            mancConvocacao.DataNascFim = dataNascFim;
             mancConvocacao.IntervaloAnos = intervaloAnos;
             mancConvocacao.NivelAcademico = nivelAcademico;
             mancConvocacao.Curso = curso;
@@ -646,18 +656,18 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
 
         }
-        
+
 
         [Authorize]
         [HttpPost]
         [Route("ConvocarManceboPcs")]
-        public async Task<IActionResult> ConvocarManceboPcss(string prprov, string prdist, string prpadm, string prlocalid,string tipoconvocacao, DateTime dataApresentacao,string especialidade,string sessao, [FromBody] List<ManceboDto> mancebolist)
+        public async Task<IActionResult> ConvocarManceboPcss(string prprov, string prdist, string prpadm, string prlocalid, string tipoconvocacao, DateTime dataApresentacao, string especialidade, string sessao, [FromBody] List<ManceboDto> mancebolist)
         {
             var rsp = new Response<string>();
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _manceboService.ConvocarManceboPcs( prprov, prdist,prpadm,prlocalid, tipoconvocacao, dataApresentacao, especialidade, sessao, mancebolist);
+                rsp.Value = await _manceboService.ConvocarManceboPcs(prprov, prdist, prpadm, prlocalid, tipoconvocacao, dataApresentacao, especialidade, sessao, mancebolist);
             }
             catch (Exception ex)
             {
@@ -711,13 +721,13 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetConvocacaoManceboIncorporacao")]
-        public async Task<IActionResult> GetConvocacaoManceboIncorporacaos(string prprov,string prdist,string prpadm, string prlocalid, string dataNascInicio, string dataNascFim,bool intervaloAnos,string nivelAcademico,string especialidade,string dataRealizPcsInicio, string dataRealizPcsFim,bool intervaloData)
+        public async Task<IActionResult> GetConvocacaoManceboIncorporacaos(string prprov, string prdist, string prpadm, string prlocalid, string dataNascInicio, string dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, string dataRealizPcsInicio, string dataRealizPcsFim, bool intervaloData)
         {
             var rsp = new Response<List<ConvocacaoIncorpDto>>();
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _manceboService.GetConvocacaoManceboIncorporacao(prprov,prdist,prpadm,prlocalid,dataNascInicio,dataNascFim,intervaloAnos,nivelAcademico,especialidade,dataRealizPcsInicio,dataRealizPcsFim,intervaloData);
+                rsp.Value = await _manceboService.GetConvocacaoManceboIncorporacao(prprov, prdist, prpadm, prlocalid, dataNascInicio, dataNascFim, intervaloAnos, nivelAcademico, especialidade, dataRealizPcsInicio, dataRealizPcsFim, intervaloData);
             }
             catch (Exception ex)
             {
@@ -751,7 +761,7 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpPost]
         [Route("ConvocacaoIncorporacaoMancebo")]
-        public async Task<IActionResult> ConvocacaoIncorporacaoMancebos(string especialidade, string destino, string cib, string turno,string sessao, [FromBody] List<PicDto> picList)
+        public async Task<IActionResult> ConvocacaoIncorporacaoMancebos(string especialidade, string destino, string cib, string turno, string sessao, [FromBody] List<PicDto> picList)
         {
             var rsp = new Response<string>();
             try
@@ -853,7 +863,7 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetManceboOcorrencia")]
-        public async Task<IActionResult> GetManceboOcorrencias(string tipoocorrencia,string dataOcorrencia)
+        public async Task<IActionResult> GetManceboOcorrencias(string tipoocorrencia, string dataOcorrencia)
         {
             var rsp = new Response<List<ManceboDto>>();
             try
@@ -922,7 +932,7 @@ namespace SGRMA.Api.Controllers
             mancConvocacao.NivelAcademico = nivelAcademico;
             mancConvocacao.Curso = curso;
 
-           
+
             var rsp = new Response<List<ManceboDto>>();
             try
             {
@@ -981,7 +991,7 @@ namespace SGRMA.Api.Controllers
 
 
 
-        
+
         [Authorize]
         [HttpGet]
         [Route("GetMapaGrafico")]

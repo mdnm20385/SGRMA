@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -40,9 +39,8 @@ namespace SGRMA.BLL.Servico
         public async Task<List<LocalidDto>> Lista(string padchave)
         {
             var qry = $"select * from localid where lTrim(rTrim(padchave)) ='{padchave.Trim()}'";
-            var controlo = await _localidRepository.GetDataTable(qry);
-            var localidDto = new LocalidDto();
-            var localidList = GetObjectInstance.ConvertDataTable(controlo, localidDto);
+            var localid = await _localidRepository.GetObjectList(qry);
+            var localidList = _mapper.Map<List<Localid>, List<LocalidDto>>(localid);
             return localidList;
         }
 
@@ -51,10 +49,8 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from localid where lTrim(rTrim(padchave)) ='{padchave.Trim()}'";
-                var dt = await _localidRepository.GetDataTable(qry);
-                var localid = new LocalidDto();
-                var localidList = GetObjectInstance.ConvertDataTable(dt, localid);
-
+                var localid = await _localidRepository.GetObjectList(qry);
+                var localidList = _mapper.Map<List<Localid>, List<LocalidDto>>(localid);
                 return localidList;
             }
             catch (Exception ex)
@@ -151,20 +147,16 @@ namespace SGRMA.BLL.Servico
 
         public LocalidDto GetLocalidDesc(string descricao)
         {
-            var localidDto = new LocalidDto();
             if (!string.IsNullOrEmpty(descricao))
             {
                 var qry = $"select * from localid where lTrim(rTrim(descricao))='{descricao.Trim()}'";
-                var localidDt = _localidRepository.GetDataTable(qry).Result;
-                localidDto.Codlocalid=Convert.ToDecimal(localidDt.Rows[0]["codlocalid"]);
-                localidDto.Localidchave = localidDt.Rows[0]["localidchave"].ToString()?.Trim();
-                localidDto.Descricao = localidDt.Rows[0]["descricao"].ToString()?.Trim();
-
+                var localid = _localidRepository.GetObject(qry).Result;
+                var localidDto = _mapper.Map<Localid, LocalidDto>(localid);
                 return localidDto;
             }
             else
             {
-                return localidDto;
+                return null;
             }
         }
         
@@ -172,32 +164,18 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                List<LocalidDto> localidList = new List<LocalidDto>();
-
                 if (!string.IsNullOrEmpty(pad))
                 {
                     var localid = await _postoAdministrativoService.GetPadchaveByPad(pad);
 
                     var qry = $"select * from localid where lTrim(rTrim(padchave)) ='{localid.Trim()}'";
-                    var dt = await _localidRepository.GetDataTable(qry);
-
-                    foreach (DataRow dr in dt.Rows)
-                    {
-                        var localidade = new LocalidDto
-                        {
-                            Codlocalid = Convert.ToDecimal(dr["codlocalid"]),
-                            Localidchave = dr["localidchave"].ToString(),
-                            Descricao = dr["descricao"].ToString(),
-                            Padchave = dr["padchave"].ToString(),
-                            Codpad = Convert.ToDecimal(dr["codpad"])
-                        };
-                        localidList.Add(localidade);
-                    }
+                    var dt = await _localidRepository.GetObjectList(qry);
+                    var localidList = _mapper.Map<List<Localid>, List<LocalidDto>>(dt);
                     return localidList;
                 }
                 else
                 {
-                    return localidList;
+                    return null;
                 }
             }
             catch (Exception ex)
@@ -213,16 +191,8 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(localid))
                 {
                     var qry = $"select * from localid where lTrim(rTrim(descricao)) ='{localid.Trim()}'";
-                    var dt = await _localidRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["localidchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var dt = await _localidRepository.GetObject(qry);
+                    return dt!=null ? dt.Localidchave!.Trim() : "";
                 }
                 else
                 {
@@ -237,22 +207,16 @@ namespace SGRMA.BLL.Servico
         
         public LocalidDto GetLocalidByChave(string localidchave)
         {
-            var localidDto = new LocalidDto();
             if (!string.IsNullOrEmpty(localidchave))
             {
                 var qry = $"select * from localid where lTrim(rTrim(localidchave))='{localidchave.Trim()}'";
-                var localidDt = _localidRepository.GetDataTable(qry).Result;
-                localidDto.Codlocalid = Convert.ToDecimal(localidDt.Rows[0]["codlocalid"]);
-                localidDto.Localidchave = localidDt.Rows[0]["localidchave"].ToString();
-                localidDto.Descricao = localidDt.Rows[0]["descricao"].ToString();
-                localidDto.Padchave = localidDt.Rows[0]["padchave"].ToString();
-                localidDto.Codpad = Convert.ToDecimal(localidDt.Rows[0]["codpad"]);
-
+                var localidDt = _localidRepository.GetObject(qry).Result;
+                var localidDto = _mapper.Map<Localid, LocalidDto>(localidDt);
                 return localidDto;
             }
             else
             {
-                return localidDto;
+                return null;
             }
         }
     }

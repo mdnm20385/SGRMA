@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing.Text;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -26,10 +27,13 @@ namespace SGRMA.BLL.Servico
         private readonly INivelService _nivelService;
         private readonly IGenericRepository<Telefone> _telefoneRepository;
         private readonly IGenericRepository<Email> _emailRepository;
+        private readonly IGenericRepository<Nivel> _nivelRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ITokenService _tokenService;
-        public UsuarService(IGenericRepository<Usuar> usuarRepository, IMapper mapper, IProvService provService, IAuxiliarService auxiliarService, INivelService nivelService, IGenericRepository<Telefone> telefoneRepository, IGenericRepository<Email> emailRepository, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService)
+        private readonly IGenericRepository<ControloUserSistema> _controloUserSistRepository;
+        
+        public UsuarService(IGenericRepository<Usuar> usuarRepository, IMapper mapper, IProvService provService, IAuxiliarService auxiliarService, INivelService nivelService, IGenericRepository<Telefone> telefoneRepository, IGenericRepository<Email> emailRepository, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, IGenericRepository<Nivel> nivelRepository, IGenericRepository<ControloUserSistema> controloUserSistRepository)
         {
             _usuarRepository = usuarRepository;
             _mapper = mapper;
@@ -41,6 +45,8 @@ namespace SGRMA.BLL.Servico
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
+            _nivelRepository = nivelRepository;
+            _controloUserSistRepository = controloUserSistRepository;
         }
 
 
@@ -64,14 +70,15 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = string.Empty;
+                var result = new List<UsuarDto>();
 
                 qry = !string.IsNullOrEmpty(nome) ? $@" select * from usuar where lTrim(rTrim(username)) like '%{nome}%' order by username " : $@"select * from usuar order by username ";
+                
+                var usuarDt = await _usuarRepository.GetObjectList(qry);
+                var listaDto = _mapper.Map<List<Usuar>,List<UsuarDto>>(usuarDt);
+                result = !string.IsNullOrEmpty(nome) ? GetUserList(listaDto) : listaDto;
 
 
-                //var usuarList = await _usuarRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = await ConvertToPaginationUsuarDto(usuarList);
-                var usuarDt = await _usuarRepository.GetDataTable(qry);
-                var result = await GetUsuarDt(usuarDt);
                 return result;
             }
             catch
@@ -80,227 +87,62 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private async Task<List<UsuarDto>> GetUsuarDt(DataTable table)
+        private List<UsuarDto> GetUserList(List<UsuarDto> listaDto)
         {
-            var usuarList=new List<UsuarDto>();
-            foreach (var dr in table.AsEnumerable())
+            var userList = new List<UsuarDto>();
+            foreach (var usuar in listaDto)
             {
-                var usuar=GetUser(dr);
-                usuarList.Add(usuar);
+                if (usuar.Sexo.Trim()== "Masculino".Trim())
+                {
+                    usuar.Generochave = "1";
+                }
+                else if (usuar.Sexo.Trim() == "Feminino".Trim())
+                {
+                    usuar.Generochave = "2";
+                }
+                usuar.Cprmchave = GetCprmChave(usuar.Cprm);
+                usuar.NivelAcademicochave=GetNivel(usuar.NivelAcademico);
+                usuar.Patentechave = GetPatente(usuar.Patente);
+                usuar.Email = GetEmails(usuar.Userchave);
+                usuar.Telefone = GetTelefones(usuar.Userchave);
+                userList.Add(usuar);
             }
-            return usuarList;
+            return userList;
         }
 
-        private UsuarDto GetUser(DataRow dr)
+        private string GetCprmChave(string usuarCprm)
         {
-            var usuarDto = new UsuarDto();
-            usuarDto.Codusar = !string.IsNullOrEmpty(dr["codusar"].ToString()) ? Convert.ToDecimal(dr["codusar"]) : 0;
-            usuarDto.Userchave = dr["userchave"].ToString();
-            usuarDto.Username = dr["username"].ToString();
-            usuarDto.Usaadmin = Convert.ToBoolean(dr["usaadmin"]);
-            usuarDto.Sexo = dr["sexo"].ToString();
-            usuarDto.Sexochave = dr["sexo"].ToString() == "Masculino" ? "1" : "2";
-            usuarDto.Login = dr["login"].ToString();
-            usuarDto.Cprm = dr["cprm"].ToString();
-            usuarDto.Cprmchave = _provService.GetProvchaves(dr["cprm"].ToString()).Result;
-            usuarDto.SelectCadastro = Convert.ToBoolean(dr["selectCadastro"]);
-            usuarDto.SelectRecrutamento = Convert.ToBoolean(dr["selectRecrutamento"]);
-            usuarDto.SelFrecenseamento = Convert.ToBoolean(dr["selFrecenseamento"]);
-            usuarDto.SelFrecenseador = Convert.ToBoolean(dr["selFrecenseador"]);
-            usuarDto.SelTecnicoCprm = Convert.ToBoolean(dr["selTecnicoCprm"]);
-            usuarDto.Selprogramas = Convert.ToBoolean(dr["selprogramas"]);
-            usuarDto.Pcs = Convert.ToBoolean(dr["pcs"]);
-            usuarDto.Selpcs = Convert.ToBoolean(dr["selpcs"]);
-            usuarDto.Selincorp = Convert.ToBoolean(dr["selincorp"]);
-            usuarDto.Transf = Convert.ToBoolean(dr["transf"]);
-            usuarDto.Uniselpcs = Convert.ToBoolean(dr["uniselpcs"]);
-            usuarDto.Uniselincorp = Convert.ToBoolean(dr["uniselincorp"]);
-            usuarDto.Sitadiam = Convert.ToBoolean(dr["sitadiam"]);
-            usuarDto.Seltabelas = Convert.ToBoolean(dr["seltabelas"]);
-            usuarDto.Selrelat = Convert.ToBoolean(dr["selrelat"]);
-            usuarDto.SelRdiversos = Convert.ToBoolean(dr["selRdiversos"]);
-            usuarDto.SelRecrutamento = Convert.ToBoolean(dr["selRecrutamento"]);
-            usuarDto.SelRdeclaracao = Convert.ToBoolean(dr["selRdeclaracao"]);
-            usuarDto.Seldesmob = Convert.ToBoolean(dr["seldesmob"]);
-            usuarDto.SelDesmobiliza = Convert.ToBoolean(dr["selDesmobiliza"]);
-            usuarDto.Seladmin = Convert.ToBoolean(dr["seladmin"]);
-            usuarDto.SelUtSistema = Convert.ToBoolean(dr["selUtSistema"]);
-            usuarDto.SelConfRelatorio = Convert.ToBoolean(dr["selConfRelatorio"]);
-            usuarDto.SelectControlarUtilizadorSistema = Convert.ToBoolean(dr["selectControlarUtilizadorSistema"]);
-            usuarDto.SelectControlarManceboProvincia = Convert.ToBoolean(dr["selectControlarManceboProvincia"]);
-            usuarDto.SelRecenProvincia = Convert.ToBoolean(dr["selRecenProvincia"]);
-            usuarDto.Selpais = Convert.ToBoolean(dr["selpais"]);
-            usuarDto.SelIncorpMan = Convert.ToBoolean(dr["selIncorpMan"]);
-            usuarDto.SelDesmobpMan = Convert.ToBoolean(dr["selDesmobpMan"]);
-            usuarDto.SelControlUser = Convert.ToBoolean(dr["selControlUser"]);
-            usuarDto.SelPriEntrada = Convert.ToBoolean(dr["selPriEntrada"]);
-            usuarDto.SelectDelegado = Convert.ToBoolean(dr["selectDelegado"]);
-            usuarDto.SelMilitar = Convert.ToBoolean(dr["selMilitar"]);
-            usuarDto.Patente = dr["patente"].ToString();
-            usuarDto.Patentechave = _auxiliarService.GetAuxiliarChaveByDesc(dr["patente"].ToString()).Result;
-            usuarDto.NivelAcademico = dr["nivelAcademico"].ToString();
-            usuarDto.NivelAcademicochave = _nivelService.GetNivelDesc(dr["nivelAcademico"].ToString()).Result;
-            usuarDto.Qcriou = dr["qcriou"].ToString();
-            usuarDto.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            usuarDto.Qalterou = dr["qalterou"].ToString();
-            usuarDto.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-            usuarDto.SelectDeveloper = Convert.ToBoolean(dr["selectDeveloper"]);
-            usuarDto.Estaactivo = Convert.ToBoolean(dr["estaactivo"]);
-            usuarDto.SelDirectorA = Convert.ToBoolean(dr["selDirector_a"]);
-            usuarDto.SelLocalizacaoCprm = Convert.ToBoolean(dr["selLocalizacaoCprm"]);
-            usuarDto.SelMensagemEnvioSms = Convert.ToBoolean(dr["selMensagemEnvioSms"]);
-            usuarDto.SelAntigoSistema = Convert.ToBoolean(dr["selAntigoSistema"]);
-            usuarDto.SelConvocadosParaPcs = Convert.ToBoolean(dr["selConvocadosParaPcs"]);
-            usuarDto.SelIncorporacao = Convert.ToBoolean(dr["selIncorporacao"]);
-            usuarDto.SelControlIncorporacao = Convert.ToBoolean(dr["selControlIncorporacao"]);
-            usuarDto.SelMarcarCompilidoRefratario = Convert.ToBoolean(dr["selMarcarCompilidoRefratario"]);
-            usuarDto.UserChefeRepart = Convert.ToBoolean(dr["userChefeRepart"]);
-            usuarDto.SuperUtilizador = Convert.ToBoolean(dr["superUtilizador"]);
-            usuarDto.Drm = Convert.ToBoolean(dr["drm"]);
-            usuarDto.SelEnviarSms = Convert.ToBoolean(dr["selEnviarSms"]);
-            usuarDto.SelCombatente = Convert.ToBoolean(dr["selCombatente"]);
-            usuarDto.SelControlarUtilizadorFirmPcs = Convert.ToBoolean(dr["selControlarUtilizadorFirmPcs"]);
-            usuarDto.RolStamp = dr["rolStamp"].ToString();
-            //usuarDto.Acessos = GetAcesso(dr["userchave"].ToString());
-            //usuarDto.ControloUserFormularios = GetControloUserForm(dr["userchave"].ToString());
-            //usuarDto.Controlos = GetControls(dr["userchave"].ToString());
-            usuarDto.Email = GetEmails(dr["userchave"].ToString());
-            usuarDto.Telefone = GetTelefones(dr["userchave"].ToString());
-            return usuarDto;
+            var cprmChave = _provService.GetProvchaves(usuarCprm).Result;
+            return cprmChave;
         }
 
-        private async Task<PaginationResponse<List<UsuarDto>>> ConvertToPaginationUsuarDto(DAL.Repository.PaginationResponse<List<Usuar>> usuarList)
+        private string GetPatente(string usuarPatente)
         {
-            var data = GetConvertToUsuarDto(usuarList.Data);
-            var result = new PaginationResponse<List<UsuarDto>>(usuarList.TotalCount, data, usuarList.CurrentPageNumber, usuarList.PageSize);
-
-            return result;
+            var patente = _auxiliarService.GetAuxiliarByDesc(usuarPatente).Result;
+            return patente!=null ? patente.Auxiliarchave : "";
         }
 
-        private List<UsuarDto> GetConvertToUsuarDto(List<Usuar> usuarList)
+        private string GetNivel(string nivelAcademico)
         {
-            var listUsuars = new List<UsuarDto>();
-            foreach (var usuar in usuarList)
-            {
-                var usuarDto = GetUsuar(usuar);
-                listUsuars.Add(usuarDto);
-            }
-            return listUsuars;
+            var nivelChave=_nivelService.GetNivelDesc(nivelAcademico).Result;
+            return nivelChave;
         }
 
-        private UsuarDto GetUsuar(Usuar usuar)
-        {
-            var usuarDto = new UsuarDto();
-
-            usuarDto.Codusar = usuar.Codusar;
-            usuarDto.Userchave = usuar.Userchave;
-            usuarDto.Username = usuar.Username;
-            usuarDto.Usaadmin = usuar.Usaadmin;
-            usuarDto.Sexo = usuar.Sexo;
-            usuarDto.Sexochave = usuar.Sexo== "Masculino" ? "1" : "2";
-            usuarDto.Login = usuar.Login;
-            usuarDto.Cprm = usuar.Cprm;
-            usuarDto.Cprmchave =  _provService.GetProvchaves(usuar.Cprm).Result;
-            usuarDto.SelectCadastro = usuar.SelectCadastro; 
-            usuarDto.SelectRecrutamento = usuar.SelectRecrutamento;
-            usuarDto.SelFrecenseamento = usuar.SelFrecenseamento;
-            usuarDto.SelFrecenseador = usuar.SelFrecenseador;
-            usuarDto.SelTecnicoCprm = usuar.SelTecnicoCprm;
-            usuarDto.Selprogramas = usuar.Selprogramas;
-            usuarDto.Pcs = usuar.Pcs;
-            usuarDto.Selpcs = usuar.Selpcs;
-            usuarDto.Selincorp = usuar.Selincorp;
-            usuarDto.Transf = usuar.Transf;
-            usuarDto.Uniselpcs = usuar.Uniselpcs;
-            usuarDto.Uniselincorp = usuar.Uniselincorp;
-            usuarDto.Sitadiam = usuar.Sitadiam;
-            usuarDto.Seltabelas = usuar.Seltabelas;
-            usuarDto.Selrelat = usuar.Selrelat;
-            usuarDto.SelRdiversos = usuar.SelRdiversos;
-            usuarDto.SelRecrutamento = usuar.SelRecrutamento;
-            usuarDto.SelRdeclaracao = usuar.SelRdeclaracao;
-            usuarDto.Seldesmob = usuar.Seldesmob;
-            usuarDto.SelDesmobiliza = usuar.SelDesmobiliza;
-            usuarDto.Seladmin = usuar.Seladmin;
-            usuarDto.SelUtSistema = usuar.SelUtSistema;
-            usuarDto.SelConfRelatorio = usuar.SelConfRelatorio;
-            usuarDto.SelectControlarUtilizadorSistema = usuar.SelectControlarUtilizadorSistema;
-            usuarDto.SelectControlarManceboProvincia = usuar.SelectControlarManceboProvincia;
-            usuarDto.SelRecenProvincia = usuar.SelRecenProvincia;
-            usuarDto.Selpais = usuar.Selpais;
-            usuarDto.SelIncorpMan = usuar.SelIncorpMan;
-            usuarDto.SelDesmobpMan = usuar.SelDesmobpMan;
-            usuarDto.SelControlUser = usuar.SelControlUser;
-            usuarDto.SelPriEntrada = usuar.SelPriEntrada;
-            usuarDto.SelectDelegado = usuar.SelectDelegado;
-            usuarDto.SelMilitar = usuar.SelMilitar;
-            usuarDto.Patente = usuar.Patente;
-            usuarDto.Patentechave= _auxiliarService.GetAuxiliarChaveByDesc(usuar.Patente).Result;
-            usuarDto.NivelAcademico = usuar.NivelAcademico;
-            usuarDto.NivelAcademicochave = _nivelService.GetNivelDesc(usuar.NivelAcademico).Result;
-            usuarDto.Qcriou = usuar.Qcriou;
-            usuarDto.Qcdatahora = usuar.Qcdatahora;
-            usuarDto.Qalterou = usuar.Qalterou;
-            usuarDto.Qadatahora = usuar.Qadatahora;
-            usuarDto.SelectDeveloper = usuar.SelectDeveloper;
-            usuarDto.Estaactivo = usuar.Estaactivo;
-            usuarDto.SelDirectorA = usuar.SelDirectorA;
-            usuarDto.SelLocalizacaoCprm = usuar.SelLocalizacaoCprm;
-            usuarDto.SelMensagemEnvioSms = usuar.SelMensagemEnvioSms;
-            usuarDto.SelAntigoSistema = usuar.SelAntigoSistema;
-            usuarDto.SelConvocadosParaPcs = usuar.SelConvocadosParaPcs;
-            usuarDto.SelIncorporacao = usuar.SelIncorporacao;
-            usuarDto.SelControlIncorporacao = usuar.SelControlIncorporacao;
-            usuarDto.SelMarcarCompilidoRefratario = usuar.SelMarcarCompilidoRefratario;
-            usuarDto.UserChefeRepart = usuar.UserChefeRepart;
-            usuarDto.SuperUtilizador = usuar.SuperUtilizador;
-            usuarDto.Drm = usuar.Drm;
-            usuarDto.FotoUrl = usuar.FotoUrl;
-            usuarDto.SelEnviarSms = usuar.SelEnviarSms;
-            usuarDto.SelCombatente = usuar.SelCombatente;
-            usuarDto.SelControlarUtilizadorFirmPcs = usuar.SelControlarUtilizadorFirmPcs;
-            usuarDto.RolStamp = usuar.RolStamp;
-            usuarDto.Acessos = GetAcesso(usuar.Userchave);
-            usuarDto.ControloUserFormularios = GetControloUserForm(usuar.Userchave);
-            usuarDto.Controlos = GetControls(usuar.Userchave);
-            usuarDto.Email = GetEmails(usuar.Userchave);
-            usuarDto.Telefone = GetTelefones(usuar.Userchave);
-
-
-            return usuarDto;
-        }
 
         private List<TelefoneDto> GetTelefones(string userchave)
         {
-            var emailList = new List<TelefoneDto>();
             var qry = $"select * from Telefone where userchave='{userchave!.Trim()}'";
-            var emailDt = _usuarRepository.GetDataTable(qry).Result;
-            foreach (DataRow dr in emailDt.Rows)
-            {
-                var telefoneDto = new TelefoneDto();
-                telefoneDto.Telefonechave = dr["telefonechave"].ToString();
-                telefoneDto.Numerotelefone = dr["numerotelefone"].ToString();
-                telefoneDto.Userchave = dr["userchave"].ToString();
-                emailList.Add(telefoneDto);
-            }
-
-            return emailList;
+            var telefoneUser = _telefoneRepository.GetObjectList(qry).Result;
+            var telefoneList = _mapper.Map<List<Telefone>,List<TelefoneDto>>(telefoneUser);
+            return telefoneList;
         }
 
         private List<EmailDto> GetEmails(string userchave)
         {
-            var emailList = new List<EmailDto>();
+            
             var qry = $"select * from Email where userchave='{userchave!.Trim()}'";
-            var emailDt = _usuarRepository.GetDataTable(qry).Result;
-            foreach (DataRow dr in emailDt.Rows)
-            {
-                var emailDto = new EmailDto();
-                emailDto.Emailchave= dr["emailchave"].ToString();
-                emailDto.Emailendereco= dr["emailendereco"].ToString();
-                emailDto.Userchave = dr["userchave"].ToString();
-                emailList.Add(emailDto);
-            }
-
+            var emailUser = _emailRepository.GetObjectList(qry).Result;
+            var emailList = _mapper.Map<List<Email>,List<EmailDto>>(emailUser);
             return emailList;
         }
 
@@ -407,10 +249,8 @@ namespace SGRMA.BLL.Servico
                 cond = cond + $" and lTrim(rTrim(cprm))='{descricao}' and estaactivo=0 and selectDeveloper<>1";
 
                 var qry = $"select * from usuar where {cond}";
-                var dt = await _usuarRepository.GetDataTable(qry);
-                var usuar = new UsuarDto();
-                var usuarList = GetObjectInstance.ConvertDataTable(dt, usuar);
-
+                var dt = await _usuarRepository.GetObjectList(qry);
+                var usuarList = _mapper.Map<List<Usuar>, List<UsuarDto>>(dt);
                 return usuarList;
             }
             catch (Exception ex)
@@ -424,9 +264,8 @@ namespace SGRMA.BLL.Servico
         public async Task<UsuarDto> GetUserByChave(string user)
         {
             var qry = $"select * from usuar where lTrim(rTrim(username))='{user.Trim()}'";
-            var dt = await _usuarRepository.GetDataTable(qry.Trim());
-            var usuar = new UsuarDto();
-            var usuarList = GetObjectInstance.ConvertDataTable(dt, usuar)[0];
+            var dt = await _usuarRepository.GetObject(qry.Trim());
+            var usuarList = _mapper.Map<Usuar, UsuarDto>(dt);
             return usuarList;
         }
 
@@ -449,9 +288,9 @@ namespace SGRMA.BLL.Servico
         public async Task<string> Enviaremailrecuperarsenha( string login)
         {
             var qry = $"select password from usuar where lTrim(rTrim(login))='{login.Trim()}'";
-            var passDt = await _usuarRepository.GetDataTable(qry);
+            var passDt = await _usuarRepository.GetObject(qry);
             var txtKeys = TxtKeys.Key().Trim();
-            var password = EncryptDecrypt.RsaDecription(passDt.Rows[0]["password"].ToString(), txtKeys);
+            var password = EncryptDecrypt.RsaDecription(passDt.Password!.Trim(), txtKeys);
             if (string.IsNullOrEmpty(password))
             {
                 throw new TaskCanceledException("Username ou senha errada");
@@ -460,16 +299,25 @@ namespace SGRMA.BLL.Servico
             return password;
         }
 
-        public async Task<List<UsuarDto>> GetDelegado(string login)
+        public async Task<UsuarDto> GetDelegado(string login)
         {
             var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}' and estaactivo=0";
-            var userDt = await _usuarRepository.GetDataTable(qry);
-            if (userDt.Rows.Count > 0)
+            var user = await _usuarRepository.GetObject(qry);
+            if (user !=null)
             {
-                var qryDelegado = $"select * from usuar where cprm='{userDt.Rows[0]["cprm"].ToString()!.Trim()}' and selectDelegado=1 and estaactivo=0";
-                var usuarDelDt = await _usuarRepository.GetDataTable(qryDelegado);
-                var usuarDto = UsuarDelegado(usuarDelDt);
-                return usuarDto;
+                var qryDelegado = $"select * from usuar where cprm='{user.Cprm!.Trim()}' and selectDelegado=1 and estaactivo=0";
+                var usuarDel = await _usuarRepository.GetObject(qryDelegado);
+                if (usuarDel != null)
+                {
+                    var resultado= _mapper.Map<Usuar, UsuarDto>(usuarDel);
+                    return resultado;
+                }
+                else
+                {
+                    return null;
+                }
+                //var usuarDto = UsuarDelegado(usuarDelDt);
+               
             }
             else
             {
@@ -481,18 +329,18 @@ namespace SGRMA.BLL.Servico
         {
             var qryUser = $"select * from usuar where username='{nome!.Trim()}'";
             var qryRole = $"select rolStamp from Rol where nome='{rol!.Trim()}'";
-            var userDt = await _usuarRepository.GetDataTable(qryUser);
+            var userDt = await _usuarRepository.GetObject(qryUser);
             var rolDt = await _usuarRepository.GetDataTable(qryRole);
-            if (userDt.Rows.Count == 0)
+            if (userDt == null)
             {
                 return "Não foi encontrado nenhum utilizador";
             }
             else
             {
                 var rolstramp = rolDt.Rows[0]["rolStamp"].ToString();
-                var userchave = userDt.Rows[0]["userchave"].ToString();
+                var userchave = userDt.Userchave!.Trim();
                 var qryAssociar = $"update usuar set rolStamp='{rolstramp!.Trim()}' where userchave='{userchave!.Trim()}'";
-                var insert = _usuarRepository.GetDataTable(qryAssociar);
+                var insert = await _usuarRepository.GetDataTable(qryAssociar);
                 return $"Utilizador(a) {nome!.Trim()} associado(a) com sucesso";
             }
 
@@ -506,11 +354,16 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}'";
-                var passDt = await _usuarRepository.GetDataTable(qry);
+                var usuar = await _usuarRepository.GetObject(qry);
+
+                if (usuar == null)
+                {
+                    throw new TaskCanceledException("Utilizador não existente");
+                }
 
 
                 var txtKeys = TxtKeys.Key().Trim();
-                var password = EncryptDecrypt.RsaDecription(passDt.Rows[0]["password"].ToString(), txtKeys);
+                var password = EncryptDecrypt.RsaDecription(usuar.Password, txtKeys);
                 if (string.IsNullOrEmpty(password))
                 {
                     throw new TaskCanceledException("A senha actual esta errada");
@@ -540,7 +393,7 @@ namespace SGRMA.BLL.Servico
                     var mudarSenha = await _usuarRepository.ChangePasswordAsync(user, senhaActual.Trim(), novaSenha.Trim());
                     if (result == "1" && mudarSenha.Succeeded)
                     {
-                        await CriarUserBd(login, novaSenha);
+                        await CreateUpdateUserBd(login, novaSenha);
 
                         return "Mudou a  senha com sucesso";
                     }
@@ -556,7 +409,7 @@ namespace SGRMA.BLL.Servico
                    addUsuar.Password = novaSenha;
 
                     var adicionarUser = await _usuarRepository.AddUserAsync(addUsuar);
-                    await CriarUserBd(login, novaSenha);
+                    await CreateUpdateUserBd(login, novaSenha);
                     return "Mudou a  senha com sucesso";
                 }
 
@@ -572,26 +425,28 @@ namespace SGRMA.BLL.Servico
         private async Task<AddUser> GetAddUser(string login)
         {
             var qryUser = $"select * from usuar where login='{login.Trim()}'";
-            var utiDt = await _usuarRepository.GetDataTable(qryUser);
+            var usuar = await _usuarRepository.GetObject(qryUser);
             var addUsuar = new AddUser();
-            addUsuar.Cprm = utiDt.Rows[0]["Cprm"].ToString();
-            var qryEmail = $"select * from email where userchave='{utiDt.Rows[0]["userchave"].ToString()!.Trim()}'";
-            var emaiDt = await _usuarRepository.GetDataTable(qryEmail);
-            addUsuar.Emailendereco = emaiDt.Rows[0]["Emailendereco"].ToString();
-            addUsuar.FirstName = utiDt.Rows[0]["Username"].ToString();
-            addUsuar.LastName = utiDt.Rows[0]["Username"].ToString();
-            var qryTelef = $"select * from email where userchave='{utiDt.Rows[0]["userchave"].ToString()!.Trim()}'";
-            var telefDt = await _usuarRepository.GetDataTable(qryTelef);
-            addUsuar.Numerotelefone = telefDt.Rows[0]["Numerotelefone"].ToString();
+            addUsuar.Cprm = usuar.Cprm;
+            var qryEmail = $"select * from email where userchave='{usuar.Userchave!.Trim()}'";
+            var emaiDt = await _emailRepository.GetObject(qryEmail);
+            addUsuar.Emailendereco = emaiDt.Emailendereco?.Trim();
+            addUsuar.FirstName = usuar.Username?.Trim();
+            addUsuar.LastName = usuar.Username?.Trim(); 
+            var qryTelef = $"select * from email where userchave='{usuar.Userchave!.Trim()}'";
+            var telefDt = await _telefoneRepository.GetObject(qryTelef);
+            addUsuar.Numerotelefone = telefDt.Numerotelefone?.Trim();
             addUsuar.UserName = login;
             addUsuar.Login = login;
-            addUsuar.Userchave = utiDt.Rows[0]["Userchave"].ToString();
+            addUsuar.Userchave = usuar.Userchave;
             return addUsuar;
         }
 
-        private async Task CriarUserBd(string login,string novaSenha)
+        private async Task CreateUpdateUserBd(string login,string novaSenha)
         {
             #region Criar User Bd
+
+            var connectionStringSa=AntigoSistema.ConnectionString("sa", "123", "SGRM");
 
             var checkUser = $"use master select name from sys.syslogins where name='{login.Trim()}'";
             var userDt = await _usuarRepository.GetDataTable(checkUser);
@@ -600,16 +455,16 @@ namespace SGRMA.BLL.Servico
                 var cmd1 = $"use master alter login {login.Trim()} with password ='{novaSenha}'";
                 var cmd2 = $"use master alter server role [sysadmin] add member {login.Trim()}";
                 var cmd3 = $"use master alter login {login.Trim()} enable";
-                await _usuarRepository.ConnectExistentUser(AntigoSistema.ConnectionString("sa", "123", "SGRM"), cmd1);
-                await _usuarRepository.ConnectExistentUser(AntigoSistema.ConnectionString("sa", "123", "SGRM"), cmd2);
-                await _usuarRepository.ConnectExistentUser(AntigoSistema.ConnectionString("sa", "123", "SGRM"), cmd3);
+                await _usuarRepository.ConnectExistentUser(connectionStringSa, cmd1);
+                await _usuarRepository.ConnectExistentUser(connectionStringSa, cmd2);
+                await _usuarRepository.ConnectExistentUser(connectionStringSa, cmd3);
             }
             else
             {
                 var criarLogin = $"create login {login.Trim()} with password = '{novaSenha.Trim()}', check_expiration = off, check_policy = off";
                 var criarUser = $"create user {login.Trim()} for login {novaSenha.Trim()}";
-                await _usuarRepository.ConnectExistentUser(AntigoSistema.ConnectionString("sa", "123", "SGRM"), criarLogin);
-                await _usuarRepository.ConnectExistentUser(AntigoSistema.ConnectionString("sa", "123", "SGRM"), criarUser);
+                await _usuarRepository.ConnectExistentUser(connectionStringSa, criarLogin);
+                await _usuarRepository.ConnectExistentUser(connectionStringSa, criarUser);
             }
 
             #endregion
@@ -695,7 +550,7 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(userchave))
                 {
                     var qry = $"select * from usuar where lTrim(rTrim(userchave))='{userchave.Trim()}'";
-                    var userDt = await _usuarRepository.GetDataTable(qry);
+                    var userDt = await _usuarRepository.GetObject(qry);
                     var result = GetUserDt(userDt);
                     return result;
                 }
@@ -728,7 +583,7 @@ namespace SGRMA.BLL.Servico
                         var mudarSenha = await _usuarRepository.ChangePasswordAsync(user, antigaSenha.Trim(), novaSenha.Trim());
                         if (result == "1" && mudarSenha.Succeeded)
                         {
-                            await CriarUserBd(login, novaSenha);
+                            await CreateUpdateUserBd(login, novaSenha);
 
                             return "A senha foi reiniciado com sucesso";
                         }
@@ -755,7 +610,7 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<List<UsuarDto>> GetDelegadoByCprm(string cprm)
+        public async Task<UsuarDto> GetDelegadoByCprm(string cprm)
         {
             try
             {
@@ -764,9 +619,17 @@ namespace SGRMA.BLL.Servico
                     cprm = "Zambézia";
                 }
                 var qryDelegado = $"select * from usuar where cprm='{cprm.Trim()}' and selectDelegado=1 and estaactivo=0";
-                var usuarDelDt = await _usuarRepository.GetDataTable(qryDelegado);
-                var usuarDto = UsuarDelegado(usuarDelDt);
-                return usuarDto;
+                var usuar = await _usuarRepository.GetObject(qryDelegado);
+                if (usuar!=null)
+                {
+                    var user = _mapper.Map<Usuar,UsuarDto>(usuar);
+                    return user;
+                }
+                else
+                {
+                    return null;
+                }
+                
             }
             catch (Exception ex)
             {
@@ -774,37 +637,64 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private Usuar GetUserDt(DataTable userDt)
+        public async Task<bool> ResetForgotPasswords(UsuarDto userDto,string token)
         {
-            var userList = new List<Usuar>();
-            foreach (var dr in userDt.AsEnumerable())
+            var value = false; 
+            try
             {
-                var user=new Usuar();
-                user.Userchave = dr["userchave"].ToString();
-                user.Login = dr["login"].ToString();
-                user.Username = dr["username"].ToString();
-                user.Password = GetPasswordDecription(dr["password"].ToString());
-                userList.Add(user);
+                var newPassword = GetPassword(userDto.Password.Trim());
+                var qry = $"update usuar set password = '{newPassword}', selPriEntrada=1 where lTrim(rTrim(login))= '{userDto.Login.Trim()}'";
+                var result = await _usuarRepository.InsertOrUpdate(qry);
+                if (result=="1")
+                {
+                    var user = await _usuarRepository.GetUserByUsernameAsync(userDto.Login.Trim());
+                    var resetPasswordResult = await _userManager.ResetPasswordAsync(user, token, userDto.Password.Trim());
+
+                    await CreateUpdateUserBd(userDto.Login.Trim(), userDto.Password.Trim());
+
+                    value= resetPasswordResult.Succeeded;
+                }
+
+                return value;
             }
-            var result = userList[0];
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        public async Task<ApplicationUser> GetUserByLoginAsync(string login)
+        {
+            var user = await _usuarRepository.GetUserByUsernameAsync(login);
+            return user;
+        }
+        public async Task<bool> UpdateToken(UsuarDto userDto)
+        {
+            var qry = $"update usuar set resetPasswordToken='{userDto.ResetPasswordToken}', resetPasswordExpiry=convert(datetime,'{userDto.ResetPasswordExpiry:yyyy/MM/dd HH:mm:ss.mmm}') where login='{userDto.Login.Trim()}'";
+            var update = await _usuarRepository.InsertOrUpdate(qry);
+            return update == "1" ? true : false;
+        }
+
+        public async Task<UsuarDto> GetUsuarByLoginObject(string login)
+        {
+            var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}'";
+            var usuar =await _usuarRepository.GetObject(qry);
+            var result= _mapper.Map<Usuar, UsuarDto>(usuar);
             return result;
+        }
+
+        private Usuar GetUserDt(Usuar userDt)
+        {
+            var user = new Usuar();
+            user.Userchave = userDt.Userchave?.Trim();
+            user.Login = userDt.Login?.Trim();
+            user.Username = userDt.Username?.Trim();
+            user.Password = GetPasswordDecription(userDt.Password?.Trim());
+            return user;
         }
 
         
 
-
-        private List<UsuarDto> UsuarDelegado(DataTable usuarDelDt)
-        {
-            List<UsuarDto> usuarList = new List<UsuarDto>();
-            var usuar = new UsuarDto();
-            if (usuarDelDt.Rows.Count > 0)
-            {
-                usuar.Username = usuarDelDt.Rows[0]["username"].ToString();
-                usuar.Userchave = usuarDelDt.Rows[0]["userchave"].ToString();
-                usuarList.Add(usuar);
-            }
-            return usuarList;
-        }
 
 
         public async Task<SessionDto> ValidarCredenciais(string login, string senha)
@@ -812,11 +702,11 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select password from usuar where lTrim(rTrim(login))='{login.Trim()}'";
-                var passDt = await _usuarRepository.GetDataTable(qry);
+                var passDt = await _usuarRepository.GetObject(qry);
 
 
                 var txtKeys = TxtKeys.Key().Trim();
-                var password = EncryptDecrypt.RsaDecription(passDt.Rows[0]["password"].ToString(), txtKeys);
+                var password = EncryptDecrypt.RsaDecription(passDt.Password?.Trim(), txtKeys);
                 if (string.IsNullOrEmpty(password))
                 {
                     throw new TaskCanceledException("Username ou senha errada");
@@ -827,7 +717,7 @@ namespace SGRMA.BLL.Servico
                     throw new TaskCanceledException("Username ou senha errada");
                 }
 
-                var queryUtilizador = await _usuarRepository.Consultar(u => u.Login.Trim() == login.Trim());
+                var queryUtilizador = await _usuarRepository.Consultar(u => u.Login!.Trim() == login.Trim());
                 if (queryUtilizador == null)
                 {
                     throw new TaskCanceledException("Username ou senha errada");
@@ -865,6 +755,14 @@ namespace SGRMA.BLL.Servico
             
         }
 
+        public async Task<UsuarDto> GetUsuar(string login)
+        {
+            var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}'";
+            var usuar = await _usuarRepository.GetObject(qry);
+            var usuarDto = _mapper.Map<UsuarDto>(usuar);
+            return usuarDto;
+        }
+
         public string CreateToken(ApplicationUser user)
         {
            return _tokenService.CreateToken(user);
@@ -898,6 +796,7 @@ namespace SGRMA.BLL.Servico
                         usuarModelo = query.First();
                         var addUser= GetAddUser(usuarCriado, modelo.Password);
                         var adicionarUser = await _usuarRepository.AddUserAsync(addUser);
+                        await CreateUpdateUserBd(modelo.Login, modelo.Password);
                         dbtransaction.Commit();
                     }
                     catch (Exception ex)
@@ -923,7 +822,7 @@ namespace SGRMA.BLL.Servico
             addUser.FirstName = usuar.Username;
             addUser.LastName = usuar.Username;
             addUser.Numerotelefone = usuar.Telefones.FirstOrDefault()!.Numerotelefone;
-            addUser.UserName = usuar.Username;
+            addUser.UserName = usuar.Login;
             addUser.Password = senha;
             addUser.Userchave =usuar.Userchave;
             addUser.Login =usuar.Login;
@@ -1321,10 +1220,18 @@ namespace SGRMA.BLL.Servico
             sessionDto.SelEnviarSms = (bool)usuar.SelEnviarSms;
             sessionDto.SelCombatente = (bool)usuar.SelCombatente;
             sessionDto.SelControlarUtilizadorFirmPcs = (bool)usuar.SelControlarUtilizadorFirmPcs;
-
+            sessionDto.ResetPasswordToken= usuar.ResetPasswordToken;
+            sessionDto.ResetPasswordExpiry = usuar.ResetPasswordExpiry.ToString("dd/MM/MM HH:mm:ss");
+            sessionDto.ControloUser = GetControloUser(usuar.Userchave);
 
             return sessionDto;
         }
 
+        private ControloUserSistemaDto GetControloUser(string userchave)
+        {
+            var qry = $"select * from ControloUserSistema where userchave='{userchave.Trim()}'";
+            var cont= _controloUserSistRepository.GetObject(qry).Result;
+            return _mapper.Map<ControloUserSistemaDto>(cont);
+        }
     }
 }

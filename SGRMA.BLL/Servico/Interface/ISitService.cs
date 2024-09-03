@@ -20,5 +20,6 @@ namespace SGRMA.BLL.Servico.Interface
         SitDto GetSitByChave(string sitchave);
         Task<List<SitlDto>> GetSitl();
         Task<List<SitDto>> GetSituacao();
+        string GetFuncao(string juntaDtoFuncao);
     }
 }

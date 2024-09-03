@@ -28,6 +28,7 @@ namespace SGRMA.DAL.DbContext
         public virtual DbSet<Contrato> Contratos { get; set; }
         public virtual DbSet<Controlo> Controlos { get; set; }
         public virtual DbSet<ControloUserFormulario> ControloUserFormularios { get; set; }
+        public virtual DbSet<ControloUserSistema> ControloUserSistemas { get; set; } = null!;
         public virtual DbSet<Cprm> Cprms { get; set; }
         public virtual DbSet<Cra> Cras { get; set; }
         public virtual DbSet<Curso> Cursos { get; set; }
@@ -48,16 +49,17 @@ namespace SGRMA.DAL.DbContext
         public virtual DbSet<Formac> Formacs { get; set; }
         public virtual DbSet<Imenu> Imenus { get; set; }
         public virtual DbSet<ImenuItem> ImenuItems { get; set; }
+        public virtual DbSet<ImenuItemRol> ImenuItemRols { get; set; }
         public virtual DbSet<Junta> Junta { get; set; }
         public virtual DbSet<Language> Languages { get; set; }
         public virtual DbSet<Ling> Lings { get; set; }
         public virtual DbSet<Localid> Localids { get; set; }
+        public virtual DbSet<MacAddressDispositivo> MacAddressDispositivos { get; set; }
         public virtual DbSet<Mancdoc> Mancdocs { get; set; }
         public virtual DbSet<Mancebo> Mancebos { get; set; }
         public virtual DbSet<Mancfam> Mancfams { get; set; }
         public virtual DbSet<Manclingua> Manclinguas { get; set; }
         public virtual DbSet<MensagemSms> MensagemSms { get; set; }
-        public virtual DbSet<Menu> Menus { get; set; }
         public virtual DbSet<MenuRol> MenuRols { get; set; }
         public virtual DbSet<MovimentoServicoMilitar> MovimentoServicoMilitars { get; set; }
         public virtual DbSet<Nivel> Nivels { get; set; }
@@ -84,14 +86,9 @@ namespace SGRMA.DAL.DbContext
         public virtual DbSet<Reservterrit> Reservterrits { get; set; }
         public virtual DbSet<Rol> Rols { get; set; }
         public virtual DbSet<Relatorio> Relatorios { get; set; }
-        public virtual DbSet<Sexo> Sexos { get; set; }
         public virtual DbSet<Sit> Sits { get; set; }
         public virtual DbSet<Sitl> Sitls { get; set; }
         public virtual DbSet<Telefone> Telefones { get; set; }
-        public virtual DbSet<Teste> Testes { get; set; }
-        public virtual DbSet<TesteComChave> TesteComChaves { get; set; }
-        public virtual DbSet<TesteSemChave> TesteSemChaves { get; set; }
-        public virtual DbSet<Testm> Testms { get; set; }
         public virtual DbSet<TipoGraficoSituacao> TipoGraficoSituacaos { get; set; }
         public virtual DbSet<Tipodoc> Tipodocs { get; set; }
         public virtual DbSet<Unidade> Unidades { get; set; }
@@ -875,6 +872,86 @@ namespace SGRMA.DAL.DbContext
                     .WithMany(p => p.ControloUserFormularios)
                     .HasForeignKey(d => d.Userchave)
                     .HasConstraintName("ControloUserFormulario_Usuar_fk");
+            });
+
+            modelBuilder.Entity<ControloUserSistema>(entity =>
+            {
+                entity.HasKey(e => e.ControloUserSistemaStamp)
+                    .HasName("ControloUserSistemaStamp_pk");
+
+                entity.ToTable("ControloUserSistema");
+
+                entity.Property(e => e.ControloUserSistemaStamp)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("controloUserSistemaStamp");
+
+                entity.Property(e => e.Activo)
+                    .IsRequired()
+                    .HasColumnName("activo")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.Codigo)
+                    .HasColumnName("codigo")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.ContadorEntrada)
+                    .HasColumnName("contadorEntrada")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.ContadorSaida)
+                    .HasColumnName("contadorSaida")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.DataFim)
+                    .HasColumnType("datetime")
+                    .HasColumnName("dataFim")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.DataFimDefault)
+                    .HasColumnType("datetime")
+                    .HasColumnName("dataFimDefault")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.DataInicio)
+                    .HasColumnType("datetime")
+                    .HasColumnName("dataInicio")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.DataInicioDefault)
+                    .HasColumnType("datetime")
+                    .HasColumnName("dataInicioDefault")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.Descricao)
+                    .HasMaxLength(200)
+                    .IsUnicode(false)
+                    .HasColumnName("descricao")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.HoraFim)
+                    .HasMaxLength(15)
+                    .IsUnicode(false)
+                    .HasColumnName("horaFim")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.HoraInicio)
+                    .HasMaxLength(15)
+                    .IsUnicode(false)
+                    .HasColumnName("horaInicio")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.Userchave)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("userchave")
+                    .HasDefaultValueSql("('')");
+
+                entity.HasOne(d => d.UserchaveNavigation)
+                    .WithMany(p => p.ControloUserSistemas)
+                    .HasForeignKey(d => d.Userchave)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("ControloUserSistema_Usuar_fk");
             });
 
             modelBuilder.Entity<Cprm>(entity =>
@@ -2111,10 +2188,43 @@ namespace SGRMA.DAL.DbContext
                     .HasColumnName("text")
                     .HasDefaultValueSql("('')");
 
-                entity.HasOne(d => d.ImenuStampNavigation)
+                entity.HasOne(d => d.ImenuNavigation)
                     .WithMany(p => p.ImenuItems)
                     .HasForeignKey(d => d.ImenuStamp)
                     .HasConstraintName("IMenuItem_Menu_fk");
+            });
+
+            modelBuilder.Entity<ImenuItemRol>(entity =>
+            {
+                entity.ToTable("IMenuItemRol");
+
+                entity.Property(e => e.ImenuItemRolId).HasDefaultValueSql("('')");
+
+                entity.Property(e => e.ImenuItemStamp).HasColumnName("IMenuItemStamp");
+
+                entity.Property(e => e.ImenuStamp).HasColumnName("IMenuStamp");
+
+                entity.Property(e => e.RolStamp)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("rolStamp");
+
+                entity.HasOne(d => d.ImenuItemNavigation)
+                    .WithMany(p => p.ImenuItemRols)
+                    .HasForeignKey(d => d.ImenuItemStamp)
+                    .HasConstraintName("IMenuItemRol_IMenuItem_fk");
+
+                entity.HasOne(d => d.ImenuNavigation)
+                    .WithMany(p => p.ImenuItemRols)
+                    .HasForeignKey(d => d.ImenuStamp)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("IMenuItemRol_IMenu_fk");
+
+                entity.HasOne(d => d.RolNavigation)
+                    .WithMany(p => p.ImenuItemRols)
+                    .HasForeignKey(d => d.RolStamp)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("IMenuItemRol_Rol_fk");
             });
 
             modelBuilder.Entity<Junta>(entity =>
@@ -2274,6 +2384,36 @@ namespace SGRMA.DAL.DbContext
                     .WithMany(p => p.Localids)
                     .HasForeignKey(d => d.Padchave)
                     .HasConstraintName("FK_localid_pad");
+            });
+
+            modelBuilder.Entity<MacAddressDispositivo>(entity =>
+            {
+                entity.HasKey(e => e.MacAddressDispStamp)
+                    .HasName("MacAddressDispositivoStamp_pk");
+
+                entity.ToTable("MacAddressDispositivo");
+
+                entity.Property(e => e.MacAddressDispStamp)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("macAddressDispStamp");
+
+                entity.Property(e => e.MacAddress)
+                    .HasMaxLength(60)
+                    .IsUnicode(false)
+                    .HasColumnName("macAddress")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.NomeDisp)
+                    .HasMaxLength(200)
+                    .IsUnicode(false)
+                    .HasColumnName("nomeDisp")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.Qcdatahora)
+                    .HasColumnType("datetime")
+                    .HasColumnName("qcdatahora")
+                    .HasDefaultValueSql("('')");
             });
 
             modelBuilder.Entity<Mancdoc>(entity =>
@@ -3059,54 +3199,38 @@ namespace SGRMA.DAL.DbContext
                     .HasColumnName("tipoSituacao");
             });
 
-            modelBuilder.Entity<Menu>(entity =>
-            {
-                entity.HasKey(e => e.IdMenu)
-                    .HasName("PK__Menu__C26AF483439BC035");
+            
 
-                entity.ToTable("Menu");
+           
+            //modelBuilder.Entity<MenuRol>(entity =>
+            //{
+            //    entity.HasKey(e => e.IdMenuRol)
+            //        .HasName("MenuRol_pk");
 
-                entity.Property(e => e.IdMenu).HasColumnName("idMenu");
+            //    entity.ToTable("MenuRol");
 
-                entity.Property(e => e.Icon)
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("icon");
+            //    entity.Property(e => e.IdMenuRol).HasColumnName("idMenuRol");
 
-                entity.Property(e => e.Nome)
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("nome");
+            //    entity.Property(e => e.ImenuStamp).HasColumnName("IMenuStamp");
 
-                entity.Property(e => e.Url)
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("url");
-            });
+            //    entity.Property(e => e.RolStamp)
+            //        .HasMaxLength(50)
+            //        .IsUnicode(false)
+            //        .HasColumnName("rolStamp");
 
-            modelBuilder.Entity<MenuRol>(entity =>
-            {
-                entity.HasKey(e => e.IdMenuRol)
-                    .HasName("PK__MenuRol__9D6D61A4481AE09B");
+            //    entity.HasOne(d => d.ImenuStampNavigation)
+            //        .WithMany(p => p.MenuRols)
+            //        .HasForeignKey("ImenuStamp")
+            //        .OnDelete(DeleteBehavior.ClientSetNull)
+            //        .HasConstraintName("MenuRol_IMenu_fk");
 
-                entity.ToTable("MenuRol");
+            //    entity.HasOne(d => d.RolStampNavigation)
+            //        .WithMany(p => p.MenuRols)
+            //        .HasForeignKey("RolStamp")
+            //        .OnDelete(DeleteBehavior.ClientSetNull)
+            //        .HasConstraintName("MenuRol_Rol_fk");
+            //});
 
-                entity.Property(e => e.IdMenuRol).HasColumnName("idMenuRol");
-
-                entity.Property(e => e.IdMenu).HasColumnName("idMenu");
-
-                entity.Property(e => e.RolStamp).HasColumnName("RolStamp");
-
-                entity.HasOne(d => d.IdMenuNavigation)
-                    .WithMany(p => p.MenuRols)
-                    .HasForeignKey(d => d.IdMenu)
-                    .HasConstraintName("FK__MenuRol__idMenu__1F6473EE");
-
-                entity.HasOne(d => d.IdRolNavigation)
-                    .WithMany(p => p.MenuRols)
-                    .HasForeignKey(d => d.RolStamp)
-                    .HasConstraintName("FK__MenuRol__idRol__20589827");
-            });
 
             modelBuilder.Entity<MovimentoServicoMilitar>(entity =>
             {
@@ -4395,24 +4519,7 @@ namespace SGRMA.DAL.DbContext
                     .HasColumnName("edital");
             });
             
-
-            modelBuilder.Entity<Sexo>(entity =>
-            {
-                entity.HasKey(e => e.Codigo)
-                    .HasName("codigoDescricao");
-
-                entity.ToTable("Sexo");
-
-                entity.Property(e => e.Codigo)
-                    .HasColumnType("decimal(5, 0)")
-                    .HasColumnName("codigo");
-
-                entity.Property(e => e.Descricao)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .IsFixedLength(true);
-            });
+            
 
             modelBuilder.Entity<Sit>(entity =>
             {
@@ -4506,130 +4613,6 @@ namespace SGRMA.DAL.DbContext
                     .HasConstraintName("Telefone_Usuar");
             });
             
-
-            modelBuilder.Entity<Teste>(entity =>
-            {
-                entity.HasKey(e => e.Cursochave)
-                    .HasName("cursochave");
-
-                entity.ToTable("Teste");
-
-                entity.Property(e => e.Cursochave)
-                    .HasMaxLength(30)
-                    .IsUnicode(false)
-                    .HasColumnName("cursochave")
-                    .IsFixedLength(true);
-
-                entity.Property(e => e.Codigo)
-                    .HasColumnType("decimal(5, 0)")
-                    .HasColumnName("codigo");
-
-                entity.Property(e => e.Descricao)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("descricao")
-                    .HasDefaultValueSql("('')")
-                    .IsFixedLength(true);
-            });
-
-            modelBuilder.Entity<TesteComChave>(entity =>
-            {
-                entity.HasKey(e => e.TesteChave);
-
-                entity.ToTable("TesteComChave");
-
-                entity.Property(e => e.TesteChave).HasMaxLength(50);
-
-                entity.Property(e => e.DataTeste).HasMaxLength(200);
-
-                entity.Property(e => e.Nome)
-                    .IsRequired()
-                    .HasMaxLength(50);
-            });
-
-            modelBuilder.Entity<TesteSemChave>(entity =>
-            {
-                entity.HasKey(e => e.TesteChave);
-
-                entity.ToTable("TesteSemChave");
-
-                entity.Property(e => e.TesteChave).HasMaxLength(50);
-
-                entity.Property(e => e.DataTeste).HasMaxLength(200);
-
-                entity.Property(e => e.Nome)
-                    .IsRequired()
-                    .HasMaxLength(50);
-            });
-
-            modelBuilder.Entity<Testm>(entity =>
-            {
-                entity.HasKey(e => e.Testmchave);
-
-                entity.ToTable("testm");
-
-                entity.Property(e => e.Testmchave)
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("testmchave");
-
-                entity.Property(e => e.Codtestm)
-                    .HasColumnType("numeric(10, 0)")
-                    .HasColumnName("codtestm");
-
-                entity.Property(e => e.Dataemis)
-                    .HasColumnType("datetime")
-                    .HasColumnName("dataemis");
-
-                entity.Property(e => e.Datavalid)
-                    .HasColumnType("datetime")
-                    .HasColumnName("datavalid");
-
-                entity.Property(e => e.Localemis)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("localemis");
-
-                entity.Property(e => e.Nome)
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .IsUnicode(false)
-                    .HasColumnName("nome");
-
-                entity.Property(e => e.Numdoc)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("numdoc");
-
-                entity.Property(e => e.Qadatahora)
-                    .HasColumnType("datetime")
-                    .HasColumnName("qadatahora");
-
-                entity.Property(e => e.Qalterou)
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .IsUnicode(false)
-                    .HasColumnName("qalterou");
-
-                entity.Property(e => e.Qcdatahora)
-                    .HasColumnType("datetime")
-                    .HasColumnName("qcdatahora");
-
-                entity.Property(e => e.Qcriou)
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .IsUnicode(false)
-                    .HasColumnName("qcriou");
-
-                entity.Property(e => e.Tipodoc)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false)
-                    .HasColumnName("tipodoc");
-            });
 
             modelBuilder.Entity<TipoGraficoSituacao>(entity =>
             {
@@ -4968,6 +4951,15 @@ namespace SGRMA.DAL.DbContext
                     .HasMaxLength(100)
                     .IsUnicode(false)
                     .HasColumnName("qcriou");
+                entity.Property(e => e.ResetPasswordExpiry)
+                    .HasColumnType("datetime")
+                    .HasColumnName("resetPasswordExpiry")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.ResetPasswordToken)
+                    .IsUnicode(false)
+                    .HasColumnName("resetPasswordToken")
+                    .HasDefaultValueSql("('')");
 
                 entity.Property(e => e.SelAntigoSistema)
                     .IsRequired()
@@ -5094,6 +5086,11 @@ namespace SGRMA.DAL.DbContext
                 entity.Property(e => e.SuperUtilizador)
                     .IsRequired()
                     .HasColumnName("superUtilizador")
+                    .HasDefaultValueSql("('')");
+
+                entity.Property(e => e.Token)
+                    .IsUnicode(false)
+                    .HasColumnName("token")
                     .HasDefaultValueSql("('')");
 
                 entity.Property(e => e.Transf).HasColumnName("transf");

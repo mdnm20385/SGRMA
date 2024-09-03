@@ -63,11 +63,11 @@ namespace SGRMA.Api.Reports.DevReport.ConvocacaoPCS
             {
                 if (delegadoSexo == "Masculino")
                 {
-                    docServer.Text = "O Centro Provincial de Recrutamento e Mobilização da " + cprm.ToUpper() + ", torna público que os cidadãos constantes neste EDITAL, devem comparecer às ________Horas, do dia ___________ no(a) _________________________________________, para serem submetidos às Provas de Classicação e Selecção";
+                    docServer.Text = "O Centro Provincial de Recrutamento e Mobilização de " + cprm.ToUpper() + ", torna público que os cidadãos constantes neste EDITAL, devem comparecer às ________Horas, do dia ___________ no(a) _________________________________________, para serem submetidos às Provas de Classicação e Selecção";
                 }
                 else if (delegadoSexo == "Feminino")
                 {
-                    docServer.Text = "O Centro Provincial de Recrutamento e Mobilização da " + cprm.ToUpper() + ", torna público que os cidadãos constantes neste EDITAL, devem comparecer às ________Horas, do dia ___________ no(a) _________________________________________, para serem submetidos às Provas de Classicação e Selecção";
+                    docServer.Text = "O Centro Provincial de Recrutamento e Mobilização de " + cprm.ToUpper() + ", torna público que os cidadãos constantes neste EDITAL, devem comparecer às ________Horas, do dia ___________ no(a) _________________________________________, para serem submetidos às Provas de Classicação e Selecção";
                 }
             }
             docServer.Document.DefaultParagraphProperties.LineSpacingType = ParagraphLineSpacing.Multiple;

@@ -20,24 +20,11 @@ namespace SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm
         public void ImprimirMapaEstatGeralCprm(string cprm, string situacao, string tipoMapa, DateTime dtpInicio, DateTime dtpFim, IWebHostEnvironment hostingEnvironment)
         {
             txtRepublicaMocambique.Value = "REPÚBLICA DE MOÇAMBIQUE".ToUpper();
+            txtGovernoCidadeDe.Value = "Ministério da Defesa Nacional".ToUpper();
             string dataValido;
-            if (cprm == "Cidade de Maputo" || cprm == "Provincia de Maputo")
-            {
-                txtGovernoCidadeDe.Value = "GOVERNO DA " + cprm.ToUpper();
-                txtCprm.Value = "CENTRO DE RECRUTAMENTO E MOBILIZAÇÃO DA ".ToUpper() + cprm.ToUpper();
-                txtTitulo.Value = situacao.ToUpper();
-                txtCrm.Value = "Centro de Recrutamento e Mobilização da " + cprm;
-                dataValido = "Maputo, aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
-
-            }
-            else
-            {
-                txtGovernoCidadeDe.Value = "GOVERNO DE " + cprm.ToUpper();
-                txtCprm.Value = "CENTRO DE RECRUTAMENTO E MOBILIZAÇÃO DE " + cprm.ToUpper();
-                txtTitulo.Value = (tipoMapa + " de Mancebos " + situacao).ToUpper();
-                txtCrm.Value = "Centro de Recrutamento e Mobilização de " + cprm;
-                dataValido = cprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
-            }
+            dataValido = cprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
+            txtTitulo.Value = situacao.ToUpper();
+            
             
             xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
             

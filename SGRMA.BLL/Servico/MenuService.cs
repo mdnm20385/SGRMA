@@ -13,10 +13,10 @@ namespace SGRMA.BLL.Servico
 {
     public class MenuService: IMenuService
     {
-        private readonly IGenericRepository<Menu> _menuRepository;
+        private readonly IGenericRepository<Imenu> _menuRepository;
         private readonly IMapper _mapper;
 
-        public MenuService(IGenericRepository<Menu> menuRepository, IMapper mapper)
+        public MenuService(IGenericRepository<Imenu> menuRepository, IMapper mapper)
         {
             _menuRepository = menuRepository;
             _mapper = mapper;
@@ -44,13 +44,13 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var menuCriado = await _menuRepository.Criar(_mapper.Map<Menu>(modelo));
-                if (string.IsNullOrEmpty(menuCriado.Nome))
+                var menuCriado = await _menuRepository.Criar(_mapper.Map<Imenu>(modelo));
+                if (menuCriado.ImenuStamp==0)
                 {
                     throw new TaskCanceledException("Nao foi possivel criar menu");
                 }
 
-                var query = await _menuRepository.Consultar(u => u.Nome.Trim() == menuCriado.Nome.Trim());
+                var query = await _menuRepository.Consultar(u => u.ImenuStamp == menuCriado.ImenuStamp);
                 menuCriado = query.First();
 
                 return _mapper.Map<MenuDto>(menuCriado);
@@ -62,18 +62,18 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<bool> Editar(MenuDto modelo)
+        public async Task<bool> Editar(ImenuDto modelo)
         {
             try
             {
-                var menuModelo = _mapper.Map<Menu>(modelo);
-                var menuEncontrado = await _menuRepository.Obter(u => u.Nome == modelo.Nome);
+                var menuModelo = _mapper.Map<Imenu>(modelo);
+                var menuEncontrado = await _menuRepository.Obter(u => u.ImenuStamp == modelo.ImenuStamp);
                 if (menuEncontrado == null)
                 {
                     throw new TaskCanceledException("Menu nao existe");
                 }
 
-                menuEncontrado.Nome = menuModelo.Nome;
+                //menuEncontrado.Nome = menuModelo.Nome;
                 bool resposta = await _menuRepository.Editar(menuEncontrado);
                 if (!resposta)
                     throw new TaskCanceledException("Nao foi possivel actualizar menu");
@@ -90,7 +90,7 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var menuEncontrado = await _menuRepository.Obter(u =>
-                    u.IdMenu == id);
+                    u.ImenuStamp == id);
                 if (menuEncontrado == null)
                 {
                     throw new TaskCanceledException("Menu nao existe");

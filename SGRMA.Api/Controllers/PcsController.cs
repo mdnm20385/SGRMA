@@ -45,12 +45,31 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetPic")]
-        public async Task<IActionResult> GetPics(string nimNome, int currentNumber, int pagesize)
+        public async Task<IActionResult> GetPics(string nimNome, string login, string rol)
         {
-            BLL.Servico.PaginationResponse<List<PcsManceboDto>> rsp = null;
+            var rsp = new Response<List<PcsManceboDto>>();
             try
             {
-                rsp = await _picService.GetPics(nimNome, currentNumber, pagesize);
+                rsp.Value = await _picService.GetPics(nimNome, login, rol,false);
+                rsp.Status = true;
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetPicByNim")]
+        public async Task<IActionResult> GetPicByNim(string nim)
+        {
+            var rsp = new Response<List<PcsManceboDto>>();
+            try
+            {
+                rsp.Value = await _picService.GetPics(nim, "", "", true);
                 rsp.Status = true;
             }
             catch (Exception ex)

@@ -9,7 +9,15 @@ namespace SGRMA.BLL.Servico.Interface
         Task<DashBoardDto> Resumo();
         Task<DashBoardDto> GetSituacaoManceboUsers(string login);
         Task<List<DashBoardDto>> GetMapaSituacaoManceboUsers(string login);
-        Task<List<DashBoardDto>> GetMapaSituacaoManceboAdmins();
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboPcAdmins();
         Task<DashBoardDto> GetSituacaoManceboAdmins();
+        Task<DashBoardDto> GetSituacaoManceboDelegados(string cprm);
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboDelegado(string cprm);
+        Task<DashBoardDto> GetSituacaoManceboReservas(string cprm);
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboReservas(string cprm);
+        Task<DashBoardDto> GetSituacaoManceboRh();
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboRh();
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboPcsAdmin();
+        Task<List<DashBoardDto>> GetMapaSituacaoManceboFirmPcsAdmin();
     }
 }

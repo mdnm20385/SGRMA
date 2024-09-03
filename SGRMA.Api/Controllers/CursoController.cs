@@ -89,7 +89,12 @@ namespace SGRMA.Api.Controllers
             var rsp = string.Empty;
             try
             {
-                rsp = await _cursoService.GetCursochave(curso);
+                var result=await _cursoService.GetCursochave(curso);
+                if (result!=null)
+                {
+                    rsp = result.Cursochave;
+                }
+                
             }
             catch (Exception ex)
             {

@@ -100,7 +100,7 @@ namespace SGRMA.BLL.Servico
             return manceboList;
         }
 
-        public async Task<List<ControloDto>> Lista(string provchave, string userchave, string controlo, bool drm, string dataInicio, string dataFim)
+        public async Task<List<ControloDto>> Lista(string provchave, string userchave, string controlo, bool drm, string dataInicio, string dataFim,bool intervaloAnos)
         {
             var dataIni = Convert.ToDateTime(dataInicio);
             var dataFi = Convert.ToDateTime(dataFim);
@@ -112,16 +112,20 @@ namespace SGRMA.BLL.Servico
             
             var qryList = string.Empty;
             var controloDt = new DataTable();
+            var periodo = string.Empty;
+
+
 
             if (controlo.Trim() == "Inserir FIRM".Trim())
             {
-                var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
+                
+                periodo = intervaloAnos ? $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')" : $"convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dataIni:yyyy/MM/dd}')";
                 qryList = $@"select '' as obsevacao,count(qcriou) as contador,CONVERT(date,qcdatahora,103) as data  from mancebo where {periodo} and lTrim(rTrim(qcriou))='{login}' and situacao='Pronto a Classificar' group by CONVERT(date,qcdatahora,103) order by data";
                 controloDt = _menuRepository.GetDataTable(qryList).Result;
             }
             else if (controlo.Trim() == "Inserir PCS".Trim())
             {
-                var periodo = $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
+                periodo = intervaloAnos ? $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')" : $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) = convert(datetime,'{dataIni:yyyy/MM/dd}')";
                 qryList = $@"select '' as obsevacao,count(p.qalterou) as contador,CONVERT(date,p.qadatahora,103) as data  from mancebo m join pics p on m.mancchave=p.mancchave where {periodo} and situacao in ('Pronto a Incorporar','Inapto','Aguarda Classificação') and lTrim(rTrim(p.qalterou))='{login}' group by CONVERT(date,p.qadatahora,103) order by data";
                 controloDt = _menuRepository.GetDataTable(qryList).Result;
             }

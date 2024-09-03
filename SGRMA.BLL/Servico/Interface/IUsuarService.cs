@@ -10,8 +10,9 @@ namespace SGRMA.BLL.Servico.Interface
     {
         Task<List<UsuarDto>> Lista();
         Task<List<UsuarDto>> GetUsuars(string nome);
-        Task<SessionDto> ValidarCredenciais(string login, string senha);
         Task<SignInResult> ValidarCredenciais(LoginDto login);
+        Task<SessionDto> ValidarCredenciais(string login, string senha);
+        Task<UsuarDto> GetUsuar(string login);
         string CreateToken(ApplicationUser user);
         Task<UsuarDto> Criar(UsuarDto modelo);
         Task<bool> Editar(UsuarDto modelo);
@@ -20,7 +21,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<UsuarDto> GetUserByChave(string descricao);
         Task<SessionDto> GetUserByLogins(string login);
         Task<string> Enviaremailrecuperarsenha(string login);
-        Task<List<UsuarDto>> GetDelegado(string login);
+        Task<UsuarDto> GetDelegado(string login);
 
         Task<string> AssociarFuncaoUtilizadors(string nome, string rol);
         Task<string> Mudarsenhas(string login, string senhaActual, string novaSenha, string confirmarSenha);
@@ -30,6 +31,11 @@ namespace SGRMA.BLL.Servico.Interface
         Task<string> GetActivarUtilizadors(string userchave, string username);
         Task<Usuar> GetResetSenhas(string userchave);
         Task<string> ResetSenhas(string login, string antigaSenha, string novaSenha);
-        Task<List<UsuarDto>> GetDelegadoByCprm(string cprm);
+        Task<UsuarDto> GetDelegadoByCprm(string cprm);
+        Task<bool> ResetForgotPasswords(UsuarDto userDto, string token);
+
+        Task<ApplicationUser> GetUserByLoginAsync(string login);
+        Task<bool> UpdateToken(UsuarDto userDto);
+        Task<UsuarDto> GetUsuarByLoginObject(string login);
     }
 }

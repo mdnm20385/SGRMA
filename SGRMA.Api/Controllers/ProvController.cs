@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
-using SGRMA.Model;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

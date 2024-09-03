@@ -11,6 +11,7 @@ namespace SGRMA.Model
         {
             Acessos = new HashSet<Acesso>();
             ControloUserFormularios = new HashSet<ControloUserFormulario>();
+            ControloUserSistemas = new HashSet<ControloUserSistema>();
             Controlos = new HashSet<Controlo>();
             Emails = new HashSet<Email>();
             Empmodulos = new HashSet<Empmodulo>();
@@ -83,10 +84,14 @@ namespace SGRMA.Model
         public bool? SelCombatente { get; set; }
         public bool? SelControlarUtilizadorFirmPcs { get; set; }
         public string? RolStamp { get; set; }
+        public string Token { get; set; } 
+        public string ResetPasswordToken { get; set; }
+        public DateTime ResetPasswordExpiry { get; set; }
 
         public virtual Rol IdRolNavigation { get; set; }
         public virtual ICollection<Acesso> Acessos { get; set; }
         public virtual ICollection<ControloUserFormulario> ControloUserFormularios { get; set; }
+        public virtual ICollection<ControloUserSistema> ControloUserSistemas { get; set; }
         public virtual ICollection<Controlo> Controlos { get; set; }
         public virtual ICollection<Email> Emails { get; set; }
         public virtual ICollection<Empmodulo> Empmodulos { get; set; }

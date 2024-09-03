@@ -13,7 +13,7 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Editar(CursoDto modelo);
         Task<bool> Eliminar(string id);
         Task<int> GetMaxCodigo();
-        Task<string> GetCursochave(string curso);
-        CursoDto GetCursoByChave(string cursochave);
+        Task<CursoDto> GetCursochave(string curso);
+        Task<CursoDto> GetCursoByChave(string cursochave);
     }
 }

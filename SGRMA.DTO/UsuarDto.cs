@@ -72,6 +72,10 @@ namespace SGRMA.DTO
         public string? RolStamp { get; set; }
         public string? RolDescricao { get; set; }
 
+        public string Token { get; set; }
+        public string ResetPasswordToken { get; set; }
+        public DateTime ResetPasswordExpiry { get; set; }
+
         public List<AcessoDto>? Acessos { get; set; }
         public List<ControloUserFormularioDto>? ControloUserFormularios { get; set; }
         public List<ControloDto>? Controlos { get; set; }
@@ -79,7 +83,7 @@ namespace SGRMA.DTO
         public List<TelefoneDto>? Telefone { get; set; }
         //Outros dados
         public string Cprmchave { get; set; }
-        public string Sexochave { get; set; }
+        public string Generochave { get; set; }
         public string NivelAcademicochave { get; set; }
         public string Patentechave { get; set; }
     }

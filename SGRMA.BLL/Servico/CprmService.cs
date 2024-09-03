@@ -41,22 +41,14 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = string.Empty;
-                if (!string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select  * from Cprm where lTrim(rTrim(descricao)) like '%{descricao}%'
-                            order by codcprm";
-                }
-                else 
-                {
-                    qry = $@"select * from Cprm 
-                            order by codcprm";
-                }
+                qry = !string.IsNullOrEmpty(descricao) ? $@"select  * from Cprm where lTrim(rTrim(descricao)) like '%{descricao}%'
+                            order by codcprm" : $@"select * from Cprm order by codcprm";
 
-                //var cprmDto = await _cprmRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationCprmDto(cprmDto);
                 var cprmDt = await _cprmRepository.GetDataTable(qry);
                 var result = await GetCprmDt(cprmDt);
-                return  result;
+
+
+                return result;
             }
             catch
             {
@@ -92,60 +84,7 @@ namespace SGRMA.BLL.Servico
             cprm.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
             return cprm;
         }
-
-        private async Task<PaginationResponse<List<CprmDto>>> ConvertToPaginationCprmDto(DAL.Repository.PaginationResponse<List<Cprm>> Cprm)
-        {
-            var data = GetConvertToCprmDto(Cprm.Data);
-
-            var result = new PaginationResponse<List<CprmDto>>(Cprm.TotalCount, data, Cprm.CurrentPageNumber, Cprm.PageSize);
-
-            return result;
-        }
         
-        private List<CprmDto> GetConvertToCprmDto(List<Cprm> CprmData)
-        {
-            var listCprm = new List<CprmDto>();
-
-            foreach (var cprm in CprmData)
-            {
-                var cprmDto = GetCprm(cprm);
-                listCprm.Add(cprmDto);
-            }
-            return listCprm;
-        }
-
-        private CprmDto GetCprm(Cprm cprm)
-        {
-            var cprmDto = new CprmDto();
-            cprmDto.Codcprm = cprm.Codcprm;
-            cprmDto.Provchave = cprm.Provchave;
-            cprmDto.Descricao = cprm.Descricao;
-            cprmDto.Localizacao = cprm.Localizacao;
-            cprmDto.Telefax = cprm.Telefax;
-            cprmDto.Email = cprm.Email;
-            cprmDto.Telefone = cprm.Telefone;
-            cprmDto.NrRuaAvenida = GetRuaAvenida(cprmDto.Provchave).Result;
-            cprmDto.Qcriou = cprm.Qcriou;
-            cprmDto.Qcdatahora = cprm.Qcdatahora;
-            cprmDto.Qalterou = cprm.Qalterou;
-            cprmDto.Qadatahora = cprm.Qadatahora;
-            return cprmDto;
-        }
-
-        private async Task<string> GetRuaAvenida(string provchave)
-        {
-            var qry = $"select nr_rua_avenida,* from cprm where lTrim(rTrim(provchave))='{provchave.Trim()}'";
-            var ruaAvenidaDt = await _cprmRepository.GetDataTable(qry);
-            if (ruaAvenidaDt.Rows.Count>0)
-            {
-                var ruaavenida = ruaAvenidaDt.Rows[0]["nr_rua_avenida"].ToString();
-                return ruaavenida;
-            }
-            else
-            {
-                return "";
-            }
-        }
 
         public async Task<CprmDto> Criar(CprmDto modelo)
         {

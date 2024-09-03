@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using SGRMA.IOC.Errors;
+using Microsoft.AspNetCore.WebUtilities;
+using System.Text;
 
 namespace SGRMA.Api.Controllers
 {
@@ -20,14 +22,16 @@ namespace SGRMA.Api.Controllers
     {
         private readonly IUsuarService _usuarService;
         private readonly IEmailService _emailService;
+        private readonly IControloUserSistemaService _controloUserSistService;
         private EmailSettings _emailSettings;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public UsuarController(IUsuarService usuarService, IEmailService emailService, IOptions<EmailSettings> options, UserManager<ApplicationUser> userManager)
+        public UsuarController(IUsuarService usuarService, IEmailService emailService, IOptions<EmailSettings> options, UserManager<ApplicationUser> userManager, IControloUserSistemaService controloUserSistService)
         {
             _usuarService = usuarService;
             _emailService = emailService;
             _userManager = userManager;
+            _controloUserSistService = controloUserSistService;
             _emailSettings = options.Value;
         }
 
@@ -118,6 +122,10 @@ namespace SGRMA.Api.Controllers
                         LastName = session.NomeCompleto
                     };
                     session.Token = _usuarService.CreateToken(user);
+
+
+
+                    session.ControloUser = await ControloUserSist(user);
                     rsp.Value = session;
                 }
 
@@ -129,6 +137,43 @@ namespace SGRMA.Api.Controllers
             }
 
             return Ok(rsp);
+        }
+
+        private async Task<ControloUserSistemaDto> ControloUserSist(ApplicationUser user)
+        {
+            var controloUserSistemaDto = new ControloUserSistemaDto();
+
+            var getCont = await _controloUserSistService.GetControloUserSist(user.Userchave);
+            if (getCont == null)
+            {
+                controloUserSistemaDto.Codigo = await _controloUserSistService.GetMaxCodigo(user.Userchave);
+
+                var inicioTime = new TimeSpan(16, 0, 0);
+                var inicioDefault = DateTime.Now.Date + inicioTime;
+
+                controloUserSistemaDto.DataInicioDefault = inicioDefault;
+                controloUserSistemaDto.DataInicio = DateTime.Now;
+                controloUserSistemaDto.HoraInicio = DateTime.Now.ToString("HH:mm:ss");
+                var fimTime = new TimeSpan(7, 0, 0);
+                var fimDefault = DateTime.Now.Date + fimTime;
+                controloUserSistemaDto.DataFimDefault = fimDefault.AddDays(1);
+                controloUserSistemaDto.Activo = true;
+                controloUserSistemaDto.Descricao = "";
+                controloUserSistemaDto.ContadorEntrada = 1;
+                controloUserSistemaDto.ContadorSaida = 0;
+                controloUserSistemaDto.Userchave = user.Userchave;
+                controloUserSistemaDto = await _controloUserSistService.Criar(controloUserSistemaDto);
+            }
+            else 
+            {
+                controloUserSistemaDto = getCont;
+                controloUserSistemaDto.DataInicio = DateTime.Now;
+                controloUserSistemaDto.HoraInicio = DateTime.Now.ToString("HH:mm:ss");
+                controloUserSistemaDto.ContadorEntrada += 1;
+                controloUserSistemaDto = await _controloUserSistService.Update(controloUserSistemaDto, "login");
+            }
+            
+            return controloUserSistemaDto;
         }
 
         [Authorize]
@@ -173,7 +218,7 @@ namespace SGRMA.Api.Controllers
         [Route("GetDelegado")]
         public async Task<IActionResult> GetDelegados(string login)
         {
-            var rsp = new Response<List<UsuarDto>>();
+            var rsp = new Response<UsuarDto>();
             try
             {
                 rsp.Status = true;
@@ -192,7 +237,7 @@ namespace SGRMA.Api.Controllers
         [Route("GetDelegadoByCprm")]
         public async Task<IActionResult> GetDelegadoByCprms(string cprm)
         {
-            var rsp = new Response<List<UsuarDto>>();
+            var rsp = new Response<UsuarDto>();
             try
             {
                 rsp.Status = true;
@@ -207,29 +252,36 @@ namespace SGRMA.Api.Controllers
         }
 
         [HttpGet]
-        [Route("Enviaremailsenha")]
-        public async Task<IActionResult> Enviaremailrecuperarsenha(string nome,string login,string email)
+        [Route("SendForgotPassword")]
+        public async Task<IActionResult> SendForgotPassword(string login,string email)
         {
             var rsp = new Response<string>();
             try
             {
-                rsp.Status = true;
+                var userDto = await _usuarService.GetUsuar(login);
+                var user = new ApplicationUser();
+                if (userDto != null)
+                {
+                    user = await _usuarService.GetUserByLoginAsync(login);
+                }
+                var emailToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(emailToken));
+                userDto.ResetPasswordToken = encodedToken;
+                userDto.ResetPasswordExpiry = DateTime.Now.AddMinutes(15);
 
-                var senha= await _usuarService.Enviaremailrecuperarsenha(login);
-
-                var mailrequest = new MailrequestDto();
-                mailrequest.ToEmail = email.Trim();
-                mailrequest.Subject = "Recuperação da senha de accesso no SGRM"; 
-                mailrequest.Body = "Ola " + nome + " Esta solicitar a senha.\n A sua senha é: " + senha;
-                var emailSettingsDto = new EmailSettingsDto();
-                emailSettingsDto.Email = _emailSettings.Email;
-                emailSettingsDto.Password = _emailSettings.Password;
-                emailSettingsDto.Host = _emailSettings.Host;
-                emailSettingsDto.Displayname = _emailSettings.Displayname;
-                emailSettingsDto.Port = _emailSettings.Port;
-                var result= await _emailService.SendEmailAsync(mailrequest, emailSettingsDto);
-
-                rsp.Value = result;
+                var result = await SendForgotUsernamePassword(userDto,email);
+                var resultToke = await _usuarService.UpdateToken(userDto);
+                if (result && resultToke)
+                {
+                    rsp.Status = true;
+                    rsp.Value = "Enviado com sucesso"; 
+                }
+                else
+                {
+                    rsp.Status = false;
+                    rsp.Value = "Não foi possivel enviar email";
+                }
+                
             }
             catch (Exception ex)
             {
@@ -239,6 +291,77 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
+        
+
+        [HttpGet]
+        [Route("ResetForgotPassword")]
+        public async Task<IActionResult> ResetForgotPassword(string login,string novaSenha,string token)
+        {
+            var rsp = new Response<string>();
+
+            try
+            {
+                
+                var userDto = await _usuarService.GetUsuar(login);
+                userDto.Password = novaSenha;
+                var tokenCode = userDto.ResetPasswordToken;
+                var emailTokenExpiry = userDto.ResetPasswordExpiry;
+                var first = tokenCode != token;
+                var second = emailTokenExpiry < DateTime.Now;
+                //var decodedToken = WebUtility.UrlDecode(tokenCode);
+                var decodedTokenBytes = WebEncoders.Base64UrlDecode(tokenCode);
+                var decodedToken = Encoding.UTF8.GetString(decodedTokenBytes);
+
+                //if (first || !second)
+                if (!second)
+                {
+                    var resetSenha = await _usuarService.ResetForgotPasswords(userDto, decodedToken.Trim());
+                    if (resetSenha)
+                    {
+                        rsp.Status = true;
+                        rsp.Value = "A senha foi alterada com sucesso";
+                    }
+                    else
+                    {
+                        rsp.Status = false;
+                        rsp.Value = "Não foi possivel alterar senha";
+                    }
+                }
+                else
+                {
+                    
+                    rsp.Status = false;
+                    rsp.Value = "O tempo de actualização da senha já expirou tente novamente...";
+                    return Ok(rsp);
+                }
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            return Ok(rsp);
+            
+        }
+
+
+
+        private async Task<bool> SendForgotUsernamePassword(UsuarDto user, string email)
+        {
+            var encodedToken = user.ResetPasswordToken;
+            var mailrequest = new MailrequestDto();
+            mailrequest.ToEmail = email.Trim();
+            mailrequest.Subject = "Recuperação da senha de accesso no SGRM";
+            mailrequest.Body = EmailBodyDto.EmailStringBody(user.Username,user.Login, encodedToken);
+            var emailSettingsDto = new EmailSettingsDto();
+            emailSettingsDto.Email = _emailSettings.Email;
+            emailSettingsDto.Password = _emailSettings.Password;
+            emailSettingsDto.Host = _emailSettings.Host;
+            emailSettingsDto.Displayname = _emailSettings.Displayname;
+            emailSettingsDto.Port = _emailSettings.Port;
+            var result = await _emailService.SendEmailAsync(mailrequest, emailSettingsDto);
+            return result;
+        }
 
         [Authorize]
         [HttpGet]
@@ -259,7 +382,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpGet]
         [Route("Mudarsenha")]
         public async Task<IActionResult> Mudarsenhas(string login, string senhaActual, string novaSenha,string confirmarSenha)
@@ -297,7 +420,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpGet]
         [Route("GetResetSenha")]
         public async Task<IActionResult> GetResetSenhas(string userchave)

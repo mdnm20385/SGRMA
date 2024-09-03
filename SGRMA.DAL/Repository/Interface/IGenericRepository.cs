@@ -21,6 +21,8 @@ namespace SGRMA.DAL.Repository.Interface
         Task<string> InsertOrUpdate(string query);
         Task<DataTable> GetDataTable(string v);
         Task<PaginationResponse<List<TModel>>> GetObjectPagination(int currentNumber, int pagesize,string qry);
+        Task<List<TModel>> GetObjectList(string qry);
+        Task<TModel> GetObject(string qry);
         Task<int> Maxiomo(string tabela, string campo, string condicao);
         DatabaseFacade ReturnDataBaseContext();
         Task<DataTable> ConnectExistentUser(SqlConnection conexao, string query);
@@ -30,5 +32,6 @@ namespace SGRMA.DAL.Repository.Interface
         Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string oldPassword, string newPassword);
 
         Task<ApplicationUser> GetUserByUsernameAsync(string login);
+        Task<string> CheckSingleQuote(string stringNome);
     }
 }

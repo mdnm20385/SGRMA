@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DTO;
-using SGRMA.BLL.Servico;
 using Microsoft.AspNetCore.Authorization;
 
 namespace SGRMA.Api.Controllers

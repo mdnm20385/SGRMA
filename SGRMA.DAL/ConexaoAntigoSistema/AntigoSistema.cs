@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Data;
-using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.Model;
@@ -32,22 +31,24 @@ namespace SGRMA.DAL.ConexaoAntigoSistema
                 bd = GetBd(bd);
                 #region Alterar senha do Login do Utilizador no Sql Server
                 var checkUser = $"use master select name from sys.syslogins where name='{login.Trim()}'";
-                var cckUser = await geral.ConnectExistentUser(ConnectionString(login, password, bd),checkUser);
+                var connectionString = ConnectionString(login, password, bd);
+                var connectionStringSa = ConnectionString("sa", "123", bd);
+                var cckUser = await geral.ConnectExistentUser(connectionString, checkUser);
                 if (cckUser.Rows.Count == 1)
                 {
                     var cmd1 = $"use master alter login {login.Trim()} with password ='{password}'";
                     var cmd2 = $"use master alter server role [sysadmin] add member {login.Trim()}";
                     var cmd3 = $"use master alter login {login.Trim()} enable";
-                    await geral.ConnectExistentUser(ConnectionString("sa", "123", bd), cmd1);
-                    await geral.ConnectExistentUser(ConnectionString("sa", "123", bd), cmd2);
-                    await geral.ConnectExistentUser(ConnectionString("sa", "123", bd), cmd3);
+                    await geral.ConnectExistentUser(connectionStringSa, cmd1);
+                    await geral.ConnectExistentUser(connectionStringSa, cmd2);
+                    await geral.ConnectExistentUser(connectionStringSa, cmd3);
                 }
                 else
                 {
                     var criarLogin = $"create login {login.Trim()} with password = '{password.Trim()}', check_expiration = off, check_policy = off";
                     var criarUser = $"create user {login.Trim()} for login {password.Trim()}";
-                    await geral.ConnectExistentUser(ConnectionString("sa", "123", bd), criarLogin);
-                    await geral.ConnectExistentUser(ConnectionString("sa", "123", bd), criarUser);
+                    await geral.ConnectExistentUser(connectionStringSa, criarLogin);
+                    await geral.ConnectExistentUser(connectionStringSa, criarUser);
 
                 }
 

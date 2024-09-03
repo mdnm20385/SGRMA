@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Web;
 using DevExpress.DataAccess.ObjectBinding;
 using DevExpress.XtraReports.UI;
@@ -13,6 +14,7 @@ using SGRMA.Api.Reports.DevReport.ControlRegistoUtilizador;
 using SGRMA.Api.Reports.DevReport.ConvocacaoPCS;
 using SGRMA.Api.Reports.DevReport.DadosRestritos;
 using SGRMA.Api.Reports.DevReport.Declaracao;
+using SGRMA.Api.Reports.DevReport.Desmobilizado;
 using SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticaSituacao;
 using SGRMA.Api.Reports.DevReport.Estatisticas.MapaEstatisticoGeralCprm;
 using SGRMA.Api.Reports.DevReport.Incorporacao;
@@ -27,17 +29,19 @@ namespace SGRMA.Api.Reports.Service
         readonly string _reportDirectory;
         const string FileExtension = ".repx";
         private readonly IGenericRepository<Mancebo> _manceboRepository;
+        private readonly IGenericRepository<Usuar> _usuarRepository;
         private readonly IGenericRepository<Prov> _provRepository;
         private readonly IGenericRepository<Dist> _distRepository;
         private readonly IGenericRepository<Pad> _padRepository;
         private IWebHostEnvironment _hostingEnvironment;
-        public CustomReportStorageWebExtension(IWebHostEnvironment env, IGenericRepository<Mancebo> manceboRepository, IWebHostEnvironment hostingEnvironment, IGenericRepository<Prov> provRepository, IGenericRepository<Dist> distRepository, IGenericRepository<Pad> padRepository)
+        public CustomReportStorageWebExtension(IWebHostEnvironment env, IGenericRepository<Mancebo> manceboRepository, IWebHostEnvironment hostingEnvironment, IGenericRepository<Prov> provRepository, IGenericRepository<Dist> distRepository, IGenericRepository<Pad> padRepository, IGenericRepository<Usuar> usuarRepository)
         {
             _manceboRepository = manceboRepository;
             _hostingEnvironment = hostingEnvironment;
             _provRepository = provRepository;
             _distRepository = distRepository;
             _padRepository = padRepository;
+            _usuarRepository = usuarRepository;
             _reportDirectory = Path.Combine(env.ContentRootPath, "Relatorios");
             if (!Directory.Exists(_reportDirectory))
             {
@@ -105,8 +109,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosProntoClassificar");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReport(manceboUnico.Cprm, sexo.Sexo, "ListaMancebosProntoClassificar");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
 
                         #endregion
@@ -127,8 +131,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, "", "", "EditalPCSPorProvincia");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo.Sexo, "", "", "EditalPCSPorProvincia");
                         report.DataSource = CreateObjectDataSourcePcsDist(reportName, dataManc);
 
                         #endregion
@@ -149,9 +153,10 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
                         var contador = dictionary["contador"];
+                        var delegado = dictionary["delegado"].Trim();
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, "", "", "EditalPCSPorProvincia");
+                        var sexo = GetSexo(delegado).Result;
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo.Sexo, "", "", "EditalPCSPorProvincia");
                         report.DataSource = CreateObjectDataSourcePcsDist(reportName, dataManc);
 
 
@@ -172,8 +177,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosProntoIncorporar");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReport(manceboUnico.Cprm, sexo.Sexo, "ListaMancebosProntoIncorporar");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
                     }
@@ -191,8 +196,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist,manceboUnico.Prpadm, sexo,manceboUnico.Turno,"", "EditalIncorporacaoPorDistrito");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist,manceboUnico.Prpadm, sexo.Sexo,manceboUnico.Turno,"", "EditalIncorporacaoPorDistrito");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
                     }
@@ -211,8 +216,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo, manceboUnico.Turno, "", "EditalIncorporacaoPorProvincia");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReportPcsDist(manceboUnico.Cprm, manceboUnico.Prdist, manceboUnico.Prpadm, sexo.Sexo, manceboUnico.Turno, "", "EditalIncorporacaoPorProvincia");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
 
                         #endregion
@@ -232,8 +237,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReport(manceboUnico.Prprov, sexo, "EstatisticaIncorporacaoPorEspecial");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReport(manceboUnico.Prprov, sexo.Sexo, "EstatisticaIncorporacaoPorEspecial");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
 
@@ -251,8 +256,8 @@ namespace SGRMA.Api.Reports.Service
 
                         var manceboUnico = mancList[0];
 
-                        var sexo = GetSexo(dictionary["delegado"].Trim());
-                        report = CreateReport(manceboUnico.Cprm, sexo, "ListaMancebosInaptos");
+                        var sexo = GetSexo(dictionary["delegado"].Trim()).Result;
+                        report = CreateReport(manceboUnico.Cprm, sexo.Sexo, "ListaMancebosInaptos");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
 
@@ -383,21 +388,23 @@ namespace SGRMA.Api.Reports.Service
                         var drm = dictionary["drm"]!.Trim();
                         var dataInicio = Convert.ToDateTime(dictionary["dataInicio"]);
                         var dataFim = Convert.ToDateTime(dictionary["dataFim"]);
+                        var intervalo = Convert.ToBoolean(dictionary["intervalo"]);
 
                         var qryLogin = $"select login,username,cprm from usuar where userchave='{dictionary["userchave"]!.Trim()}'";
                         var login = _manceboRepository.GetDataTable(qryLogin).Result;
                         var qCriou = login.Rows[0].Field<string>("login");
                         var nomeUtilizador = login.Rows[0].Field<string>("username");
                         var cprm = login.Rows[0].Field<string>("cprm");
+                        var periodo = string.Empty;
 
                         if (controlo.Trim() == "Inserir FIRM".Trim())
                         {
-                            var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
+                            periodo = intervalo ? $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')" : $"convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dataInicio:yyyy/MM/dd}')";
                             qry = $@"select '' as obsevacao,count(qcriou) as contador,CONVERT(date,qcdatahora,103) as data  from mancebo where {periodo} and lTrim(rTrim(qcriou))='{qCriou!.Trim()}' and situacao='Pronto a Classificar' group by CONVERT(date,qcdatahora,103) order by data";
                         }
                         else if (controlo.Trim() == "Inserir PCS".Trim())
                         {
-                            var periodo = $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
+                            periodo = intervalo ? $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')" : $"convert(datetime, convert(varchar(10), p.qadatahora, 102)) = convert(datetime,'{dataInicio:yyyy/MM/dd}')";
                             qry = $@"select '' as obsevacao,count(p.qalterou) as contador,CONVERT(date,p.qadatahora,103) as data  from mancebo m join pics p on m.mancchave=p.mancchave where {periodo} and situacao in ('Pronto a Incorporar','Inapto','Aguarda Classificação') and lTrim(rTrim(p.qalterou))='{qCriou!.Trim()}' group by CONVERT(date,p.qadatahora,103) order by data";
                         }
 
@@ -441,10 +448,27 @@ namespace SGRMA.Api.Reports.Service
                         var dataInicio = Convert.ToDateTime(dictionary["dataInicio"]);
                         var dataFim = Convert.ToDateTime(dictionary["dataFim"]);
                         var listProv = dictionary["listProv"];
-
+                        situacao = "Mapa Estatístico Geral de Recrutamento e Mobilização";
                         report = CreateReportMapaGrafico(cprm, situacao, tipoGraf,dataInicio,dataFim,"","MapaEstatisticoGeralCPRM");
                         report.DataSource = CreateObjectDataSource(reportName.Trim(), listProv);
 
+                        #endregion
+                    }
+                    else if (reportName.Trim() == "Desmobilizado")
+                    {
+                        #region Desmobilizado
+                        foreach (string parameterName in parameters.AllKeys)
+                        {
+                            dictionary.Add(parameterName, parameters.Get(parameterName));
+                        }
+
+                        var cprm = dictionary["cprm"];
+                        var dataDesmInicio = Convert.ToDateTime(dictionary["dataDesmInicio"]);
+                        var dataDesmFim = Convert.ToDateTime(dictionary["dataDesmFim"]);
+                        var dataManc = dictionary["dataMancebo"];
+                        //var mancList = JsonConvert.DeserializeObject<List<ManceboPcs>>(dataManc);
+                        report = CreateReportDesm(cprm, dataDesmInicio, dataDesmFim, "Desmobilizado");
+                        report.DataSource = CreateObjectDataSource(reportName.Trim(), dataManc);
                         #endregion
                     }
 
@@ -543,6 +567,19 @@ namespace SGRMA.Api.Reports.Service
             }
         }
 
+
+        private XtraReport CreateReportDesm(string cprm,DateTime dataDesmInicio, DateTime dataDesmFim, string origem)
+        { if (origem.Trim() == "Desmobilizado")
+            {
+                var report = new RelatorioManceboDesmobilizado();
+                report.ImprimirListaDesmobilizado(cprm, dataDesmInicio, dataDesmFim, _hostingEnvironment);
+                return report;
+            }
+            else
+            {
+                return null;
+            }
+        }
         #region Mapas e graficos
 
         private XtraReport CreateReportMapaGrafico(string cprm,string situacao, string tipoGraf,DateTime dataInicio,DateTime dataFim,string listProv, string origem)
@@ -989,6 +1026,20 @@ namespace SGRMA.Api.Reports.Service
                 dataSource.DataMember = "GetData";
                 return dataSource;
             }
+
+            if (reportName.StartsWith("Desmobilizado"))
+            {
+                var dataSource = new ObjectDataSource();
+                dataSource.Name = "Desmobilizado";
+                dataSource.DataSource = typeof(ManceboPcsList);
+                var parameter1 = new Parameter("qry", typeof(string), qry);
+                dataSource.Parameters.Add(parameter1);
+                var parameter2 = new Parameter("origem", typeof(string), "Desmobilizado".Trim());
+                dataSource.Parameters.Add(parameter2);
+                dataSource.Constructor = ObjectConstructorInfo.Default;
+                dataSource.DataMember = "GetData";
+                return dataSource;
+            }
             else
             {
                 return null;
@@ -1045,18 +1096,17 @@ namespace SGRMA.Api.Reports.Service
         #endregion
 
 
-        private string GetSexo(string delegado)
+        private async Task<Usuar> GetSexo(string delegado)
         {
             if (!string.IsNullOrEmpty(delegado))
             {
-                var qry = $"select * from usuar where username='{delegado.Trim()}'";
-                var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                var sexo = mancDt.Rows[0].Field<string>("sexo");
-                return sexo;
+                var qry = $"select * from usuar where lTrim(rTrim(username)) ='{delegado.Trim()}'";
+                var manc = await _usuarRepository.GetObject(qry);
+                return manc;
             }
             else
             {
-                return "";
+                return null;
             }
         }
     }

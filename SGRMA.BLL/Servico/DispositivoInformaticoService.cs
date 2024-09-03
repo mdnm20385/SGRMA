@@ -46,21 +46,12 @@ namespace SGRMA.BLL.Servico
             {
 
                 var qry = string.Empty;  
-                if (!string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML' and lTrim(rTrim(cprm)) like '%{descricao.Trim()}%'
+                qry = !string.IsNullOrEmpty(descricao) ? $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML' and lTrim(rTrim(cprm)) like '%{descricao.Trim()}%'
+                            order by codDispositivo" : $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML'
                             order by codDispositivo";
-                }
-                else if (string.IsNullOrEmpty(descricao))
-                {
-                    qry = $@"select * from DispositivoInformatico where marcaDispositivo<>'HP Proliant 350 ML'
-                            order by codDispositivo";
-                }
-
-                //var dispositivoInformaticoDto = await _dispositivoInformaticoRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationDispositivoInformaticoDto(dispositivoInformaticoDto);
-                var dispositivoInformaticoDt = await _dispositivoInformaticoRepository.GetDataTable(qry);
-                var result = GetDispositivoInformaticoDt(dispositivoInformaticoDt);
+                
+                var dispositivoInformaticoDt = await _dispositivoInformaticoRepository.GetObjectList(qry);
+                var result =_mapper.Map<List<DispositivoInformatico>, List<DispositivoInformaticoDto>>(dispositivoInformaticoDt);
                 return  result;
             }
             catch

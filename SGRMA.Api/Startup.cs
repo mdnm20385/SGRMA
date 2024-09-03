@@ -19,7 +19,6 @@ using DevExpress.Security.Resources;
 using SGRMA.IOC.Extensions;
 using SGRMA.Api.Middleware;
 using SGRMA.Model;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 namespace SGRMA.Api
 {

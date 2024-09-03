@@ -110,8 +110,8 @@ namespace SGRMA.Api.Controllers
             var rsp = new Response<ImenuDto>();
             try
             {
-                rsp.Status = true;
                 rsp.Value = await _imenuService.Criar(menu);
+                rsp.Status = true;
             }
             catch (Exception ex)
             {
@@ -130,8 +130,8 @@ namespace SGRMA.Api.Controllers
             var rsp = new Response<ImenuItemDto>();
             try
             {
-                rsp.Status = true;
                 rsp.Value = await _iimenuItemService.CriarSubmenu(submenu);
+                rsp.Status = true;
             }
             catch (Exception ex)
             {

@@ -7,6 +7,7 @@ using SGRMA.BLL.GetObject.Key;
 using SGRMA.BLL.GetObject.Rsa;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DAL.ConexaoAntigoSistema;
+using SGRMA.DAL.Repository;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.DTO;
 using SGRMA.Model;
@@ -16,10 +17,12 @@ namespace SGRMA.BLL.Servico
     public class AntigoSistemaService : IAntigoSistemaService
     {
         private readonly IGenericRepository<Cadastro> _cadastroRepository;
+        private readonly IUsuarService _usuarService;
 
-        public AntigoSistemaService(IGenericRepository<Cadastro> cadastroRepository)
+        public AntigoSistemaService(IGenericRepository<Cadastro> cadastroRepository, IUsuarService usuarService)
         {
             _cadastroRepository = cadastroRepository;
+            _usuarService = usuarService;
         }
 
 
@@ -40,7 +43,8 @@ namespace SGRMA.BLL.Servico
                 }
                 else
                 {
-                    qry = $"select * from CADASTRO where Nome like '%{nimnome.Trim()}%'";
+                    var nomequote = await _cadastroRepository.CheckSingleQuote(nimnome);
+                    qry = $"select * from CADASTRO where lower(lTrim(rTrim(Nome))) like '%{nomequote.ToLower().Trim()}%'";
                 }
 
                 var resultDt = await _cadastroRepository.GetDataAntigoSistema(qry, AntigoSistema.ConnectionString(login, senha, bd));
@@ -73,7 +77,7 @@ namespace SGRMA.BLL.Servico
                 AntigoSistema.CriarLogin(login, senha, bd, _cadastroRepository);
                 string qry;
 
-                qry = $"select * from CADASTRO where lTrim(rTrim(nome))='{nome!.Trim()}' and nim={nim}";
+                qry = $"select * from CADASTRO where lower(lTrim(rTrim(Nome)))='{nome!.ToLower().Trim()}' and nim={nim}";
                 var resultDt = await _cadastroRepository.GetDataAntigoSistema(qry, AntigoSistema.ConnectionString(login, senha, bd));
                 if (resultDt.Rows.Count > 0)
                 {
@@ -261,11 +265,10 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}'";
-                var passDt = _cadastroRepository.GetDataTable(qry).Result;
+                var usuarDto = _usuarService.GetUsuarByLoginObject(login).Result;
 
                 var txtKeys = TxtKeys.Key().Trim();
-                var password = EncryptDecrypt.RsaDecription(passDt.Rows[0]["password"].ToString(), txtKeys);
+                var password = EncryptDecrypt.RsaDecription(usuarDto.Password, txtKeys);
                 return password;
             }
             catch

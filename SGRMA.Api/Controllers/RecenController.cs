@@ -64,12 +64,12 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetRecen")]
-        public async Task<IActionResult> GetRecens(string nome,int tipo)
+        public async Task<IActionResult> GetRecens(string nome, string cprm, string rol, int tipo)
         {
             var rsp = new Response<List<RecenDto>>();
             try
             {
-                rsp.Value = await _recenService.Lista(nome, tipo);
+                rsp.Value = await _recenService.Lista(nome, cprm, rol, tipo);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -132,12 +132,12 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetRecenseadorBydesc")]
-        public async Task<IActionResult> GetRecenseadorByNome(string nome)
+        public async Task<IActionResult> GetRecenseadorByNome(string nome, string tipo)
         {
             var rsp = string.Empty;
             try
             {
-                rsp = await _recenService.GetRecenseadorByNome(nome);
+                rsp = await _recenService.GetRecenseadorByNome(nome,tipo);
             }
             catch
             {

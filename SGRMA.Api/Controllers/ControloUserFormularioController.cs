@@ -6,6 +6,8 @@ using System;
 using SGRMA.Api.Utilitario;
 using SGRMA.BLL.Servico.Interface;
 using Microsoft.AspNetCore.Authorization;
+using DevExpress.Xpo;
+using SGRMA.Model;
 
 namespace SGRMA.Api.Controllers
 {
@@ -14,31 +16,26 @@ namespace SGRMA.Api.Controllers
     public class ControloUserFormularioController : ControllerBase
     {
         private readonly IControloUserFormularioService _controloUserService;
+        private readonly IControloUserSistemaService _controloUserSistService;
+        
 
-        public ControloUserFormularioController(IControloUserFormularioService controloUserService)
+        public ControloUserFormularioController(IControloUserFormularioService controloUserService, IControloUserSistemaService controloUserSistService)
         {
             _controloUserService = controloUserService;
+            _controloUserSistService = controloUserSistService;
         }
 
 
         [Authorize]
         [HttpGet]
         [Route("GetControloUserForm")]
-        public async Task<IActionResult> GetControloUserFormulario(string username,string login, DateTime dataInicio, DateTime dataFim)
+        public async Task<IActionResult> GetControloUserFormulario(string username,string login, DateTime dataInicio, DateTime dataFim,bool intervaloAnos)
         {
             var rsp = new Response<List<ControloUserFormularioDto>>();
             try
             {
-                if (!string.IsNullOrEmpty(username) && username.Trim() != "undefined".Trim() && !string.IsNullOrEmpty(login) && login.Trim() != "undefined".Trim() )
-                {
-                    rsp.Status = true;
-                    rsp.Value = await _controloUserService.GetControloUserFormulario(username,login, dataInicio, dataFim);
-                    
-                }
-                else
-                {
-                    return null;
-                }
+                rsp.Status = true;
+                rsp.Value = await _controloUserService.GetControloUserFormulario(username, login, dataInicio, dataFim, intervaloAnos);
 
             }
             catch (Exception ex)
@@ -49,7 +46,7 @@ namespace SGRMA.Api.Controllers
 
             return Ok(rsp);
         }
-        
+
 
 
         [Authorize]
@@ -84,6 +81,8 @@ namespace SGRMA.Api.Controllers
             try
             {
                 rsp.Status = true;
+
+                var cont = await ControloUserSist(userchave);
                 rsp.Value = await _controloUserService.AddControlUserForms(nomeUtilizador, cprm, login, userchave, inicioSessao, fechoSessao, abrirFormNormal, fecharFormNormal,
                     textFormulario, form, text, inicio, fecho);
 
@@ -98,5 +97,22 @@ namespace SGRMA.Api.Controllers
         }
 
 
+
+        private async Task<ControloUserSistemaDto> ControloUserSist(string userchave)
+        {
+            var controloUserSistemaDto = new ControloUserSistemaDto();
+
+            var getCont = await _controloUserSistService.GetControloUserSist(userchave);
+            if (getCont != null)
+            {
+                controloUserSistemaDto.DataFim = DateTime.Now;
+                controloUserSistemaDto.HoraFim = DateTime.Now.ToString("HH:mm:ss"); 
+                controloUserSistemaDto.ContadorSaida += 1;
+                controloUserSistemaDto.Userchave = userchave;
+                await _controloUserSistService.Update(controloUserSistemaDto, "out");
+            }
+
+            return controloUserSistemaDto;
+        }
     }
 }

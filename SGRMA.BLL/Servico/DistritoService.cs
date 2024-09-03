@@ -38,9 +38,8 @@ namespace SGRMA.BLL.Servico
         public async Task<List<DistritoDto>> Lista(string provchave)
         {
             var qry = $"select * from dist where lTrim(rTrim(provchave))='{provchave.Trim()}'";
-            var controlo = await _distRepository.GetDataTable(qry);
-            var distritoDto = new DistritoDto();
-            var distritoList = GetObjectInstance.ConvertDataTable(controlo, distritoDto);
+            var dist = await _distRepository.GetObjectList(qry);
+            var distritoList = _mapper.Map<List<Dist>, List<DistritoDto>>(dist);
             return distritoList;
         }
 
@@ -49,10 +48,8 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from dist where lTrim(rTrim(provchave)) ='{provchave.Trim()}'";
-                var dt = await _distRepository.GetDataTable(qry);
-                var distrito = new DistritoDto();
-                var distritoList = GetObjectInstance.ConvertDataTable(dt, distrito);
-
+                var dist = await _distRepository.GetObjectList(qry);
+                var distritoList = _mapper.Map<List<Dist>, List<DistritoDto>>(dist);
                 return distritoList;
             }
             catch (Exception ex)
@@ -152,15 +149,12 @@ namespace SGRMA.BLL.Servico
 
         public DistritoDto GetDistDesc(string descricao)
         {
-            DistritoDto distritoDto = new DistritoDto();
+            var distritoDto = new DistritoDto();
             if (!string.IsNullOrEmpty(descricao))
             {
                 var qry = $"select * from dist where lTrim(rTrim(descricao)) ='{descricao.Trim()}'";
-                var distDt =  _distRepository.GetDataTable(qry).Result;
-                var distchave=distDt.Rows[0]["distchave"].ToString()!.Trim();
-                distritoDto.Coddist = Convert.ToDecimal(distDt.Rows[0]["coddist"]);
-                distritoDto.Distchave = distDt.Rows[0]["distchave"].ToString()!.Trim();
-                distritoDto.Descricao = distDt.Rows[0]["descricao"].ToString()!.Trim();
+                var distDt =  _distRepository.GetObject(qry).Result;
+                distritoDto = _mapper.Map<Dist, DistritoDto>(distDt);
                 return distritoDto;
             }
             else
@@ -176,10 +170,8 @@ namespace SGRMA.BLL.Servico
                 var provchave = await _provService.GetProvchaves(prov);
 
                 var qry = $"select * from dist where lTrim(rTrim(provchave)) ='{provchave.Trim()}'";
-                var dt = await _distRepository.GetDataTable(qry);
-                var distrito = new DistritoDto();
-                var distritoList = GetObjectInstance.ConvertDataTable(dt, distrito);
-
+                var dist = await _distRepository.GetObjectList(qry);
+                var distritoList = _mapper.Map<List<Dist>, List<DistritoDto>>(dist);
                 return distritoList;
             }
             catch (Exception ex)
@@ -195,16 +187,8 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(dist))
                 {
                     var qry = $"select * from dist where lTrim(rTrim(descricao)) ='{dist}'";
-                    var dt = await _distRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["distchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    var distrito = await _distRepository.GetObject(qry);
+                    return distrito != null ? distrito.Distchave : "";
                 }
                 else
                 {
@@ -224,12 +208,8 @@ namespace SGRMA.BLL.Servico
             if (!string.IsNullOrEmpty(distchave))
             {
                 var qry = $"select * from dist where lTrim(rTrim(distchave))='{distchave.Trim()}'";
-                var distDt = _distRepository.GetDataTable(qry).Result;
-                distDto.Coddist = Convert.ToDecimal(distDt.Rows[0]["coddist"]);
-                distDto.Distchave = distDt.Rows[0]["distchave"].ToString();
-                distDto.Descricao = distDt.Rows[0]["descricao"].ToString();
-                distDto.Provchave = distDt.Rows[0]["provchave"].ToString();
-                distDto.Codprov = Convert.ToDecimal(distDt.Rows[0]["codprov"]);
+                var distDt = _distRepository.GetObject(qry).Result;
+                distDto = _mapper.Map<Dist, DistritoDto>(distDt);
 
                 return distDto;
             }
@@ -242,8 +222,8 @@ namespace SGRMA.BLL.Servico
         public async Task<string> GetDistByStamp(string distchave)
         {
             var qry = $"select * from dist where lTrim(rTrim(distchave))='{distchave}'";
-            var contratoDt = await _distRepository.GetDataTable(qry);
-            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["descricao"].ToString();
+            var contratoDt = await _distRepository.GetObject(qry);
+            return contratoDt == null ? "" : contratoDt.Descricao;
         }
     }
 }

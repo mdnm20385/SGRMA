@@ -61,5 +61,8 @@ namespace SGRMA.DTO
         public bool SelCombatente { get; set; }
         public bool SelControlarUtilizadorFirmPcs { get; set; }
         public string Token { get; set; }
+        public string ResetPasswordToken { get; set; }
+        public string ResetPasswordExpiry { get; set; }
+        public ControloUserSistemaDto ControloUser { get; set; }
     }
 }

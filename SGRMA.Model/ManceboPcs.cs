@@ -109,5 +109,8 @@ namespace SGRMA.Model
         public string ProvinciaMaputo { get; set; }
         public string CidadeMaputo { get; set; }
         public string Descricao { get; set; }
+        public string OrgaoDescricao { get; set; }
+        public string UnidadeDescricao { get; set; }
+        public string OrdemServico { get; set; }
     }
 }
