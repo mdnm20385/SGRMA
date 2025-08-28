@@ -13,9 +13,9 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Eliminar(string id);
         Task<int> GetMaxCodigo(string provchave);
         //string GetProvByDesc(string recenMorprov);
-        ProvDto GetProvDesc(string recenMorprov);
+        Task<ProvDto> GetProvDesc(string recenMorprov);
         Task<string> GetProvchaves(string prov);
-        ProvDto GetProvByChave(string recprovchave);
+        Task<ProvDto> GetProvByChave(string recprovchave);
         Task<string> GetProvByStamp(string provchave);
     }
 }

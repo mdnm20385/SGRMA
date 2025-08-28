@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -39,33 +40,38 @@ namespace SGRMA.BLL.Servico
 
         public async Task<List<PadDto>> Lista(string distchave)
         {
-            var qry = $"select * from pad where lTrim(rTrim(distchave)) ='{distchave.Trim()}'";
-            var controlo = await _padRepository.GetDataTable(qry);
-            var padDto = new PadDto();
-            var padList = GetObjectInstance.ConvertDataTable(controlo, padDto);
-            return padList;
+
+            //var qry = $"select * from pad where lTrim(rTrim(distchave)) ='{distchave.Trim()}'";
+            //var controlo = await _padRepository.GetDataTable(qry);
+            //var padDto = new PadDto();
+            //var padList = GetObjectInstance.ConvertDataTable(controlo, padDto);
+            //return padList;
+            var listaPad = (await _padRepository.Consultar()).Where(x => x.Distchave.Trim() == distchave.Trim());
+            return _mapper.Map<List<PadDto>>(listaPad.ToList());
         }
 
         public async Task<List<PadDto>> GetPadByDist(string distchave)
         {
             try
             {
-                var qry = $"select * from pad where lTrim(rTrim(distchave))='{distchave.Trim()}'";
-                var padDt = await _padRepository.GetDataTable(qry);
-                var padList = new List<PadDto>();
+                //var qry = $"select * from pad where lTrim(rTrim(distchave))='{distchave.Trim()}'";
+                //var padDt = await _padRepository.GetDataTable(qry);
+                //var padList = new List<PadDto>();
 
-                foreach (DataRow padDto in padDt.Rows)
-                {
-                    var pad = new PadDto();
-                    pad.Codpad = Convert.ToDecimal(padDto["codpad"]);
-                    pad.Coddist = Convert.ToDecimal(padDto["coddist"]);
-                    pad.Pad = padDto["pad"].ToString()!.Trim();
-                    pad.Distchave = padDto["distchave"].ToString()!.Trim();
-                    pad.Padchave = padDto["padchave"].ToString()!.Trim();
-                    padList.Add(pad);
-                }
+                //foreach (DataRow padDto in padDt.Rows)
+                //{
+                //    var pad = new PadDto();
+                //    pad.Codpad = Convert.ToDecimal(padDto["codpad"]);
+                //    pad.Coddist = Convert.ToDecimal(padDto["coddist"]);
+                //    pad.Pad = padDto["pad"].ToString()!.Trim();
+                //    pad.Distchave = padDto["distchave"].ToString()!.Trim();
+                //    pad.Padchave = padDto["padchave"].ToString()!.Trim();
+                //    padList.Add(pad);
+                //}
 
-                return padList;
+                //return padList;
+                var listaPad = (await _padRepository.Consultar()).Where(x => x.Distchave.Trim() == distchave.Trim());
+                return _mapper.Map<List<PadDto>>(listaPad.ToList());
             }
             catch (Exception ex)
             {
@@ -190,23 +196,27 @@ namespace SGRMA.BLL.Servico
             return coddist;
         }
 
-        public PadDto GetPadDesc(string descricao)
+        public async Task<PadDto> GetPadDesc(string descricao)
         {
-            PadDto padDto = new PadDto();
-            if (!string.IsNullOrEmpty(descricao))
-            {
-                var qry = $"select * from pad where lTrim(rTrim(pad))='{descricao.Trim()}'";
-                var padDt = _padRepository.GetDataTable(qry).Result;
+            //PadDto padDto = new PadDto();
+            //if (!string.IsNullOrEmpty(descricao))
+            //{
+            //    var qry = $"select * from pad where lTrim(rTrim(pad))='{descricao.Trim()}'";
+            //    var padDt = _padRepository.GetDataTable(qry).Result;
 
-                padDto.Codpad = Convert.ToDecimal(padDt.Rows[0]["codpad"]);
-                padDto.Padchave = padDt.Rows[0]["padchave"].ToString()?.Trim();
-                padDto.Pad = padDt.Rows[0]["pad"].ToString()?.Trim();
-                return padDto;
-            }
-            else
-            {
-                return padDto;
-            }
+            //    padDto.Codpad = Convert.ToDecimal(padDt.Rows[0]["codpad"]);
+            //    padDto.Padchave = padDt.Rows[0]["padchave"].ToString()?.Trim();
+            //    padDto.Pad = padDt.Rows[0]["pad"].ToString()?.Trim();
+            //    return padDto;
+            //}
+            //else
+            //{
+            //    return padDto;
+            //}
+            var padList = await _padRepository.Consultar();
+            var pad = padList.FirstOrDefault(x => x.Pad1.Trim() == descricao.Trim()); 
+            var result = _mapper.Map<PadDto>(pad);
+            return result;
         }
 
         public async Task<List<PadDto>> GetPadByDistDesc(string dist)
@@ -219,22 +229,25 @@ namespace SGRMA.BLL.Servico
                 {
                     var distr = await _distritoService.GetDistchave(dist);
 
-                    var qry = $"select * from pad where lTrim(rTrim(distchave)) ='{distr.Trim()}'";
-                    var dt = await _padRepository.GetDataTable(qry);
+                    //var qry = $"select * from pad where lTrim(rTrim(distchave)) ='{distr.Trim()}'";
+                    //var dt = await _padRepository.GetDataTable(qry);
 
-                    foreach (DataRow dr in dt.Rows)
-                    {
-                        var distrito = new PadDto
-                        {
-                            Codpad = Convert.ToDecimal(dr["codpad"]),
-                            Coddist = Convert.ToDecimal(dr["coddist"]),
-                            Pad = dr["pad"].ToString(),
-                            Distchave = dr["distchave"].ToString(),
-                            Padchave = dr["padchave"].ToString()
-                        };
-                        padList.Add(distrito);
-                    }
-                    return padList;
+                    //foreach (DataRow dr in dt.Rows)
+                    //{
+                    //    var distrito = new PadDto
+                    //    {
+                    //        Codpad = Convert.ToDecimal(dr["codpad"]),
+                    //        Coddist = Convert.ToDecimal(dr["coddist"]),
+                    //        Pad = dr["pad"].ToString(),
+                    //        Distchave = dr["distchave"].ToString(),
+                    //        Padchave = dr["padchave"].ToString()
+                    //    };
+                    //    padList.Add(distrito);
+                    //}
+                    //return padList;
+                    var padResult = (await _padRepository.Consultar()).Where(x => x.Distchave.Trim() == distr.Trim());
+                    var result = _mapper.Map<List<PadDto>>(padResult);
+                    return result;
                 }
                 else
                 {
@@ -253,17 +266,22 @@ namespace SGRMA.BLL.Servico
             {
                 if (!string.IsNullOrEmpty(pad))
                 {
-                    var qry = $"select * from pad where lTrim(rTrim(pad)) ='{pad.Trim()}'";
-                    var dt = await _padRepository.GetDataTable(qry);
-                    if (dt.Rows.Count>0)
-                    {
-                        var result = dt.Rows[0]["padchave"].ToString()!.Trim();
-                        return result;
-                    }
-                    else
-                    {
-                        return "";
-                    }
+                    //var qry = $"select * from pad where lTrim(rTrim(pad)) ='{pad.Trim()}'";
+                    //var dt = await _padRepository.GetDataTable(qry);
+                    //if (dt.Rows.Count>0)
+                    //{
+                    //    var result = dt.Rows[0]["padchave"].ToString()!.Trim();
+                    //    return result;
+                    //}
+                    //else
+                    //{
+                    //    return "";
+                    //}
+
+                    var padList = await _padRepository.Consultar();
+                    var pads = padList.FirstOrDefault(x => x.Pad1.Trim() == pad.Trim());
+                    var result = _mapper.Map<PadDto>(pads);
+                    return result == null ? "" : result.Padchave;
                 }
                 else
                 {
@@ -278,20 +296,24 @@ namespace SGRMA.BLL.Servico
 
         }
         
-        public PadDto GetPadByChave(string recpadchave)
+        public async Task<PadDto> GetPadByChave(string recpadchave)
         {
             var padDto = new PadDto();
             if (!string.IsNullOrEmpty(recpadchave))
             {
-                var qry = $"select * from pad where lTrim(rTrim(padchave))='{recpadchave.Trim()}'";
-                var distDt = _padRepository.GetDataTable(qry).Result;
-                padDto.Codpad = Convert.ToDecimal(distDt.Rows[0]["codpad"]);
-                padDto.Coddist = Convert.ToDecimal(distDt.Rows[0]["coddist"]);
-                padDto.Pad = distDt.Rows[0]["pad"].ToString();
-                padDto.Distchave = distDt.Rows[0]["distchave"].ToString();
-                padDto.Padchave = distDt.Rows[0]["padchave"].ToString();
+                //var qry = $"select * from pad where lTrim(rTrim(padchave))='{recpadchave.Trim()}'";
+                //var distDt = _padRepository.GetDataTable(qry).Result;
+                //padDto.Codpad = Convert.ToDecimal(distDt.Rows[0]["codpad"]);
+                //padDto.Coddist = Convert.ToDecimal(distDt.Rows[0]["coddist"]);
+                //padDto.Pad = distDt.Rows[0]["pad"].ToString();
+                //padDto.Distchave = distDt.Rows[0]["distchave"].ToString();
+                //padDto.Padchave = distDt.Rows[0]["padchave"].ToString();
 
-                return padDto;
+                //return padDto;
+
+                var padList = await _padRepository.Consultar();
+                var pad = padList.FirstOrDefault(x => x.Padchave.Trim() == recpadchave.Trim()); 
+                return _mapper.Map<PadDto>(pad);
             }
             else
             {
@@ -301,9 +323,13 @@ namespace SGRMA.BLL.Servico
 
         public async Task<string> GetPadByStamps(string padchave)
         {
-            var qry = $"select * from pad where lTrim(rTrim(padchave))='{padchave}'";
-            var contratoDt = await _padRepository.GetDataTable(qry);
-            return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["pad"].ToString();
+            //var qry = $"select * from pad where lTrim(rTrim(padchave))='{padchave}'";
+            //var contratoDt = await _padRepository.GetDataTable(qry);
+            //return contratoDt.Rows.Count == 0 ? "" : contratoDt.Rows[0]["pad"].ToString();
+            var padList = await _padRepository.Consultar();
+            var pad = padList.FirstOrDefault(x => x.Padchave.Trim() == padchave.Trim());
+            var padResult= _mapper.Map<PadDto>(pad);
+            return padResult == null ? "" : padResult.Pad;
         }
     }
 }

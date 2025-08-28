@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SGRMA.DAL.DbContext.Config;
 using SGRMA.Model;
 
 #nullable disable
@@ -98,6 +99,10 @@ namespace SGRMA.DAL.DbContext
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlServer(options => options.CommandTimeout(2000));
+            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1038,6 +1043,8 @@ namespace SGRMA.DAL.DbContext
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("cprm_prov_fk");
             });
+
+            //modelBuilder.ApplyConfiguration(new CprmConfig());
 
             modelBuilder.Entity<Cra>(entity =>
             {

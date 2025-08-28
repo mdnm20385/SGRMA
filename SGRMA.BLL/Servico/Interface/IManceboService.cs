@@ -15,13 +15,13 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Editar(ManceboDto modelo);
         Task<bool> Eliminar(string id);
         Task<List<ManceboDto>> GetMancebos(string nimNome, string login, string rol);
-        Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao, DateTime dataInicio, DateTime dataFim);
+        Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao, DateTime? dataInicio, DateTime ? dataFim);
 
-        Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim);
-        Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim);
+        Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime? dataInicio, DateTime? dataFim);
+        Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime? dataInicio, DateTime? dataFim);
 
         //Task<ManceboDto> Desmobilizacao(ManceboDto manceboDto);
-        Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome);
+        Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome, string cprm);
         Task<bool> Desmobilizacao(ManceboDto manceboDto);
         Task<string> RemoverMancdoc(string mancdocchave);
         Task<string> RemoverFormacao(string formacchave);
@@ -38,6 +38,9 @@ namespace SGRMA.BLL.Servico.Interface
         Task<string> ConvocacaoIncorporacaoMancebo(string especialidade, string destino, string cib, string turno,string sessao, List<PicDto> picList);
         Task<ManceboDto> GetConvocacaoDirectaIncorporacao(string nimNome);
         Task<string> ConvocacaoDirectaManceboIncorp(string especialidade, string destino, string cib, string turno, string sessao, ManceboDto mancebo);
+        Task<string> CancelarMancConvocadoPcs(long nim, string sessao);
+        Task<string> CancelarMancConvocadoIncorp(long nim, string sessao);
+        
         Task<ManceboDto> GetIncorporarMancebo(string nimNome);
 
         Task<string> IncorporarMancebo(string situacao, DateTime anoincorp, string centronstrucaobasica, string sessao,ManceboDto mancebo);

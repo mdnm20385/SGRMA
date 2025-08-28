@@ -1,5 +1,4 @@
 ﻿using SGRMA.BLL.Servico.Interface;
-using System.Net.Mail;
 using System.Net.NetworkInformation;
 using System.Text;
 using System;
@@ -9,11 +8,11 @@ using Microsoft.Win32;
 using System.Net;
 using System.Threading.Tasks;
 using SGRMA.DTO;
-using System.Security.Policy;
-using SGRMA.BLL.GetObject;
 using SGRMA.Model;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SGRMA.DAL.Repository.Interface;
+using System.Collections.Generic;
 
 namespace SGRMA.BLL.Servico
 {
@@ -55,6 +54,7 @@ namespace SGRMA.BLL.Servico
                 modelo.MacAddressDispStamp = comp.MacAddressDispStamp;
                 modelo.NomeDisp = comp.FullComputerName;
                 modelo.MacAddress = comp.MacAddress;
+                modelo.Username= comp.Username;
                 modelo.Qcdatahora = Convert.ToDateTime(comp.Data);
 
                 var cprmCriado = await _macRepository.Criar(_mapper.Map<MacAddressDispositivo>(modelo));
@@ -73,6 +73,26 @@ namespace SGRMA.BLL.Servico
             {
                 throw new TaskCanceledException(ex.Message);
             }
+        }
+
+        public async Task<MacAddressDispositivoDto> GetMac(string username)
+        {
+            //var comp = await (await _macRepository.Consultar(m =>
+            //    m.Username.Equals(username) && m.Qcdatahora == DateTime.Now)).ToListAsync();
+
+            var ultimoRegistroHoje =await (await _macRepository.Consultar(m =>
+                    m.Username.Equals(username) &&
+                    m.Qcdatahora >= DateTime.Today &&
+                    m.Qcdatahora < DateTime.Now.AddDays(1))).OrderByDescending(m => m.Qcdatahora)
+                .FirstOrDefaultAsync();
+            if (ultimoRegistroHoje == null)
+            {
+                Console.WriteLine($"[GetMac] Nenhum resultado encontrado para user: {username}");
+                return null; // devolve null em vez de crashar
+            }
+            var resultado= _mapper.Map<MacAddressDispositivoDto>(ultimoRegistroHoje);
+            return resultado;
+
         }
 
         private void RegisterProtocolHandler(string protocol, string applicationPath)

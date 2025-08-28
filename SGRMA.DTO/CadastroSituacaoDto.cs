@@ -10,9 +10,9 @@ namespace SGRMA.DTO
         public string SituacaoClass { get; set; }
         public string SituacaoDist { get; set; }
         public string SituacaoRt { get; set; }
-        public DateTime DataSituacaoRec { get; set; }
-        public DateTime DatasituacaoClass { get; set; }
-        public DateTime DatasituacaoDist { get; set; }
-        public DateTime DatasituacaoRt { get; set; }
+        public DateTime? DataSituacaoRec { get; set; }
+        public DateTime? DatasituacaoClass { get; set; }
+        public DateTime? DatasituacaoDist { get; set; }
+        public DateTime? DatasituacaoRt { get; set; }
     }
 }

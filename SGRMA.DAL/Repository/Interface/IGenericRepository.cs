@@ -32,6 +32,7 @@ namespace SGRMA.DAL.Repository.Interface
         Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string oldPassword, string newPassword);
 
         Task<ApplicationUser> GetUserByUsernameAsync(string login);
+        Task<string> GetTokePassAsync(ApplicationUser user);
         Task<string> CheckSingleQuote(string stringNome);
     }
 }

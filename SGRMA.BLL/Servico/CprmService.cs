@@ -4,8 +4,10 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.Servico.Interface;
+using SGRMA.DAL.DbContext;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.DTO;
 using SGRMA.Model;
@@ -15,12 +17,14 @@ namespace SGRMA.BLL.Servico
     public class CprmService : ICprmService
     {
         private readonly IGenericRepository<Cprm> _cprmRepository;
-        private readonly IMapper _mapper;
+        private readonly IMapper _mapper; 
+        private readonly DbSgrmContext _dbContext;
 
-        public CprmService(IGenericRepository<Cprm> cprmRepository, IMapper mapper)
+        public CprmService(IGenericRepository<Cprm> cprmRepository, IMapper mapper, DbSgrmContext dbContext)
         {
             _cprmRepository = cprmRepository;
             _mapper = mapper;
+            _dbContext= dbContext;
         }
         public async Task<List<CprmDto>> Lista()
         {
@@ -43,6 +47,9 @@ namespace SGRMA.BLL.Servico
                 var qry = string.Empty;
                 qry = !string.IsNullOrEmpty(descricao) ? $@"select  * from Cprm where lTrim(rTrim(descricao)) like '%{descricao}%'
                             order by codcprm" : $@"select * from Cprm order by codcprm";
+
+                //var cprmsss = await _dbContext.Cprms.ToListAsync();
+                //var cprmDtss = await _cprmRepository.GetObjectList(qry);
 
                 var cprmDt = await _cprmRepository.GetDataTable(qry);
                 var result = await GetCprmDt(cprmDt);

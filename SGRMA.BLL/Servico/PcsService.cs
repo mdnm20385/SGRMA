@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DAL.Repository.Interface;
@@ -62,391 +61,222 @@ namespace SGRMA.BLL.Servico
                 var picMancebo = await _picRepository.Consultar();
                 return _mapper.Map<List<PicDto>>(picMancebo.ToList());
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        public async Task<List<PcsManceboDto>> GetPics(string nimNome, string login, string rol,bool visualizar)
+        public async Task<List<PcsManceboDto>> GetPics(string nimNome, string login, string rol)
         {
             try
             {
-                var result = new List<PcsManceboDto>();
-                var qry = string.Empty;
+                var manceboQuery = (await _manceboRepository.Consultar()).AsNoTracking();
+                var picQuery = (await _picRepository.Consultar()).AsNoTracking();
+                var pcsManceboList = new List<PcsManceboDto>();
                 var dia = DateTime.Now;
-                var data = $" convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dia:yyyy/MM/dd}')";
-
 
                 if (!string.IsNullOrEmpty(nimNome))
                 {
                     if (CheckIntOrString(nimNome))
                     {
-                        qry = $@"select * from pics p join mancebo m on p.mancchave=m.mancchave where lTrim(rTrim(situacao))<>'Pronto a Classificar' and p.nim ={nimNome}
-                                order by p.nome";
+                        var nim = Convert.ToInt64(nimNome);
+                        var pcsResultado = await picQuery.Join(manceboQuery, p => p.Mancchave, m => m.Mancchave,
+                                (p, m) => new { Pics = p, Mancebo = m }).Where(x => !x.Mancebo.Situacao.Contains("Pronto a Classificar") && x.Pics.Nim.Equals(nim))
+                            .OrderBy(x => x.Pics.Nome).ToListAsync();
+                        var pcsResultadoTupla = pcsResultado.Select(x => (x.Pics, x.Mancebo)).ToList();
+
+                        var pcsManceboDtoList = GetPcsManceboPic(pcsResultadoTupla);
+                        pcsManceboList = await GetPicMancebo(pcsManceboDtoList);
                     }
                     else
                     {
-                        var nomequotes = await _picRepository.CheckSingleQuote(nimNome);
-                        qry = $@"select * from pics p join mancebo m on p.mancchave=m.mancchave where lTrim(rTrim(situacao))<>'Pronto a Classificar' and lower(lTrim(rTrim(p.nome))) like '%{nomequotes.ToLower().Trim()}%'
-                                order by p.nome";
+                        var pcsResultado = await picQuery.Join(manceboQuery, p => p.Mancchave, m => m.Mancchave,
+                                (p, m) => new { Pics= p, Mancebo=m }).Where(x => !x.Mancebo.Situacao.Contains("Pronto a Classificar") && x.Pics.Nome.Contains(nimNome))
+                            .OrderBy(x => x.Pics.Nome).ToListAsync();
+                        var pcsResultadoTupla = pcsResultado.Select(x => (x.Pics, x.Mancebo)).ToList();
+
+                        var pcsManceboDtoList = GetPcsManceboPic(pcsResultadoTupla);
+                        pcsManceboList =await GetPicMancebo(pcsManceboDtoList);
+
                     }
                 }
                 else
                 {
-                    //if (!string.IsNullOrEmpty(rol) && rol.Trim() == "Utilizador Normal".Trim())
-                    //{
-                    //    qry = $@"select * from pics p join mancebo m on p.mancchave=m.mancchave where  centro=0 and lTrim(rTrim(situacao))='Conscrito' and {data}
-                    //        order by p.nome";
-                    //}
-                        
-                }
-
-
-                if (!string.IsNullOrEmpty(qry))
-                {
-                    var manceboDt = await _manceboRepository.GetObjectList(qry);
-                    result = await ConvertToObjectPicDto(manceboDt,visualizar);
-                }
-                return result;
-            }
-            catch
-            {
-                throw;
-            }
-        }
-
-        
-
-        private async Task<List<PcsManceboDto>> ConvertToObjectPicDto(List<Mancebo> mancebo,bool visualizar)
-        {
-            var data = GetConvertToMancDto(mancebo, visualizar);
-
-            return data;
-        }
-
-        private List<PcsManceboDto> GetConvertToMancDto(List<Mancebo> manceboData, bool visualizar)
-        {
-            var listMancebos = new List<PcsManceboDto>();
-
-            foreach (var mancebo in manceboData)
-            {
-                var manceboDto = GetMancebo(mancebo,visualizar);
-                listMancebos.Add(manceboDto);
-            }
-            return listMancebos;
-        }
-
-        private PcsManceboDto GetMancebo(Mancebo mancebo, bool visualizar)
-        {
-            var pcsManc = new PcsManceboDto();
-            pcsManc.Codmanc = mancebo.Codmanc;
-            pcsManc.Mancchave = mancebo.Mancchave;
-            pcsManc.Cprm = mancebo.Cprm;
-            pcsManc.Nome = mancebo.Nome;
-            pcsManc.Sexo = mancebo.Sexo;
-            pcsManc.Altura = mancebo.Altura;
-            pcsManc.Estcivil = mancebo.Estcivil;
-            pcsManc.Peso = mancebo.Peso;
-            pcsManc.Pai = mancebo.Pai;
-            pcsManc.Mae = mancebo.Mae;
-            pcsManc.Filhos = mancebo.Filhos;
-            pcsManc.Calcado = mancebo.Calcado;
-            pcsManc.Nim = mancebo.Nim;
-            pcsManc.Idadincorp = mancebo.Idadincorp;
-            pcsManc.Volunt = mancebo.Volunt;
-            pcsManc.Anoincorp = mancebo.Anoincorp.ToString(CultureInfo.InvariantCulture);
-            pcsManc.Encfamil = mancebo.Encfamil;
-            pcsManc.Tipconvoc = mancebo.Tipconvoc;
-            pcsManc.Obsidade = mancebo.Obsidade;
-            pcsManc.Datanasc = mancebo.Datanasc;
-            pcsManc.Qcriou = mancebo.Qcriou;
-            pcsManc.Qcdatahora = mancebo.Qcdatahora;
-            pcsManc.Qalterou = mancebo.Qalterou;
-            pcsManc.Qadatahora = mancebo.Qadatahora;
-            pcsManc.Recens = mancebo.Recens;
-            pcsManc.Mpais = mancebo.Mpais;
-            pcsManc.Codmpais = mancebo.Codmpais;
-            pcsManc.Mprov = mancebo.Mprov;
-            pcsManc.Codmprov = mancebo.Codmprov;
-            pcsManc.Mdist = mancebo.Mdist;
-            pcsManc.Codmdist = mancebo.Codmdist;
-            pcsManc.Mpadm = mancebo.Mpadm;
-            pcsManc.Codmpadm = mancebo.Codmpadm;
-            pcsManc.Mlocalid = mancebo.Mlocalid;
-            pcsManc.Codmlocalid = mancebo.Codmlocalid;
-            pcsManc.Npais = mancebo.Npais;
-            pcsManc.Codnpais = mancebo.Codnpais;
-            pcsManc.Nprov = mancebo.Nprov;
-            pcsManc.Codnprov = mancebo.Codnprov;
-            pcsManc.Ndist = mancebo.Ndist;
-            pcsManc.Codndist = mancebo.Codndist;
-            pcsManc.Npadm = mancebo.Npadm;
-            pcsManc.Codnpadm = mancebo.Codnpadm;
-            pcsManc.Nlocalid = mancebo.Nlocalid;
-            pcsManc.Codnlocalid = mancebo.Codnlocalid;
-            pcsManc.Prpais = mancebo.Prpais;
-            pcsManc.Codprpais = mancebo.Codprpais;
-            pcsManc.Prprov = mancebo.Prprov;
-            pcsManc.Codprprov = mancebo.Codprprov;
-            pcsManc.Prdist = mancebo.Prdist;
-            pcsManc.Codprdist = mancebo.Codprdist;
-            pcsManc.Prpadm = mancebo.Prpadm;
-            pcsManc.Codprpadm = mancebo.Codprpadm;
-            pcsManc.Prlocalid = mancebo.Prlocalid;
-            pcsManc.Codprlocalid = mancebo.Codprlocalid;
-            pcsManc.Gruposang = mancebo.Gruposang;
-            pcsManc.Morada = mancebo.Morada;
-            pcsManc.Morquart = mancebo.Morquart;
-            pcsManc.Morncasa = mancebo.Morncasa;
-            pcsManc.Pais = mancebo.Pais;
-            pcsManc.Nacional = mancebo.Nacional;
-            pcsManc.Nascpd = mancebo.Nascpd;
-            pcsManc.Codnpad = mancebo.Codnpad;
-            pcsManc.Nasclocalid = mancebo.Nasclocalid;
-            pcsManc.Nascquart = mancebo.Nascquart;
-            pcsManc.Telef = mancebo.Telef;
-            pcsManc.Email = mancebo.Email;
-            pcsManc.Telef2 = mancebo.Telef2;
-            pcsManc.Nuit = mancebo.Nuit;
-            pcsManc.Situacao = mancebo.Situacao;
-            pcsManc.Codsit = mancebo.Codsit;
-            pcsManc.Niveltec = mancebo.Niveltec;
-            pcsManc.Codnivel = mancebo.Codnivel;
-            pcsManc.Conjugue = mancebo.Conjugue;
-            pcsManc.Bi = mancebo.Bi;
-            pcsManc.Talao = mancebo.Talao;
-            pcsManc.CeduloPessoal = mancebo.CeduloPessoal;
-            pcsManc.Gsangue = mancebo.Gsangue;
-            pcsManc.FotoMacebo = mancebo.FotoMacebo;
-            pcsManc.Turno = mancebo.Turno;
-            pcsManc.Cibm = mancebo.Cibm;
-            pcsManc.Curso = mancebo.Curso;
-            pcsManc.Codcprm = mancebo.Codcprm;
-            pcsManc.Destino = mancebo.Destino;
-            pcsManc.Teste = mancebo.Teste;
-            pcsManc.Opcaoanoincorporacao = mancebo.Opcaoanoincorporacao;
-            pcsManc.OrgaoStamp = mancebo.OrgaoStamp;
-            pcsManc.OrgaoDescricao = mancebo.OrgaoDescricao;
-            pcsManc.UnidadeOrgaoStamp = mancebo.UnidadeOrgaoStamp;
-            pcsManc.UnidadeDescricao = mancebo.UnidadeDescricao;
-            pcsManc.Anodesmobilizacao = mancebo.Anodesmobilizacao.ToString(CultureInfo.InvariantCulture);
-            pcsManc.OrdemServico = mancebo.OrdemServico;
-            pcsManc.UnidadeSen = mancebo.UnidadeSen;
-            pcsManc.Patente = mancebo.Patente;
-            pcsManc.EspecialidadeMilitar = mancebo.EspecialidadeMilitar;
-            pcsManc.Celula = mancebo.Celula;
-            if (visualizar)
-            {
-                pcsManc.Psicot = GetPsicot(mancebo.Nim);
-                pcsManc.ExmeMedicAux = GetExmeMedicAux(mancebo.Nim, pcsManc.Altura, pcsManc.Peso);
-                pcsManc.Orient = GetOrient(mancebo.Nim);
-                pcsManc.Junta = GetJunta(mancebo.Nim);
-                pcsManc.Manclingua = GetMancLingua(mancebo.Mancchave);
-                pcsManc.ConheTecnico = GetConheTecnico(mancebo.Mancchave);
-                pcsManc.ConheDesportivo = GetConheDesportivo(mancebo.Mancchave);
-            }
-            
-            return pcsManc;
-        }
-
-        private List<PsicotDto> GetPsicot(long nim)
-        {
-            var psicotlist=new List<PsicotDto>();
-            var qryPicschave = $"select picschave from pics where nim='{nim}'";
-            var pic = _picRepository.GetObject(qryPicschave).Result;
-            if (pic != null)
-            {
-                var qry = $"select * from psicot where picschave='{pic.Picschave}'";
-                var mancdoc = _psicotRepository.GetObjectList(qry).Result;
-                var psicot = _mapper.Map<List<Psicot>, List<PsicotDto>>(mancdoc);
-
-                foreach (var psic in psicot.AsEnumerable())
-                {
-                    psic.ProvPsicotecnicochave = _provService.GetProvDesc(psic.Cprm).Provchave;
-                    psic.Psicotecnicochave = _recenService.GetRecenseadorByNome(psic.NomeControlador,"0").Result!.Trim();
-                    psic.ProvRealizachave = _provService.GetProvDesc(psic.ProvRealizacao).Provchave;
-                    psic.DistRealizachave = _distritoService.GetDistchave(psic.DistRealizacao).Result;
-                    psicotlist.Add(psic);
-
-                }
-            }
-            else
-            {
-                psicotlist = null;
-            }
-            return psicotlist;
-        }
-
-        private List<ExmeMedicAuxDto> GetExmeMedicAux(long nim, string altura, decimal peso)
-        {
-            var exmeMedicAuxlist = new List<ExmeMedicAuxDto>();
-            var qryPicschave = $"select picschave from pics where nim='{nim}'";
-            var pic = _picRepository.GetObject(qryPicschave).Result;
-            if (pic != null)
-            {
-                var qry = $"select * from exmeMedicAux where picschave='{pic.Picschave}'";
-                var mancdoc = _exmeMedicAuxRepository.GetObjectList(qry).Result;
-                var exmes = _mapper.Map<List<ExmeMedicAux>, List<ExmeMedicAuxDto>>(mancdoc);
-                foreach (var exame in exmes.AsEnumerable())
-                {
-                    exame.Fonacao = exame.Fonacao == "S" ? "1" : "";
-                    exame.AcuiAudt = exame.AcuiAudt == "S" ? "1" : "";
-                    exame.Peso = peso.ToString(CultureInfo.InvariantCulture) == "0.000" ? "00.00" : peso.ToString(CultureInfo.InvariantCulture);
-                    exame.Altura = altura;
-                    if (exame.Cprm.Trim() == "Zambézia".Trim())
+                    if (!string.IsNullOrEmpty(rol) && rol.Trim() == "Utilizador Normal".Trim())
                     {
+                        var pcsResultado = await picQuery.Join(manceboQuery, p => p.Mancchave, m => m.Mancchave,
+                                (p, m) => new { Pics = p, Mancebo = m }).Where(x => !x.Mancebo.Situacao.Contains("Pronto a Classificar") && x.Pics.Qcriou.Equals(login) && x.Pics.Qcdatahora.Date.Equals(dia.Date))
+                            .OrderBy(x => x.Pics.Nome).ToListAsync();
+                        var pcsResultadoTupla = pcsResultado.Select(x => (x.Pics, x.Mancebo)).ToList();
 
-                    }
-                    exame.ProvExmeMedicAuxchave = _provService.GetProvDesc(exame.Cprm).Provchave;
-                    exame.Medicochave = _recenService.GetRecenseadorByNome(exame.NomeMedico, "0").Result;
-                    exame.SensCromet = exame.SensCromet == "S" ? "1" : "";
-                    exmeMedicAuxlist.Add(exame);
-
-                }
-
-
-            }
-            else
-            {
-                return exmeMedicAuxlist;
-            }
-            return exmeMedicAuxlist;
-        }
-
-        private List<OrientDto> GetOrient(long nim)
-        {
-            var orientlist = new List<OrientDto>();
-            var qryPicschave = $"select picschave from pics where nim='{nim}'";
-            var pic = _picRepository.GetObject(qryPicschave).Result;
-            if (pic!=null)
-            {
-                var qry = $"select * from Orient where picschave='{pic.Picschave}'";
-                var mancdoc = _orientRepository.GetObjectList(qry).Result;
-                var orient= _mapper.Map<List<Orient>, List<OrientDto>>(mancdoc);
-                foreach (var orien in orient.AsEnumerable())
-                {
-                    orien.ProvOrientchave = _provService.GetProvDesc(orien.Cprm).Provchave;
-                    orien.Orientadorchave = _recenService.GetRecenseadorByNome(orien.NomeOfOrient, "0").Result;
-                    var auxResultado =_auxiliarService.GetAuxiliarByDesc(orien.ResultadClassific).Result;
-                    if (auxResultado!=null)
-                    {
-                        orien.ResultClassificachave = auxResultado.Auxiliarchave;
-                    }
-                    var auxAreaUtiliz = _auxiliarService.GetAuxiliarByDesc(orien.AreaUtiliz).Result;
-                    if (auxAreaUtiliz!=null)
-                    {
-                        orien.AreaUtilizacaochave= auxAreaUtiliz.Auxiliarchave;
+                        var pcsManceboDtoList = GetPcsManceboPic(pcsResultadoTupla);
+                        pcsManceboList = await GetPicMancebo(pcsManceboDtoList);
                     }
 
-                    var auxTurnoIncorp = _auxiliarService.GetAuxiliarByDesc(orien.TurnoIncorp).Result;
-                    if (auxTurnoIncorp!=null)
-                    {
-                        orien.TurnoIncorporachave = auxTurnoIncorp.Auxiliarchave;
-                    }
-
-                    orien.UnidadePreferchave = _unidadeService.GetUnidadechave(orien.UnidadPref).Result;
-                    orien.EspecialidadePreferchave = _sitService.GetSitDescChave(orien.EspecialdadPrefer).Result;
-                    orien.RamoForcaArmadachave = _unidadeService.GetUnidadechave(orien.RamsForcArmad).Result;
-                    orien.ForcaEspeciaischave = _sitService.GetSitDescChave(orien.ForcEspec).Result;
-                    orientlist.Add(orien);
-
                 }
-
-
+                
+                return pcsManceboList;
             }
-            else
+            catch (Exception ex)
             {
-                return orientlist;
+                throw new TaskCanceledException(ex.Message);
             }
-            return orientlist;
         }
 
-        private List<JuntaDto> GetJunta(long nim)
+      
+
+        private List<PcsManceboDto> GetPcsManceboPic(List<(Pic Pics, Mancebo Mancebo)> pcsResultado)
         {
-            var juntalist = new List<JuntaDto>();
-            var qryPicschave = $"select picschave from pics where nim='{nim}'";
-            var pic = _picRepository.GetObject(qryPicschave).Result;
-            if (pic!=null)
+            var resultadoFinal = _mapper.Map<List<PcsManceboDto>>(pcsResultado.Select(x => x.Mancebo).ToList());
+            for (int i = 0; i < resultadoFinal.Count; i++)
             {
-                var qry = $"select * from Junta where picschave='{pic.Picschave}'";
-                var mancdoc = _juntaRepository.GetObjectList(qry).Result;
-                var junta = _mapper.Map<List<Junta>, List<JuntaDto>>(mancdoc);
-                foreach (var juntaDto in junta.AsEnumerable())
+                resultadoFinal[i].Picschave = pcsResultado[i].Pics.Picschave; // Adiciona Picschave
+            }
+            return resultadoFinal;
+        }
+
+        //private async Task<List<PcsManceboDto>> GetPicMancebo(List<PcsManceboDto> pcsManceboDtoList)
+        //{
+        //    var mancchavesList = pcsManceboDtoList.Select(m => m.Mancchave.Trim()).Distinct().ToList();
+        //    var picschavesList = pcsManceboDtoList.Select(m => m.Picschave.Trim()).Distinct().ToList();
+
+        //    var psicot = await(await _psicotRepository.Consultar(d => picschavesList.Contains(d.Picschave))).ToListAsync();
+        //    var exmeMedic = await(await _exmeMedicAuxRepository.Consultar(d => picschavesList.Contains(d.Picschave))).ToListAsync();
+        //    var orient = await(await _orientRepository.Consultar(d => picschavesList.Contains(d.Picschave))).ToListAsync();
+        //    var junta = await(await _juntaRepository.Consultar(d => picschavesList.Contains(d.Picschave))).ToListAsync();
+        //    var manclingua = await(await _manclinguaRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).ToListAsync();
+        //    var conheTecnico = await(await _conheTecnicoRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).ToListAsync();
+        //    var conheDesportivo = await(await _conheDesportivoRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).ToListAsync();
+
+
+        //    var psicotDict = psicot.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var exmeMedicDict = exmeMedic.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var orientDict = orient.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var juntaDict = junta.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var manclinguaDict = manclingua.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var conheTecnicoDict = conheTecnico.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //    var conheDesportivoDict = conheDesportivo.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //    pcsManceboDtoList = pcsManceboDtoList.Select(picMancebo =>
+        //    {
+        //        if (picMancebo != null)
+        //        {
+        //            picMancebo.Psicot = _mapper.Map<List<PsicotDto>>(psicotDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Psicot>());
+        //            picMancebo.ExmeMedicAux = _mapper.Map<List<ExmeMedicAuxDto>>(exmeMedicDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<ExmeMedicAux>());
+        //            picMancebo.Orient = _mapper.Map<List<OrientDto>>(orientDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Orient>());
+        //            picMancebo.Junta = _mapper.Map<List<JuntaDto>>(juntaDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Junta>());
+        //            picMancebo.Manclingua = _mapper.Map<List<ManclinguaDto>>(manclinguaDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<Manclingua>());
+        //            picMancebo.ConheTecnico = _mapper.Map<List<ConheTecnicoDto>>(conheTecnicoDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<ConheTecnico>());
+        //            picMancebo.ConheDesportivo = _mapper.Map<List<ConheDesportivoDto>>(conheDesportivoDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<ConheDesportivo>());
+        //        }
+        //        return picMancebo;
+        //    }).ToList();
+        //    return pcsManceboDtoList;
+        //}
+
+        private async Task<List<PcsManceboDto>> GetPicMancebo(List<PcsManceboDto> pcsManceboDtoList)
+        {
+            try
+            {
+                const int batchSize = 2000;
+
+                var mancchavesList = pcsManceboDtoList.Select(m => m.Mancchave.Trim()).Distinct().ToList();
+                var picschavesList = pcsManceboDtoList.Select(m => m.Picschave.Trim()).Distinct().ToList();
+
+                var psicot = new List<Psicot>();
+                var exmeMedic = new List<ExmeMedicAux>();
+                var orient = new List<Orient>();
+                var junta = new List<Junta>();
+                var manclingua = new List<Manclingua>();
+                var conheTecnico = new List<ConheTecnico>();
+                var conheDesportivo = new List<ConheDesportivo>();
+
+                // -------- Batch para Picschave --------
+                for (int i = 0; i < picschavesList.Count; i += batchSize)
                 {
-                    juntaDto.Cprm = _recenService.GetCprmByNome(juntaDto.Nome).Result;
-                    juntaDto.ProvJuntachave = _provService.GetProvDesc(juntaDto.Cprm).Provchave;
-                    juntaDto.PresidJuntahave = _recenService.GetRecenseadorByNome(juntaDto.Nome, "0").Result;
-                    juntaDto.Funcaochave = _sitService.GetFuncao(juntaDto.Funcao);
-                    juntalist.Add(juntaDto);
+                    var batch = picschavesList.Skip(i).Take(batchSize).ToList();
 
+                    psicot.AddRange(await (await _psicotRepository
+                            .Consultar(d => batch.Contains(d.Picschave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    exmeMedic.AddRange(await (await _exmeMedicAuxRepository
+                            .Consultar(d => batch.Contains(d.Picschave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    orient.AddRange(await (await _orientRepository
+                            .Consultar(d => batch.Contains(d.Picschave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    junta.AddRange(await (await _juntaRepository
+                            .Consultar(d => batch.Contains(d.Picschave)))
+                        .AsNoTracking()
+                        .ToListAsync());
                 }
 
+                // -------- Batch para Mancchave --------
+                for (int i = 0; i < mancchavesList.Count; i += batchSize)
+                {
+                    var batch = mancchavesList.Skip(i).Take(batchSize).ToList();
 
+                    manclingua.AddRange(await (await _manclinguaRepository
+                            .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    conheTecnico.AddRange(await (await _conheTecnicoRepository
+                            .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    conheDesportivo.AddRange(await (await _conheDesportivoRepository
+                            .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+                }
+
+                // -------- Dicionários --------
+                var psicotDict = psicot.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+                var exmeMedicDict = exmeMedic.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+                var orientDict = orient.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+                var juntaDict = junta.GroupBy(d => d.Picschave).ToDictionary(g => g.Key, g => g.ToList());
+                var manclinguaDict = manclingua.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+                var conheTecnicoDict = conheTecnico.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+                var conheDesportivoDict = conheDesportivo.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+
+                // -------- Mapeamento --------
+                pcsManceboDtoList = pcsManceboDtoList.Select(picMancebo =>
+                {
+                    if (picMancebo != null)
+                    {
+                        picMancebo.Psicot = _mapper.Map<List<PsicotDto>>(psicotDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Psicot>());
+                        picMancebo.ExmeMedicAux = _mapper.Map<List<ExmeMedicAuxDto>>(exmeMedicDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<ExmeMedicAux>());
+                        picMancebo.Orient = _mapper.Map<List<OrientDto>>(orientDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Orient>());
+                        picMancebo.Junta = _mapper.Map<List<JuntaDto>>(juntaDict.GetValueOrDefault(picMancebo.Picschave) ?? new List<Junta>());
+                        picMancebo.Manclingua = _mapper.Map<List<ManclinguaDto>>(manclinguaDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<Manclingua>());
+                        picMancebo.ConheTecnico = _mapper.Map<List<ConheTecnicoDto>>(conheTecnicoDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<ConheTecnico>());
+                        picMancebo.ConheDesportivo = _mapper.Map<List<ConheDesportivoDto>>(conheDesportivoDict.GetValueOrDefault(picMancebo.Mancchave) ?? new List<ConheDesportivo>());
+                    }
+                    return picMancebo;
+                }).ToList();
+
+                return pcsManceboDtoList;
             }
-            else
+            catch (Exception ex)
             {
-                return juntalist;
+                throw new TaskCanceledException(ex.Message);
             }
-            return juntalist;
         }
 
 
-        private List<ManclinguaDto> GetMancLingua(string mancchave)
+        private async Task<string> GetPicschave(long nim)
         {
-            var manlingList = new List<ManclinguaDto>();
-            var qry = $"select * from Manclingua where lTrim(rTrim(mancchave)) ='{mancchave.Trim()}'";
-            var mancdoc = _manclinguaRepository.GetObjectList(qry).Result;
-            var mancLingList = _mapper.Map<List<Manclingua>, List<ManclinguaDto>>(mancdoc);
-            foreach (var manclingua in mancLingList.AsEnumerable())
-            {
-                manclingua.Linguachave = _sitService.GetSitDescChave(manclingua.Lingua).Result;
-                manclingua.Falachave = _sitService.GetSitDescChave(manclingua.Fala).Result;
-                manclingua.Leiturachave = _sitService.GetSitDescChave(manclingua.Leitura).Result;
-                manclingua.Escritachave = _sitService.GetSitDescChave(manclingua.Escrita).Result;
-                manclingua.Compchave = _sitService.GetSitDescChave(manclingua.Comp).Result;
-                manlingList.Add(manclingua);
-            }
-
-            return manlingList;
-        }
-
-        private List<ConheTecnicoDto> GetConheTecnico(string mancchave)
-        {
-            var conheTecnicoList = new List<ConheTecnicoDto>();
-            var qry = $"select conheTecnicochave,nome, instituicao,datainicio,convert(datetime,datafim,105) as datafim,mancchave from conheTecnico where  lTrim(rTrim(mancchave)) ='{mancchave.Trim()}'";
-            var mancdoc = _conheTecnicoRepository.GetObjectList(qry).Result;
-            var conheTecList = _mapper.Map<List<ConheTecnico>, List<ConheTecnicoDto>>(mancdoc);
-            foreach (var conheTecnico in conheTecList.AsEnumerable())
-            {
-                conheTecnico.ConheTecchave = _sitService.GetSitDescChave(conheTecnico.Nome).Result;
-                conheTecnicoList.Add(conheTecnico);
-            }
-
-            return conheTecnicoList;
-        }
-
-        private List<ConheDesportivoDto> GetConheDesportivo(string mancchave)
-        {
-            var conheDesportList = new List<ConheDesportivoDto>();
-            var qry = $"select conheDesportivochave,nomeDesporto,instituicao,datainicio,convert(datetime,datafim,105) as datafim,mancchave from conheDesportivo where lTrim(rTrim(mancchave)) ='{mancchave.Trim()}'";
-            var mancdoc = _conheDesportivoRepository.GetObjectList(qry).Result;
-            var conheDespList = _mapper.Map<List<ConheDesportivo>, List<ConheDesportivoDto>>(mancdoc);
-            foreach (var conheDesport in conheDespList.AsEnumerable())
-            {
-                conheDesport.ConheDesportchave = _sitService.GetSitDescChave(conheDesport.NomeDesporto).Result;
-                conheDesportList.Add(conheDesport);
-            }
-
-            return conheDesportList;
-        }
-
-
-        private string GetPicschave(long nim)
-        {
-            var qry = $"select picschave from pics where nim={nim}";
-            var pic = _picRepository.GetObject(qry).Result;
-            return pic!=null ? pic.Picschave.Trim() : "";
+            var picQuery = (await _picRepository.Consultar()).AsNoTracking();
+            var pic = await picQuery.Where(x => x.Nim.Equals(nim)).FirstOrDefaultAsync();
+            return pic.Picschave;
         }
         
 
@@ -468,9 +298,9 @@ namespace SGRMA.BLL.Servico
                 return _mapper.Map<PicDto>(picCriado);
 
             }
-            catch
+            catch(Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -478,7 +308,7 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var model = GetModelPicMancebo(modelo);
+                var model =await GetModelPicMancebo(modelo);
                 var picEncontrado = await _picRepository.Obter(u => u.Picschave == model.Picschave);
                 if (picEncontrado == null)
                 {
@@ -537,13 +367,14 @@ namespace SGRMA.BLL.Servico
 
                                 manceboEncontrado.Mancchave = model.MancchaveNavigation.Mancchave;
                                 manceboEncontrado.Morada = model.MancchaveNavigation.Morada ?? "";
-                                manceboEncontrado.Nim = Convert.ToInt64(GetManc(model.MancchaveNavigation.Mancchave).Rows[0]["nim"]);
-                                manceboEncontrado.Mprov = _provService.GetProvByChave(modelo.Mprovchave).Descricao ?? "";
-                                manceboEncontrado.Codmprov = _provService.GetProvByChave(modelo.Mprovchave).Codprov;
+                                manceboEncontrado.Nim = await GetManc(model.MancchaveNavigation.Mancchave);
+                                manceboEncontrado.Mprov = (await _provService.GetProvByChave(modelo.Mprovchave))?.Descricao ?? "";
+                                manceboEncontrado.Codmprov = (await _provService.GetProvByChave(modelo.Mprovchave))?.Codprov ?? 0;
                                 manceboEncontrado.Mdist = _distritoService.GetDistByChave(modelo.Mdistchave).Descricao ?? "";
                                 manceboEncontrado.Codmdist = _distritoService.GetDistByChave(modelo.Mdistchave).Coddist;
-                                manceboEncontrado.Mpadm = _padService.GetPadByChave(modelo.Mpadchave).Pad ?? "";
-                                manceboEncontrado.Codmpadm = _padService.GetPadByChave(modelo.Mpadchave).Codpad;
+                                var pad =await _padService.GetPadByChave(modelo.Mpadchave);
+                                manceboEncontrado.Mpadm = pad.Pad ?? "";
+                                manceboEncontrado.Codmpadm = pad.Codpad;
                                 manceboEncontrado.Morquart = model.MancchaveNavigation.Morquart ?? "";
                                 manceboEncontrado.Morncasa = model.MancchaveNavigation.Morncasa ?? "";
                                 manceboEncontrado.Nacional = model.MancchaveNavigation.Nacional ?? "";
@@ -891,11 +722,11 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private Pic GetModelPicMancebo(PicDto modelo)
+        private async Task<Pic> GetModelPicMancebo(PicDto modelo)
         {
             var pic = new Pic();
             pic.Codpics = 0.ToString();
-            pic.Picschave = GetPicschave(modelo.Nim);
+            pic.Picschave = await GetPicschave(modelo.Nim);
             pic.Qalterou = modelo.Qalterou;
             pic.Qadatahora = modelo.Qadatahora;
             pic.PassouPcs = true;
@@ -915,10 +746,10 @@ namespace SGRMA.BLL.Servico
             //pic.Prlocalid = modelo.Prlocalid;
             //pic.Codprlocalid = modelo.Codprlocalid;
             pic.Especialdad = modelo.Especialdad;
-            pic.MancchaveNavigation = GetManceboOne(modelo);
-            pic.Psicots = GetPsicotecnico(modelo, pic.Picschave);
-            pic.ExmeMedicAuxes = GetExmeMedicAuxilizr(modelo, pic.Picschave);
-            pic.Orients = GetOrientacao(modelo, pic.Picschave);
+            pic.MancchaveNavigation =await GetManceboOne(modelo);
+            pic.Psicots = await GetPsicotecnico(modelo, pic.Picschave);
+            pic.ExmeMedicAuxes =await GetExmeMedicAuxilizr(modelo, pic.Picschave);
+            pic.Orients = await GetOrientacao(modelo, pic.Picschave);
             pic.Junta = GetChefeJunta(modelo,pic.Picschave);
             pic.MancchaveNavigation.Manclinguas = GetManclingua(modelo);
             pic.MancchaveNavigation.ConheTecnicos = GetConheTecnico(modelo);
@@ -946,25 +777,25 @@ namespace SGRMA.BLL.Servico
 
                 return resposta;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        public Mancebo GetManceboOne(PicDto pic)
+        public async Task<Mancebo> GetManceboOne(PicDto pic)
         {
             var mancebo = new Mancebo();
             mancebo.Mancchave = pic.Mancchave;
             mancebo.Morada = pic.Morada;
-            //mancebo.Datanasc = Convert.ToDateTime(GetManc(pic.Mancchave).Rows[0]["datanasc"]);
-            mancebo.Nim = Convert.ToInt64(GetManc(pic.Mancchave).Rows[0]["nim"]);
-            mancebo.Mprov = _provService.GetProvByChave(pic.Mprovchave).Descricao;
-            mancebo.Codmprov = _provService.GetProvByChave(pic.Mprovchave).Codprov;
+            mancebo.Nim = await GetManc(pic.Mancchave);
+            mancebo.Mprov = (await _provService.GetProvByChave(pic.Mprovchave))?.Descricao?? "";
+            mancebo.Codmprov = (await _provService.GetProvByChave(pic.Mprovchave))?.Codprov ?? 0;
             mancebo.Mdist = _distritoService.GetDistByChave(pic.Mdistchave).Descricao;
             mancebo.Codmdist = _distritoService.GetDistByChave(pic.Mdistchave).Coddist;
-            mancebo.Mpadm = _padService.GetPadByChave(pic.Mpadchave).Pad;
-            mancebo.Codmpadm = _padService.GetPadByChave(pic.Mpadchave).Codpad;
+            var pad =await _padService.GetPadByChave(pic.Mpadchave);
+            mancebo.Mpadm = pad.Pad;
+            mancebo.Codmpadm = pad.Codpad;
             mancebo.Morquart = pic.Morquart;
             mancebo.Morncasa = pic.Morncasa;
             mancebo.Nacional = pic.Nacional;
@@ -1024,7 +855,7 @@ namespace SGRMA.BLL.Servico
 
         
 
-        private List<Psicot> GetPsicotecnico(PicDto pic,string picschave)
+        private async Task<List<Psicot>> GetPsicotecnico(PicDto pic,string picschave)
         {
             var psicot = new Psicot();
             var psicotList = new List<Psicot>();
@@ -1039,7 +870,7 @@ namespace SGRMA.BLL.Servico
                 }
                 else if (!string.IsNullOrEmpty(pic.Psicot[0].ProvPsicotecnicochave))
                 {
-                    psicot.Cprm = _provService.GetProvByChave(pic.Psicot[0].ProvPsicotecnicochave).Descricao;
+                    psicot.Cprm = (await _provService.GetProvByChave(pic.Psicot[0].ProvPsicotecnicochave))?.Descricao ?? "";
                 }
 
                 if (!string.IsNullOrEmpty(pic.Psicot[0].NomeControlador))
@@ -1065,7 +896,7 @@ namespace SGRMA.BLL.Servico
                 }
                 else if (!string.IsNullOrEmpty(pic.Psicot[0].ProvRealizachave))
                 {
-                    psicot.ProvRealizacao = _provService.GetProvByChave(pic.Psicot[0].ProvRealizachave).Descricao;
+                    psicot.ProvRealizacao = (await _provService.GetProvByChave(pic.Psicot[0].ProvRealizachave))?.Descricao ?? "";
                 }
 
                 if (!string.IsNullOrEmpty(pic.Psicot[0].DistRealizacao))
@@ -1087,7 +918,7 @@ namespace SGRMA.BLL.Servico
 
         }
 
-        private List<ExmeMedicAux> GetExmeMedicAuxilizr(PicDto pic,string picschave)
+        private async Task<List<ExmeMedicAux>> GetExmeMedicAuxilizr(PicDto pic,string picschave)
         {
             var exmeMedicAuxList=new List<ExmeMedicAux>();
             var exmeMedicAux = new ExmeMedicAux();
@@ -1102,7 +933,7 @@ namespace SGRMA.BLL.Servico
                 }
                 else if (!string.IsNullOrEmpty(pic.ExmeMedicAux[0].ProvExmeMedicAuxchave))
                 {
-                    exmeMedicAux.Cprm = _provService.GetProvByChave(pic.ExmeMedicAux[0].ProvExmeMedicAuxchave).Descricao;
+                    exmeMedicAux.Cprm = (await _provService.GetProvByChave(pic.ExmeMedicAux[0].ProvExmeMedicAuxchave))?.Descricao ?? "";
                 }
 
                 if (!string.IsNullOrEmpty(pic.ExmeMedicAux[0].NomeMedico))
@@ -1167,7 +998,7 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private List<Orient> GetOrientacao(PicDto pic,string picschave)
+        private async Task<List<Orient>> GetOrientacao(PicDto pic,string picschave)
         {
             var orientList = new List<Orient>();
             var orient = new Orient();
@@ -1181,7 +1012,7 @@ namespace SGRMA.BLL.Servico
                 }
                 else if (!string.IsNullOrEmpty(pic.Orient[0].ProvOrientchave))
                 {
-                    orient.Cprm = _provService.GetProvByChave(pic.Orient[0].ProvOrientchave).Descricao;
+                    orient.Cprm = (await _provService.GetProvByChave(pic.Orient[0].ProvOrientchave))?.Descricao ?? "";
                 }
                 
                 orient.CodOfOrient = pic.Orient[0].CodOfOrient;
@@ -1433,11 +1264,13 @@ namespace SGRMA.BLL.Servico
             return conheDesportivoList;
         }
 
-        private DataTable GetManc(string mancchave)
+        private async Task<long> GetManc(string mancchave)
         {
-            var qry = $"select * from mancebo where mancchave='{mancchave.Trim()}'";
-            var manceboDt = _picRepository.GetDataTable(qry).Result;
-           return manceboDt;
+            //var qry = $"select * from mancebo where mancchave='{mancchave.Trim()}'";
+            //var manceboDt = _picRepository.GetDataTable(qry).Result;
+            var manceboQuery = (await _manceboRepository.Consultar()).AsNoTracking();
+            var mancebo =await manceboQuery.Where(x => x.Mancchave.Equals(mancchave)).FirstOrDefaultAsync();
+            return mancebo.Nim;
         }
 
 

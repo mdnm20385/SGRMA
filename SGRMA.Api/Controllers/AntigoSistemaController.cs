@@ -6,6 +6,7 @@ using SGRMA.Api.Utilitario;
 using SGRMA.DTO;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Authorization;
+using SGRMA.Model.AntigoSistema;
 
 namespace SGRMA.Api.Controllers
 {
@@ -28,13 +29,19 @@ namespace SGRMA.Api.Controllers
             var rsp = new Response<List<CadastroDto>>();
             try
             {
-                rsp.Status = true;
+                
                 rsp.Value = await _antigoSistemaService.GetDataAntigoSistema(nimnome, login, bd);
+                rsp.Status = true;
             }
             catch (Exception ex)
             {
                 rsp.Status = false;
                 rsp.Msg = ex.Message;
+                //if (ex.Message.Contains("Login failed for user"))
+                //{
+                //    await _antigoSistemaService.SetLoginAntigoSistema(login, bd);
+                //}
+                
             }
 
             return Ok(rsp);
@@ -61,7 +68,24 @@ namespace SGRMA.Api.Controllers
         }
 
 
+        [HttpGet]
+        [Route("Lista")]
+        public async Task<IActionResult> GetLista(string login, string bd)
+        {
+            var rsp = new Response<List<Cadastro>>();
+            try
+            {
+                rsp.Value = await _antigoSistemaService.Lista(login,bd);
+                rsp.Status = true;
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
 
+            return Ok(rsp);
+        }
 
     }
 }

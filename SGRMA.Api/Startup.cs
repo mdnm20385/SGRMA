@@ -45,8 +45,8 @@ namespace SGRMA.Api
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "SGRMA", Version = "v1" });
                 var securitySchema = new OpenApiSecurityScheme
                 {
-                    Description = "JWT Auth Bearer Scheme",
-                    Name = "Authorisation",
+                    Description = "JWT Authorization Bearer Scheme. Add your token in text input.",
+                    Name = "Authorization",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.Http,
                     Scheme = "Bearer",
@@ -75,7 +75,7 @@ namespace SGRMA.Api
                 {
                     app.WithOrigins("http://localhost:4200", "http://197.249.6.104:8062")
                         .AllowAnyHeader()
-                        .AllowAnyMethod(); 
+                        .AllowAnyMethod();
                     app.AllowAnyOrigin()
                         .AllowAnyHeader()
                         .AllowAnyMethod();

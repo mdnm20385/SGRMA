@@ -2,7 +2,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using SGRMA.DAL.Repository.Interface;
-using SGRMA.Model;
+using SGRMA.Model.AntigoSistema;
 
 namespace SGRMA.DAL.ConexaoAntigoSistema
 {

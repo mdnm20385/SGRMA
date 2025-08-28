@@ -266,12 +266,12 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetRecrutaIncoporado")]
-        public async Task<IActionResult> GetRecrutaIncoporados(string nimNome)
+        public async Task<IActionResult> GetRecrutaIncoporados(string nimNome,string cprm)
         {
             Response<List<ManceboDto>> rsp = new Response<List<ManceboDto>>();
             try
             {
-                rsp.Value = await _manceboService.GetRecrutaIncoporados(nimNome);
+                rsp.Value = await _manceboService.GetRecrutaIncoporados(nimNome,cprm);
                 rsp.Status = true;
 
             }
@@ -809,6 +809,35 @@ namespace SGRMA.Api.Controllers
             {
                 rsp.Status = true;
                 rsp.Value = await _manceboService.ConvocacaoDirectaManceboIncorp(especialidade, destino, cib, turno, sessao, mancebo);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("CancelarMancConvocado")]
+        public async Task<IActionResult> CancelarMancConvocados(long nim, string sessao, string tipoConvocado)
+        {
+
+            var rsp = new Response<string>();
+            try
+            {
+                rsp.Status = true;
+                if (tipoConvocado == "PCS")
+                {
+                    rsp.Value = await _manceboService.CancelarMancConvocadoPcs(nim, sessao);
+                }
+                else if (tipoConvocado == "Incorporacao")
+                {
+                    rsp.Value = await _manceboService.CancelarMancConvocadoIncorp(nim, sessao);
+                }
+                
             }
             catch (Exception ex)
             {

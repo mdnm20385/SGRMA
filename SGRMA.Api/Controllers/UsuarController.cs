@@ -109,7 +109,7 @@ namespace SGRMA.Api.Controllers
                 {
                     return Unauthorized(new ApiResponse(401));
                 }
-                if (result.Succeeded && session!=null)
+                if (session!=null)
                 {
                     rsp.Status = true;
                     
@@ -121,12 +121,39 @@ namespace SGRMA.Api.Controllers
                         FirstName = session.NomeCompleto,
                         LastName = session.NomeCompleto
                     };
-                    session.Token = _usuarService.CreateToken(user);
+                    session.Token = _usuarService.CreateToken(user, session.RolDescricao);
 
 
 
                     session.ControloUser = await ControloUserSist(user);
                     rsp.Value = session;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+        [HttpPost]
+        [Route("ApiMudarSenha")]
+        public async Task<IActionResult> ApiMudarSenhaAspNet([FromBody] LoginDto login)
+        {
+            var rsp = new Response<SessionDto>();
+            try
+            {
+                var result = await _usuarService.ApiMudarSenhaAspNet(login);
+                if (result == null)
+                {
+                    return Unauthorized(new ApiResponse(401));
+                }
+                if (result.Succeeded)
+                {
+                    rsp.Status = true;
+
                 }
 
             }

@@ -278,6 +278,8 @@ namespace SGRMA.Api.Reports.Service
                         var designacaoEnt = dictionary["designacaoEnt"];
                         var destino = dictionary["destino"];
                         var login = dictionary["login"];
+                        var nomeUtlizador = dictionary["nomeUtlizador"];
+                        var tipoDestino = dictionary["tipoDestino"];
 
                         var mpl = new ManceboPcsList();
                         var usuar = mpl.GetDetalheDelegado(login);
@@ -285,7 +287,7 @@ namespace SGRMA.Api.Reports.Service
                         var localchave = mpl.GetManceboChave(nimMancebo);
 
 
-                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, localchave, login, "DeclaracaoNoActualSistema",1);
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, localchave, login, nomeUtlizador, tipoDestino, "DeclaracaoNoActualSistema",1);
 
                         #endregion
                     }else if (reportName.Trim() == "DeclaracaoNoAntigoSistema".Trim())
@@ -302,11 +304,13 @@ namespace SGRMA.Api.Reports.Service
                         var designacaoEnt = dictionary["designacaoEnt"];
                         var destino = dictionary["destino"];
                         var login = dictionary["login"];
+                        var nomeUtlizador= dictionary["nomeUtlizador"];
+                        var tipoDestino = dictionary["tipoDestino"];
 
                         var mpl = new ManceboPcsList();
                         var usuar = mpl.GetDetalheDelegado(login);
 
-                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, "", login, "DeclaracaoNoAntigoSistema", 0);
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, nim, nome, "", "", "", destino, usuar.Cprm, idade, "", login, nomeUtlizador, tipoDestino, "DeclaracaoNoAntigoSistema", 0);
                         #endregion
                     }
                     else if (reportName.Trim() == "OutraDeclaracao".Trim())
@@ -326,11 +330,12 @@ namespace SGRMA.Api.Reports.Service
                         var designacaoEnt = dictionary["designacaoEnt"];
                         var destino = dictionary["destino"];
                         var login = dictionary["login"];
+                        var nomeUtlizador = dictionary["nomeUtlizador"];
 
                         var mpl = new ManceboPcsList();
                         var usuar = mpl.GetDetalheDelegado(login);
 
-                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, "", nome,pai,mae,dataNasc, destino, usuar.Cprm, idade, "", login, "OutraDeclaracao", 3);
+                        report = CreateReportDeclaracao(usuar.Username, usuar.Sexo, usuar.NivelAcademico, usuar.SelMilitar, usuar.Patente, designacaoEnt, situacao, "", nome,pai,mae,dataNasc, destino, usuar.Cprm, idade, "", login, nomeUtlizador,"", "OutraDeclaracao", 3);
                         #endregion
                     }
                     else if (reportName.Trim() == "ControlarUtilizadorLista".Trim())
@@ -633,7 +638,7 @@ namespace SGRMA.Api.Reports.Service
             }
         }
         #endregion
-        private XtraReport CreateReportDeclaracao(string nDelegado, string delegadoSexo, string delegadoNivelAcad, bool militar, string patente, string desigEntidade, string sit, string nim, string nome,string pai,string mae,string dataNasc, string destino, string cprmDec, int idade, string localchave, string login, string origem,int actualSistemaOrigem)
+        private XtraReport CreateReportDeclaracao(string nDelegado, string delegadoSexo, string delegadoNivelAcad, bool militar, string patente, string desigEntidade, string sit, string nim, string nome,string pai,string mae,string dataNasc, string destino, string cprmDec, int idade, string localchave, string login,string nomeUtlizador,string tipoDestino, string origem,int actualSistemaOrigem)
         {
                 #region Opcoes de Declaracoes
                 
@@ -758,7 +763,7 @@ namespace SGRMA.Api.Reports.Service
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
                             var report = new RelatotioDeclaracaoCompelido();
                             report.ImprimirDeclaracaoCompelido(nim, nome, desigEntidade + ":", dataEmissao, cprmDec, destino, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, militar, patente, cprmDec, _hostingEnvironment);
+                                delegadoNivelAcad, militar, patente, cprmDec, nomeUtlizador, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 1, destino, "Declaração de Compelido", cprmDec,nome,pai,mae,dataNasc,sit, localchave, login, actualSistemaOrigem);
                             return report;
 
@@ -779,7 +784,7 @@ namespace SGRMA.Api.Reports.Service
 
                             var report = new RelatotioDeclaracaoRefratario();
                             report.ImprimirDeclaracaoRefratario(nim, nome, desigEntidade + ":", dataEmissao, cprmDec, destino, numeroDeclaracao, localizacaoCprm,
-                                nDelegado, Declaracao, delegadoSexo, delegadoNivelAcad, militar, patente, cprmDec, _hostingEnvironment);
+                                nDelegado, Declaracao, delegadoSexo, delegadoNivelAcad, militar, patente, cprmDec, nomeUtlizador, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 2, destino, "Declaração de Refractário", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
@@ -795,22 +800,39 @@ namespace SGRMA.Api.Reports.Service
                         try
                         {
                             #region Declaracao de emprego
-
                             Declaracao = "Regularizada";
                             var numeroDeclaracao = declaracaoNumber + "/" + DateTime.Now.ToString("yy");
                             var nrDeclaracaoProvincial = declaracaoNrSobRegisto + "/" + DateTime.Now.ToString("yy");
 
-                            var report = new RelatotioDeclaracaoEmprego();
-                            report.ImprimirDeclaracaoEmprego(nim, nome, desigEntidade + ":",
-                                dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, nrDeclaracaoProvincial, cprmDec, _hostingEnvironment);
-                            mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, codDeclaracaoSobRegisto, nrDeclaracaoProvincial,
-                                3, destino, "Declaração de Emprego", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
-                            return report;
+                            if (!string.IsNullOrEmpty(tipoDestino) && tipoDestino == "Escola")
+                            {
+                                var report = new RelatotioDeclaracaoEscola();
+                                report.ImprimirDeclaracaoEscola(nim, nome, desigEntidade + ":",
+                                    dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
+                                    delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, nrDeclaracaoProvincial, cprmDec, nomeUtlizador, _hostingEnvironment);
+                                mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, codDeclaracaoSobRegisto, nrDeclaracaoProvincial,
+                                    3, destino, "Declaração de Emprego", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
+                                return report;
+                            }
+                            else
+                            {
+                                var report = new RelatotioDeclaracaoEmprego();
+                                report.ImprimirDeclaracaoEmprego(nim, nome, desigEntidade + ":",
+                                    dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
+                                    delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, nrDeclaracaoProvincial, cprmDec, nomeUtlizador, _hostingEnvironment);
+                                mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, codDeclaracaoSobRegisto, nrDeclaracaoProvincial,
+                                    3, destino, "Declaração de Emprego", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
+                                return report;
+                            }
+
+
+
+
+
 
                             #endregion
-                        }
-                        catch (Exception ex)
+                    }
+                    catch (Exception ex)
                         {
                             return null;
                         }
@@ -828,7 +850,7 @@ namespace SGRMA.Api.Reports.Service
 
                             report.ImprimirDeclaracaoMaiorIdades(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, nomeUtlizador, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 4, destino,   "Declaração de Maior de Idade", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
@@ -850,7 +872,7 @@ namespace SGRMA.Api.Reports.Service
                             var report = new RelatotioDeclaracaoMenorIdades();
                             report.ImprimirDeclaracaoMenorIdades(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, nomeUtlizador, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 5, destino,"Declaração de Menor de Idade", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 
@@ -872,7 +894,7 @@ namespace SGRMA.Api.Reports.Service
                             var report = new RelatotioDeclaracaoEstrangeiro();
                             report.ImprimirDeclaracaoEstrangeiro(nim, nome, desigEntidade + ":",
                                 dataEmissao, cprmDec, numeroDeclaracao, localizacaoCprm, nDelegado, Declaracao, delegadoSexo,
-                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, _hostingEnvironment);
+                                delegadoNivelAcad, destino.ToUpper().Trim(), militar, patente, cprmDec, nomeUtlizador, _hostingEnvironment);
                             mpl.DeclaracaoEmissao(declaracaoNo, numeroDeclaracao, 0, "", 6, destino,"Declaração de Estrangeiro", cprmDec, nome, pai, mae, dataNasc, sit, localchave, login, actualSistemaOrigem);
                             return report;
 

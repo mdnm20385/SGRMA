@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SGRMA.DAL.DbContext;
 using SGRMA.Model;
@@ -18,7 +17,7 @@ namespace SGRMA.IOC.Extensions
         {
             services.AddDbContext<DbSgrmContext>(options =>
             {
-                options.UseSqlServer(config.GetConnectionString("DbConn"));
+                options.UseSqlServer(config.GetConnectionString("DbConn"), sqlOptions => sqlOptions.CommandTimeout(2000));
             });
             var build = services.AddIdentityCore<ApplicationUser>(opt =>
             {
@@ -42,7 +41,8 @@ namespace SGRMA.IOC.Extensions
             build = new IdentityBuilder(build.UserType, build.Services);
             build.AddEntityFrameworkStores<DbSgrmContext>();
             build.AddSignInManager<SignInManager<ApplicationUser>>()
-                .AddDefaultTokenProviders(); 
+                .AddDefaultTokenProviders();
+            var key = Encoding.UTF8.GetBytes(config["Token:Key"]!);
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -50,7 +50,7 @@ namespace SGRMA.IOC.Extensions
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Token:Key"]!)),
+                        IssuerSigningKey = new SymmetricSecurityKey(key),
                         ValidIssuer = config["Token:Issuer"],
                         ValidateIssuer = true,
                         ValidateAudience = false,

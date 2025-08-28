@@ -60,7 +60,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpGet]
         [Route("GetCprm")]
         public async Task<IActionResult> GetCprms(string descricao)
@@ -79,7 +79,7 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpPost]
         [Route("Gravar")]
         public async Task<IActionResult> Gravar([FromBody] CprmDto cprm)

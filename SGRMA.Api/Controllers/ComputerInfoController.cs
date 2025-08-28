@@ -81,6 +81,30 @@ namespace SGRMA.Api.Controllers
             return Ok(rsp);
 
         }
+
+
+        [HttpGet]
+        [Route("GetMacadd")]
+        public async Task<IActionResult> GetMac(string username)
+        {
+            var rsp = new Response<MacAddressDispositivoDto>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _computerInfoService.GetMac(username);
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+            
+            rsp.Msg = rsp.Status ? rsp.Value?.MacAddress : "Não foi possivel criar mac address.";
+            return Ok(rsp);
+
+        }
+
         
+
     }
 }

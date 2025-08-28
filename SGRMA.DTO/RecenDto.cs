@@ -50,5 +50,6 @@ namespace SGRMA.DTO
         public string Nivelchave { get; set; }
         public string Patentechave { get; set; }
         public string Funcaochave { get; set; }
+        public DateTime DataAssinatura { get; set; }
     }
 }

@@ -166,9 +166,9 @@ namespace SGRMA.BLL.Servico
             {
                 if (!string.IsNullOrEmpty(pad))
                 {
-                    var localid = await _postoAdministrativoService.GetPadchaveByPad(pad);
+                    var padchave = await _postoAdministrativoService.GetPadchaveByPad(pad);
 
-                    var qry = $"select * from localid where lTrim(rTrim(padchave)) ='{localid.Trim()}'";
+                    var qry = $"select * from localid where lTrim(rTrim(padchave)) ='{padchave.Trim()}'";
                     var dt = await _localidRepository.GetObjectList(qry);
                     var localidList = _mapper.Map<List<Localid>, List<LocalidDto>>(dt);
                     return localidList;
@@ -191,8 +191,8 @@ namespace SGRMA.BLL.Servico
                 if (!string.IsNullOrEmpty(localid))
                 {
                     var qry = $"select * from localid where lTrim(rTrim(descricao)) ='{localid.Trim()}'";
-                    var dt = await _localidRepository.GetObject(qry);
-                    return dt!=null ? dt.Localidchave!.Trim() : "";
+                    var localidUnica = await _localidRepository.GetObject(qry);
+                    return localidUnica != null ? localidUnica.Localidchave!.Trim() : "";
                 }
                 else
                 {

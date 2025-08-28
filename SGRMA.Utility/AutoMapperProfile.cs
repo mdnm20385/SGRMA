@@ -3,6 +3,7 @@ using System.Globalization;
 using AutoMapper;
 using SGRMA.DTO;
 using SGRMA.Model;
+using SGRMA.Model.AntigoSistema;
 
 namespace SGRMA.Utility
 {
@@ -89,7 +90,9 @@ namespace SGRMA.Utility
             CreateMap<Dist, DistritoDto>().ReverseMap();
             #endregion
             #region Posto Administrativo
-            CreateMap<Pad, PadDto>().ReverseMap();
+            CreateMap<Pad, PadDto>().ForMember(dest => dest.Pad, opt => opt.MapFrom(src => src.Pad1))
+                .ReverseMap()
+                .ForMember(dest => dest.Pad1, opt => opt.MapFrom(src => src.Pad)); ;
             #endregion
             #region Localidade
             CreateMap<Localid, LocalidDto>().ReverseMap();
@@ -222,8 +225,9 @@ namespace SGRMA.Utility
 
             #region Contrato
 
-            CreateMap<Contrato, ContratoDto>().ReverseMap(); 
-            CreateMap<Mancebo, PcsManceboDto>().ReverseMap();
+            CreateMap<Contrato, ContratoDto>().ReverseMap();
+            CreateMap<Mancebo, PcsManceboDto>()
+                .ForMember(dest => dest.Picschave, opt => opt.MapFrom(src => 0)).ReverseMap();
             CreateMap<Psicot, PsicotDto>().ReverseMap();
             CreateMap<ExmeMedicAux, ExmeMedicAuxDto>().ReverseMap();
             CreateMap<Orient, OrientDto>().ReverseMap();

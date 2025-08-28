@@ -9,5 +9,6 @@ namespace SGRMA.BLL.Servico.Interface
         Task<ComputerInfoDto> GetComputerInfo();
         Task<ComputerInfoDto> RegisterProtocolHandler();
         Task<MacAddressDispositivoDto> Criar(ComputerInfoDto comp);
+        Task<MacAddressDispositivoDto> GetMac(string username);
     }
 }

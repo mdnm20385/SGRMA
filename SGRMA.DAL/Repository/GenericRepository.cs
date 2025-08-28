@@ -77,17 +77,20 @@ namespace SGRMA.DAL.Repository
                 await _dbContext.SaveChangesAsync();
                 return true;
             }
-            catch (Exception e)
+            catch
             {
-                throw;
+                return false;
             }
         }
+
+     
 
         public async Task<IQueryable<TModelo>> Consultar(Expression<Func<TModelo, bool>> filtro = null)
         {
             try
             {
                 IQueryable<TModelo> queryModelo = filtro == null ? _dbContext.Set<TModelo>() : _dbContext.Set<TModelo>().Where(filtro);
+                
                 return queryModelo;
 
             }
@@ -290,6 +293,12 @@ namespace SGRMA.DAL.Repository
         {
             var user = await _userManager.FindByNameAsync(login);
             return user;
+        }
+
+        public async Task<string> GetTokePassAsync(ApplicationUser user)
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            return token;
         }
         public async Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string oldPassword, string newPassword)
         {

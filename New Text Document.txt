@@ -1,3 +1,4 @@
+
 ng add @angular/material@14.2.7
 npm uninstall --save @angular/material
 ng add @angular/material@15.2.3
@@ -147,8 +148,9 @@ ng g i Interfaces/CadastroSituacao
 ng g i Interfaces/Params
 ng g i Interfaces/Click
 ng g i Interfaces/ResetPassword
-ng g i Interfaces/ControloUserSistema
+ng g i Interfaces/ControloUserSistema 
 ng g i Interfaces/ClickPcs
+ng g i Interfaces/ConfigDiaHora
 
 ng g i Components/animations/dialogAnimation
 
@@ -193,6 +195,10 @@ ng g s Services/AntigoSistema
 ng g s Services/ComputerInfo
 ng g s Services/ControloUserSistema
 ng g s Services/Generic/Gen
+ng g s Services/Generic/GenSignalSearchData
+ng g s Services/Generic/GenEncryptDecryptData  
+ng g s Services/Generic/WebWorker 
+ng g s Services/ConfigDiaHora
 
 
 
@@ -263,8 +269,10 @@ ng g c Components/Layout/Pages/ActivarUsuar
 ng g c Components/Layout/Pages/ResetSenha
 ng g c Components/Layout/Pages/ConfigRelatorio --skip-tests
 ng g c Components/Layout/Pages/NovaSenhaReset --skip-tests
+ng g c Components/Layout/Pages/ConfigDiaHora --skip-tests
 
 
+ng g c modules/auth/pages/CascadingSelect
 
 
 ng g c Components/Layout/Pages/RelatorioDiverso
@@ -352,6 +360,12 @@ ng g guard Reutilizavel/Guard/AuthGuard
 ng g interceptor Reutilizavel/interceptors/error --skip-tests --flat
 ng g interceptor Reutilizavel/interceptors/jwt --skip-tests --flat
 ng g interceptor Components/Layout/LayoutDefault/LayoutDefault  --skip-tests --flat
+
+
+ng g guard Reutilizavel/Guard/AuthGuard
+ng g web-worker Reutilizavel/workers/dataFetch
+
+npm install crypto-js
 
 
 npm i @coreui/angular@4.4.9
@@ -452,8 +466,7 @@ npm install @angular/animations@17.3.11 @angular/cdk@17.3.10 @angular/common@17.
 npm install @angular-devkit/build-angular@18.0.4 @angular/animations@18.0.3 @angular/cdk18.0.3 @angular/cli@18.0.4 @angular/common@18.0.3 @angular/compiler@18.0.3 @angular/compiler-cli@18.0.3 @angular/core@18.0.3 @angular/forms@18.0.3 @angular/material@18.0.3 @angular/material-moment-adapter@18.0.3 @angular/platform-browser@18.0.3 @angular/platform-browser-dynamic@18.0.3@angular/router@18.0.3 @types/jasmine@5.1.4 chart.js@4.4.3 devexpress-reporting-angular@24.1.3 devextreme-angular@24.1.3 jasmine-core@5.1.2 karma@6.4.3 karma-chrome-launcher@3.2.0 karma-coverage@2.2.1 karma-jasmine-html-reporter@2.1.0 moment@2.30.1 tslib@2.6.3 typescript@5.4.5 zone.js@0.14.7 --force --verbose
 
 
-
-
+npm install tslib@2.8.0 typescript@5.6.3 zone.js@0.14.10 --force --verbose
 
 
 

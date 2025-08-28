@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DAL.Repository.Interface;
@@ -26,11 +26,9 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var qry = $"select * from prov order by codprov";
-                var provDt = _provRepository.GetObjectList(qry).Result;
-                var result = _mapper.Map<List<Prov>, List<ProvDto>>(provDt);
-
-                return result;
+                var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+                var prov = await provQuery.OrderBy(x=>x.Codprov).ToListAsync();
+                return _mapper.Map<List<Prov>, List<ProvDto>>(prov);
             }
             catch
             {
@@ -49,10 +47,17 @@ namespace SGRMA.BLL.Servico
                         cprm = "Zambezia";
                     }
                 }
-
-                var qry = !string.IsNullOrEmpty(cprm) ? $"select * from prov where descricao='{cprm!.Trim()}'" : $"select * from prov";
-                var provDt = _provRepository.GetObjectList(qry).Result;
-                var result = _mapper.Map<List<Prov>, List<ProvDto>>(provDt);
+                var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+                var lista=new List<Prov>();
+                if (!string.IsNullOrEmpty(cprm))
+                {
+                    lista = await provQuery.Where(x=>x.Descricao.Equals(cprm)).OrderBy(x => x.Codprov).ToListAsync();
+                }
+                else
+                {
+                    lista = await provQuery.OrderBy(x => x.Codprov).ToListAsync();
+                }
+                var result = _mapper.Map<List<Prov>, List<ProvDto>>(lista);
 
                 return result;
 
@@ -148,7 +153,7 @@ namespace SGRMA.BLL.Servico
             return codlocalid;
         }
 
-        public ProvDto GetProvDesc(string descricao)
+        public async Task<ProvDto> GetProvDesc(string descricao)
         {
             var provDto = new ProvDto();
             if (!string.IsNullOrEmpty(descricao))
@@ -157,8 +162,9 @@ namespace SGRMA.BLL.Servico
                 {
                     descricao = "Zambezia";
                 }
-                var qry = $"select * from prov where lTrim(rTrim(descricao))='{descricao.Trim()}'";
-                var prov = _provRepository.GetObject(qry).Result;
+                
+                var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+                var prov = await provQuery.Where(x => x.Descricao.Equals(descricao)).FirstOrDefaultAsync();
                 return _mapper.Map<Prov,ProvDto>(prov);
             }
             else
@@ -169,38 +175,26 @@ namespace SGRMA.BLL.Servico
 
         public async Task<string> GetProvchaves(string prov)
         {
-            if (!string.IsNullOrEmpty(prov))
-            {
-                var qry = $"select * from prov where lTrim(rTrim(descricao))='{prov.Trim()}'";
-                var provDt = _provRepository.GetObject(qry).Result;
-                return provDt!=null ? provDt.Provchave : "";
-            }
-            else
-            {
-                return "";
-            }
+            var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+            var provs = await provQuery.Where(x => x.Descricao.Equals(prov)).FirstOrDefaultAsync();
+            var provDto = _mapper.Map<Prov, ProvDto>(provs);
+            return provDto?.Provchave ?? "";
         }
 
-        public ProvDto GetProvByChave(string recprovchave)
+        public async Task<ProvDto> GetProvByChave(string recprovchave)
         {
-            if (!string.IsNullOrEmpty(recprovchave))
-            {
-                var qry = $"select * from prov where lTrim(rTrim(provchave))='{recprovchave.Trim()}'";
-                var provDt = _provRepository.GetObject(qry).Result;
-                var provDto = _mapper.Map<Prov, ProvDto>(provDt);
-                return provDto;
-            }
-            else
-            {
-                return null;
-            }
+            var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+            var prov = await provQuery.Where(x => x.Provchave.Equals(recprovchave)).FirstOrDefaultAsync();
+            var provDto = _mapper.Map<Prov, ProvDto>(prov);
+            return provDto;
         }
 
         public async Task<string> GetProvByStamp(string provchave)
         {
-            var qry = $"select * from prov where lTrim(rTrim(provchave))='{provchave}'";
-            var prov = await _provRepository.GetObject(qry);
-            return prov!=null ? prov.Descricao : null;
+            var provQuery = (await _provRepository.Consultar()).AsNoTracking();
+            var prov = await provQuery.Where(x => x.Provchave.Equals(provchave)).FirstOrDefaultAsync();
+            var provDto = _mapper.Map<Prov, ProvDto>(prov);
+            return provDto?.Descricao??"";
         }
     }
 }

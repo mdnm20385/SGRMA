@@ -8,7 +8,6 @@ using AutoMapper;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.Model;
 using SGRMA.BLL.GetObject;
-using System.Security.Cryptography;
 
 namespace SGRMA.BLL.Servico
 {

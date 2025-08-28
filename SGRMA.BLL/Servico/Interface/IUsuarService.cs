@@ -11,9 +11,10 @@ namespace SGRMA.BLL.Servico.Interface
         Task<List<UsuarDto>> Lista();
         Task<List<UsuarDto>> GetUsuars(string nome);
         Task<SignInResult> ValidarCredenciais(LoginDto login);
+        Task<IdentityResult> ApiMudarSenhaAspNet(LoginDto login);
         Task<SessionDto> ValidarCredenciais(string login, string senha);
         Task<UsuarDto> GetUsuar(string login);
-        string CreateToken(ApplicationUser user);
+        string CreateToken(ApplicationUser user, string rol);
         Task<UsuarDto> Criar(UsuarDto modelo);
         Task<bool> Editar(UsuarDto modelo);
         Task<bool> Eliminar(string id);

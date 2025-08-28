@@ -40,6 +40,7 @@
             this.xrRichText2 = new DevExpress.XtraReports.UI.XRRichText();
             this.xrRichText1 = new DevExpress.XtraReports.UI.XRRichText();
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
+            this.xrPictureBox50anos = new DevExpress.XtraReports.UI.XRPictureBox();
             this.xrPictureBoxSimbolos = new DevExpress.XtraReports.UI.XRPictureBox();
             this.xrLabel1 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel2 = new DevExpress.XtraReports.UI.XRLabel();
@@ -67,9 +68,12 @@
             this.txtCprmEndereco = new DevExpress.XtraReports.Parameters.Parameter();
             this.txtAoA = new DevExpress.XtraReports.Parameters.Parameter();
             this.txtOriginal = new DevExpress.XtraReports.Parameters.Parameter();
+            this.txtElabodadaNome = new DevExpress.XtraReports.Parameters.Parameter();
+            this.xrRichText3 = new DevExpress.XtraReports.UI.XRRichText();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichTextCompelido)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
             // TopMargin
@@ -85,6 +89,7 @@
             // Detail
             // 
             this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrRichText3,
             this.xrRichTextCompelido,
             this.xrLabel7,
             this.xrLabel8,
@@ -176,7 +181,7 @@
             // xrRichText1
             // 
             this.xrRichText1.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
-            this.xrRichText1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 470.4168F);
+            this.xrRichText1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 457.6669F);
             this.xrRichText1.Name = "xrRichText1";
             this.xrRichText1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrRichText1.SerializableRtfString = resources.GetString("xrRichText1.SerializableRtfString");
@@ -186,6 +191,7 @@
             // ReportHeader
             // 
             this.ReportHeader.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPictureBox50anos,
             this.xrPictureBoxSimbolos,
             this.xrLabel1,
             this.xrLabel2,
@@ -199,6 +205,13 @@
             this.ReportHeader.Name = "ReportHeader";
             this.ReportHeader.StylePriority.UseTextAlignment = false;
             this.ReportHeader.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
+            // 
+            // xrPictureBox50anos
+            // 
+            this.xrPictureBox50anos.LocationFloat = new DevExpress.Utils.PointFloat(552F, 10F);
+            this.xrPictureBox50anos.Name = "xrPictureBox50anos";
+            this.xrPictureBox50anos.SizeF = new System.Drawing.SizeF(135F, 57F);
+            this.xrPictureBox50anos.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             // 
             // xrPictureBoxSimbolos
             // 
@@ -410,6 +423,21 @@
             this.txtOriginal.Description = "Parameter1";
             this.txtOriginal.Name = "txtOriginal";
             // 
+            // txtElabodadaNome
+            // 
+            this.txtElabodadaNome.Description = "Parameter1";
+            this.txtElabodadaNome.Name = "txtElabodadaNome";
+            // 
+            // xrRichText3
+            // 
+            this.xrRichText3.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
+            this.xrRichText3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 480.6669F);
+            this.xrRichText3.Name = "xrRichText3";
+            this.xrRichText3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrRichText3.SerializableRtfString = resources.GetString("xrRichText3.SerializableRtfString");
+            this.xrRichText3.SizeF = new System.Drawing.SizeF(687F, 23F);
+            this.xrRichText3.StylePriority.UseFont = false;
+            // 
             // RelatotioDeclaracaoEstrangeiro
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -457,7 +485,8 @@
             this.txtNivelAcademico,
             this.txtCprmEndereco,
             this.txtAoA,
-            this.txtOriginal});
+            this.txtOriginal,
+            this.txtElabodadaNome});
             this.ScriptsSource = "\r\nprivate void xrRichText1_HtmlItemCreated(object sender, DevExpress.XtraReports." +
     "UI.HtmlEventArgs e) {\r\n}\r\n";
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
@@ -466,6 +495,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.xrRichTextCompelido)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
 
         }
@@ -510,5 +540,8 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel10;
         private DevExpress.XtraReports.UI.XRRichText xrRichText2;
         private DevExpress.XtraReports.UI.XRRichText xrRichText1;
+        private DevExpress.XtraReports.UI.XRPictureBox xrPictureBox50anos;
+        private DevExpress.XtraReports.Parameters.Parameter txtElabodadaNome;
+        private DevExpress.XtraReports.UI.XRRichText xrRichText3;
     }
 }

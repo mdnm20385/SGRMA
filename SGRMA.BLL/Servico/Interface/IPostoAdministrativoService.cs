@@ -13,10 +13,10 @@ namespace SGRMA.BLL.Servico.Interface
         Task<bool> Eliminar(string id);
         Task<List<PadDto>> GetPadByDist(string distchave);
         Task<int> GetMaxCodigo(string distchave);
-        PadDto GetPadDesc(string recenMorpad);
+        Task<PadDto> GetPadDesc(string recenMorpad);
         Task<List<PadDto>> GetPadByDistDesc(string dist);
         Task<string> GetPadchaveByPad(string pad);
-        PadDto GetPadByChave(string recpadchave);
+        Task<PadDto> GetPadByChave(string recpadchave);
         Task<string> GetPadByStamps(string padchave);
     }
 }

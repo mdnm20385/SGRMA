@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Drawing.Text;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -243,10 +242,14 @@ namespace SGRMA.BLL.Servico
                 cond = drm ? " drm=1" : " drm=0";
                 if (descricao.Contains("Zam"))
                 {
-                    descricao = "Zambézia";
+                    cond = cond + $" and lTrim(rTrim(cprm)) like 'Zamb%' and estaactivo=0 and selectDeveloper<>1";
+                }
+                else
+                {
+                    cond = cond + $" and lTrim(rTrim(cprm))='{descricao}' and estaactivo=0 and selectDeveloper<>1";
                 }
 
-                cond = cond + $" and lTrim(rTrim(cprm))='{descricao}' and estaactivo=0 and selectDeveloper<>1";
+                
 
                 var qry = $"select * from usuar where {cond}";
                 var dt = await _usuarRepository.GetObjectList(qry);
@@ -302,10 +305,11 @@ namespace SGRMA.BLL.Servico
         public async Task<UsuarDto> GetDelegado(string login)
         {
             var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}' and estaactivo=0";
+            var qryDelegado = string.Empty;
             var user = await _usuarRepository.GetObject(qry);
             if (user !=null)
             {
-                var qryDelegado = $"select * from usuar where cprm='{user.Cprm!.Trim()}' and selectDelegado=1 and estaactivo=0";
+                qryDelegado = user.Cprm.Contains("Zamb") ? $"select * from usuar where cprm like 'Zamb%' and selectDelegado=1 and estaactivo=0" : $"select * from usuar where cprm='{user.Cprm!.Trim()}' and selectDelegado=1 and estaactivo=0";
                 var usuarDel = await _usuarRepository.GetObject(qryDelegado);
                 if (usuarDel != null)
                 {
@@ -693,9 +697,8 @@ namespace SGRMA.BLL.Servico
             return user;
         }
 
-        
 
-
+       
 
         public async Task<SessionDto> ValidarCredenciais(string login, string senha)
         {
@@ -755,6 +758,29 @@ namespace SGRMA.BLL.Servico
             
         }
 
+        public async Task<IdentityResult> ApiMudarSenhaAspNet(LoginDto login)
+        {
+            var user = await _usuarRepository.GetUserByUsernameAsync(login.Email);
+            if (user != null)
+            {
+                var chengePassToken = await _usuarRepository.GetTokePassAsync(user);
+                var resetResult = await _userManager.ResetPasswordAsync(user, chengePassToken, login.Senha);
+                if (resetResult.Succeeded)
+                {
+
+                }
+
+                return resetResult;
+
+
+            }
+            else
+            {
+                return null;
+            }
+        }
+        
+
         public async Task<UsuarDto> GetUsuar(string login)
         {
             var qry = $"select * from usuar where lTrim(rTrim(login))='{login.Trim()}'";
@@ -763,9 +789,9 @@ namespace SGRMA.BLL.Servico
             return usuarDto;
         }
 
-        public string CreateToken(ApplicationUser user)
+        public string CreateToken(ApplicationUser user,string rol)
         {
-           return _tokenService.CreateToken(user);
+           return _tokenService.CreateToken(user, rol);
         }
 
         public async Task<UsuarDto> Criar(UsuarDto modelo)

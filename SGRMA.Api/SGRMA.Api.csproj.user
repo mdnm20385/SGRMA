@@ -42,6 +42,9 @@
     <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoEmprego.cs">
       <SubType>XtraReport</SubType>
     </Compile>
+    <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoEscola.cs">
+      <SubType>XtraReport</SubType>
+    </Compile>
     <Compile Update="Reports\DevReport\Declaracao\RelatotioDeclaracaoEstrangeiro.cs">
       <SubType>XtraReport</SubType>
     </Compile>

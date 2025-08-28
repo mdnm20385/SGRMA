@@ -16,13 +16,15 @@ namespace SGRMA.IOC
         {
             service.AddDbContext<DbSgrmContextSql>(options =>
             {
-                options.UseSqlServer(configuration.GetConnectionString("DbConn"));
+                options.UseSqlServer(configuration.GetConnectionString("DbConn"), sqlOptions => sqlOptions.CommandTimeout(2000));
+                
             });
 
 
             service.AddTransient(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             service.AddScoped<IManceboRepository, ManceboRepository>();
             service.AddScoped<IPicRepository, PicRepository>();
+            service.AddTransient (typeof(IAntigoSistRepository<>), typeof(AntigoSistRepository<>));
             service.AddAutoMapper(typeof(AutoMapperProfile));
             
             service.AddScoped<IUsuarService, UsuarService>();

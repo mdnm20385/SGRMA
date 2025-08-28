@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using DevExpress.CodeParser.Diagnostics;
 using DevExpress.XtraRichEdit;
 using Microsoft.AspNetCore.Hosting;
 
@@ -13,7 +15,7 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             InitializeComponent();
         }
 
-        public void ImprimirDeclaracaoCompelido(string nim, string nome, string designacaoEntidade, string ano,string cprm,string destino, string nrDeclaracao, string localizacao, string nomeDelegado, string declaracao, string sexo, string nivelAcademico,bool militar,string patente,string utilizadorCprm, IWebHostEnvironment hostingEnvironment)
+        public void ImprimirDeclaracaoCompelido(string nim, string nome, string designacaoEntidade, string ano,string cprm,string destino, string nrDeclaracao, string localizacao, string nomeDelegado, string declaracao, string sexo, string nivelAcademico,bool militar,string patente,string utilizadorCprm,string nomeUtlizador, IWebHostEnvironment hostingEnvironment)
         {
             txtRepublicaMocambique.Value = "REPÚBLICA DE MOÇAMBIQUE".ToUpper();
             string dataValido;
@@ -23,7 +25,7 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
                 txtCprm.Value = "CENTRO DE RECRUTAMENTO E MOBILIZAÇÃO DA ".ToUpper() + utilizadorCprm.ToUpper();
                 txtAoTitulo.Value = destino;
                 txtCrm.Value = "Centro de Recrutamento e Mobilização da " + cprm;
-                dataValido = "Maputo, aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
+                dataValido = "Maputo, aos " + GetMes();
 
             }
             else
@@ -36,7 +38,7 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
 
                     txtAoTitulo.Value = destino;
                     txtCrm.Value = "Centro Provincial de Recrutamento e Mobilização da " + utilizadorCprm;
-                    dataValido = utilizadorCprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
+                    dataValido = utilizadorCprm.ToUpper() + ", aos " + GetMes();
                 }
                 else
                 {
@@ -45,7 +47,7 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
                     txtCprm.Value = "CENTRO PROVINCIAL DE RECRUTAMENTO E MOBILIZAÇÃO DE " + utilizadorCprm.ToUpper();
                     txtAoTitulo.Value = destino;
                     txtCrm.Value = "Centro Provincial de Recrutamento e Mobilização de " + utilizadorCprm;
-                    dataValido = utilizadorCprm.ToUpper() + ", aos " + DateTime.Now.ToString("dd' de 'MMMM' de 'yyyy");
+                    dataValido = utilizadorCprm.ToUpper() + ", aos " + GetMes();
                 }
 
             }
@@ -66,15 +68,27 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             }
             else
             {
-                txtNivelAcademico.Value = "(" + nivelAcademico + ")";
+                //txtNivelAcademico.Value = "(" + nivelAcademico + ")";
+                if (nivelAcademico.Contains("Licencia"))
+                {
+                    if (sexo == "Masculino")
+                    {
+                        txtNivelAcademico.Value = "(Técnico Superior N1)";
+                    }
+                    else if (sexo == "Feminino")
+                    {
+                        txtNivelAcademico.Value = "(Técnica Superior N1)";
+                    }
+                }
             }
             
             txtDeclaracaoNo.Value = "Declaração nº ".ToUpper() + nrDeclaracao;
             txtSituacao.Value = "não tem a Situação Militar Regularizada,";
             txtOriginal.Value = "90";
-            txtAoA.Value = designacaoEntidade;
+            txtAoA.Value = designacaoEntidade; 
             txtAno.Value = ano;
             xrPictureBoxSimbolos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "Simbolo_Republica.jpg");
+            xrPictureBox50anos.ImageUrl = Path.Combine(hostingEnvironment.WebRootPath, "Simbolo", "logo.png");
             if (cprm == "Cidade de Maputo")
             {
                 txtCprmEndereco.Value = "Secretaria Geral Rua Samuel Dabula Nkumbula n° 19   Email  crmcm@tdm.co.mz   telefax n° 21418994  2018 Linha Verde 800123456 ";
@@ -85,12 +99,34 @@ namespace SGRMA.Api.Reports.DevReport.Declaracao
             docServer1.Document.DefaultCharacterProperties.FontSize = 16;
             docServer1.Document.DefaultCharacterProperties.ForeColor = Color.Red;
             txtNome.Value = nome;
+            txtElabodadaNome.Value = nomeUtlizador;
             txtCprmEndereco.Value = localizacao;
 
             txtDataImpressao.Value = dataValido.ToUpper();
 
 
         }
-        
+
+        private string GetMes()
+        {
+            var meses = new Dictionary<int, string>
+            {
+                { 1, "Janeiro" },
+                { 2, "Fevereiro" },
+                { 3, "Março" },
+                { 4, "Abril" },
+                { 5, "Maio" },
+                { 6, "Junho" },
+                { 7, "Julho" },
+                { 8, "Agosto" },
+                { 9, "Setembro" },
+                { 10, "Outubro" },
+                { 11, "Novembro" },
+                { 12, "Dezembro" }
+            };
+            var data = DateTime.Now;
+            return $"{data.Day} de {meses[data.Month]} de {data.Year}";
+        }
+
     }
 }

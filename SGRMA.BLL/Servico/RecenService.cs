@@ -1,10 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
+using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.Servico.Interface;
+using SGRMA.DAL.Repository;
 using SGRMA.DAL.Repository.Interface;
 using SGRMA.DTO;
 using SGRMA.Model;
@@ -93,7 +99,7 @@ namespace SGRMA.BLL.Servico
                 }
                 
                 var recenDt = await _recenRepository.GetObjectList(qry);
-                return !string.IsNullOrEmpty(nome) ? GetRecenDtoObjects(recenDt) : GetRecenObject(recenDt);
+                return !string.IsNullOrEmpty(nome) ? await GetRecenDtoObjects(recenDt) : await GetRecenObject(recenDt);
                 
             }
             catch
@@ -106,12 +112,12 @@ namespace SGRMA.BLL.Servico
 
         
 
-        private List<RecenDto> GetRecenObject(List<Recen> recen)
+        private async Task<List<RecenDto>> GetRecenObject(List<Recen> recen)
         {
             var result= new List<RecenDto>();
             foreach (var recenDt in recen.AsEnumerable())
             {
-                var recenDto = GetRecen(recenDt);
+                var recenDto =await GetRecen(recenDt);
                 result.Add(recenDto);
             }
             return result;
@@ -135,7 +141,7 @@ namespace SGRMA.BLL.Servico
 
 
                 var recen = await _recenRepository.GetObjectList(qry);
-                var result =  GetRecenDtoObjects(recen);
+                var result =await  GetRecenDtoObjects(recen);
                 return result;
             }
             catch
@@ -145,25 +151,25 @@ namespace SGRMA.BLL.Servico
         }
         
 
-        private List<RecenDto> GetRecenDtoObjects(List<Recen> recenData)
+        private async Task<List<RecenDto>> GetRecenDtoObjects(List<Recen> recenData)
         {
             var listRecens = new List<RecenDto>();
             foreach (var listRecen in recenData)
             {
-                var recenDto = GetRecen(listRecen);
+                var recenDto =await GetRecen(listRecen);
                 listRecens.Add(recenDto);
             }
             return listRecens;
         }
 
-        private RecenDto GetRecen(Recen recen)
+        private async Task<RecenDto> GetRecen(Recen recen)
         {
             var recenDto = new RecenDto();
             recenDto.Recenchave = recen.Recenchave;
             recenDto.No = recen.No;
             recenDto.Nome = recen.Nome;
             recenDto.Morada = recen.Morada;
-            var provDto = _provService.GetProvDesc(recen.Morprov);
+            var provDto = await _provService.GetProvDesc(recen.Morprov);
             if (provDto != null)
             {
                 recenDto.Codmprov = provDto.Codprov;
@@ -192,7 +198,7 @@ namespace SGRMA.BLL.Servico
                 recenDto.Mordist = "";
             }
 
-            var padDto = _postoAdministrativoService.GetPadDesc(recen.Morpad);
+            var padDto =await _postoAdministrativoService.GetPadDesc(recen.Morpad);
             if (padDto != null)
             {
                 recenDto.Codmpad = padDto.Codpad;
@@ -215,7 +221,7 @@ namespace SGRMA.BLL.Servico
 
 
 
-            var nascprov = _provService.GetProvDesc(recen.Nascprov);
+            var nascprov =await _provService.GetProvDesc(recen.Nascprov);
             if (nascprov != null)
             {
                 recenDto.Codnprov = nascprov.Codprov;
@@ -271,7 +277,7 @@ namespace SGRMA.BLL.Servico
             recenDto.Idade = idate.ToString();
             
             
-            var cprm = _provService.GetProvDesc(recen.Cprm);
+            var cprm =await _provService.GetProvDesc(recen.Cprm);
             if (cprm != null)
             {
                 recenDto.ProvchaveCprm = cprm.Provchave;
@@ -324,7 +330,7 @@ namespace SGRMA.BLL.Servico
                 {
                     modelo.Recenchave = Pbl.Stamp().Trim();
                     modelo.Qalterou = "";
-                    var provDto = _provService.GetProvDesc(modelo.Morprov);
+                    var provDto = await _provService.GetProvDesc(modelo.Morprov);
                     if (provDto != null)
                     {
                         modelo.Codmprov = provDto.Codprov;
@@ -338,7 +344,7 @@ namespace SGRMA.BLL.Servico
                         modelo.Distchave = distritoDto.Distchave;
                         modelo.Mordist = distritoDto.Descricao;
                     }
-                    var padDto = _postoAdministrativoService.GetPadDesc(modelo.Morpad);
+                    var padDto = await _postoAdministrativoService.GetPadDesc(modelo.Morpad);
                     if (padDto != null)
                     {
                         modelo.Codmpad = padDto.Codpad;
@@ -353,7 +359,7 @@ namespace SGRMA.BLL.Servico
                         modelo.Morlocalidade = localidDto.Descricao;
                     }
 
-                    var nascprov = _provService.GetProvDesc(modelo.Nascprov);
+                    var nascprov =await _provService.GetProvDesc(modelo.Nascprov);
                     if (nascprov != null)
                     {
                         modelo.Codnprov = nascprov.Codprov;
@@ -409,7 +415,7 @@ namespace SGRMA.BLL.Servico
 
         public async Task<bool> Editar(RecenDto modelo)
         {
-            var provDto = _provService.GetProvDesc(modelo.Morprov);
+            var provDto =await _provService.GetProvDesc(modelo.Morprov);
             if (provDto != null)
             {
                 modelo.Codmprov = provDto.Codprov;
@@ -435,7 +441,7 @@ namespace SGRMA.BLL.Servico
                 modelo.Distchave = "";
                 modelo.Mordist = "";
             }
-            var padDto = _postoAdministrativoService.GetPadDesc(modelo.Morpad);
+            var padDto =await _postoAdministrativoService.GetPadDesc(modelo.Morpad);
             if (padDto != null)
             {
                 modelo.Codmpad = padDto.Codpad;
@@ -461,7 +467,7 @@ namespace SGRMA.BLL.Servico
                 modelo.Morlocalidade = "";
             }
 
-            var nascprov = _provService.GetProvDesc(modelo.Nascprov);
+            var nascprov =await _provService.GetProvDesc(modelo.Nascprov);
             if (nascprov != null)
             {
                 modelo.Codnprov = nascprov.Codprov;
@@ -532,6 +538,10 @@ namespace SGRMA.BLL.Servico
                     recenEncontrado.Funcao = recenModelo.Funcao;
                     recenEncontrado.Tipo = recenModelo.Tipo;
                     recenEncontrado.Militar = recenModelo.Militar;
+                    if (!recenEncontrado.Tipo)
+                    {
+                        recenEncontrado.Qcdatahora = recenModelo.Qcdatahora;
+                    }
                     recenEncontrado.Qalterou = recenModelo.Qalterou;
                     recenEncontrado.Qadatahora = recenModelo.Qadatahora;
                     recenEncontrado.ActivarDesactivar = recenModelo.ActivarDesactivar;
@@ -647,7 +657,6 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var recenList = new List<RecenDto>();
-                var qry = string.Empty;
                 var ano = DateTime.Now;
 
 
@@ -660,17 +669,14 @@ namespace SGRMA.BLL.Servico
 
                     if (opcao == 1)
                     {
-                        qry = $"select DISTINCT r.Recenchave,nome,cprm from Recen r join contrato c on r.Recenchave=c.Recenchave where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} or YEAR(dataAssinatura) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
+                        recenList = await GetRecenceador(cprm, "", ano.Year, 1);
                     }
                     else if (opcao == 2)
                     {
-                        qry = !string.IsNullOrEmpty(recenNome) ? $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and tipo=1" : $"select * from Recen where lTrim(rTrim(cprm)) ='{cprm.Trim()}' and year(qcdatahora) = {ano.Year.ToString().Trim()} and activarDesactivar=1 and tipo=1";
+                        recenList = !string.IsNullOrEmpty(recenNome)
+                            ? await GetRecenceador(cprm, recenNome, 0, 2)
+                            : await GetRecenceador(cprm, "", ano.Year, 2);
                     }
-                    
-
-                    var dt = await _recenRepository.GetObjectList(qry);
-                    recenList = _mapper.Map<List<Recen>, List<RecenDto>>(dt);
-                    recenList = recenList.Where(x => x.Cprm!.Trim().Equals(cprm.Trim())).ToList();
                     return recenList;
                 }
                 else
@@ -684,6 +690,145 @@ namespace SGRMA.BLL.Servico
             }
 
         }
+
+        private async Task<List<RecenDto>> GetRecenceadorPorNome(string nome)
+        {
+            var recenQuery = await _recenRepository.Consultar();
+
+            var listaRecen=new List<RecenDto>();
+            var listaRes = await recenQuery.Where(x => x.Nome.Equals(nome.Trim())).ToListAsync();
+
+            if (listaRes.Count>0)
+            {
+                var ultimoItem =  listaRes.OrderByDescending(x => x.Qcdatahora).FirstOrDefault();
+                listaRecen = await GetRecenContrato(ultimoItem);
+            }
+
+
+            return listaRecen;
+
+        }
+
+        private async Task<List<RecenDto>> GetRecenContrato(Recen listaRes)
+        {
+            var recenDtoList = new List<RecenDto>();
+            var recenList = _mapper.Map<Recen, RecenDto>(listaRes);
+            recenDtoList.Add(recenList);
+            var recenContrato = await (await _contratoRepository.Consultar(d => d.Recenchave.Equals(listaRes.Recenchave))).ToListAsync();
+            if (recenContrato.Count>0)
+            {
+                var recenDict = recenContrato.GroupBy(d => d.Recenchave).ToDictionary(g => g.Key, g => g.ToList());
+
+                foreach (var recenDto in recenDtoList)
+                {
+                    if (recenDto != null)
+                    {
+                        recenDto.Contrato = _mapper.Map<List<Contrato>, List<ContratoDto>>(recenDict.GetValueOrDefault(recenDto.Recenchave) ?? new List<Contrato>());
+                    }
+                }
+                
+            }
+
+
+            return recenDtoList;
+        }
+
+
+        private async Task<List<RecenDto>> GetRecenceador(string cprmFilter, string nome, int anoFilter, int valor)
+        {
+            var listaRecen = new List<RecenDto>();
+
+            switch (valor)
+            {
+                case 1:
+                {
+                    listaRecen= await ConsultarRecenContrato(cprmFilter, anoFilter);
+                    break;
+                }
+                case 2:
+                {
+                    listaRecen= !string.IsNullOrEmpty(nome) ? await GetRecenceadorPorNome(nome) : await ConsultarRecenContrato(cprmFilter, anoFilter);
+
+                    break;
+                }
+                default:
+                {
+                    break;
+                }
+            }
+
+
+            
+            return listaRecen;
+        }
+
+
+        public async Task<List<RecenDto>> ConsultarRecenContrato(string cprm,int ano)
+        {
+            try
+            {
+                var recenQuery = await _recenRepository.Consultar();
+                var contratoQuery = await _contratoRepository.Consultar();
+                var listaRecen = new List<RecenDto>();
+
+               var litaRetorno = recenQuery
+                   .Join(contratoQuery, r => r.Recenchave, c => c.Recenchave, (r, c) => new { r, c })
+                   .Where(x => x.r.Cprm.Trim() == cprm && x.r.ActivarDesactivar && x.r.Tipo)
+                   .Select(x => new RecenDto
+                   {
+                       Recenchave = x.r.Recenchave,
+                       Nome = x.r.Nome,
+                       Cprm = x.r.Cprm,
+                       Qcdatahora = x.r.Qcdatahora,
+                       DataAssinatura = x.c.DataAssinatura
+                   });
+                var lista =  litaRetorno.Where(x => x.Qcdatahora.Year == ano || x.DataAssinatura.Year == ano); 
+                var count5 = lista.Count();
+
+                if (lista.Any())
+                {
+                    listaRecen = await lista.ToListAsync();
+                }
+                
+                return listaRecen;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Erro ao consultar dados.", ex);
+            }
+        }
+
+
+        public async Task<List<RecenDto>> GetRecenceadorAct(string cprm, string nome)
+        {
+            var ano = DateTime.Now.Year;
+            var boleano = true;
+
+            Expression<Func<Recen, bool>> filtro = recen =>
+                recen.Cprm.Trim().ToLower() == cprm.Trim().ToLower() &&
+                recen.Qcdatahora.Year == ano && 
+                recen.ActivarDesactivar == boleano && 
+                recen.Tipo == boleano &&
+                recen.Contratos.Any(c => c.DataAssinatura.Year == ano);
+
+            var query = await _recenRepository.Consultar(filtro);
+            //var recenList = await query
+            //    .Select(recen => new RecenDto
+            //    {
+            //        Recenchave = recen.Recenchave,
+            //        Nome = recen.Nome,
+            //        Cprm = recen.Cprm
+            //    })
+            //    .Distinct()
+            //    .ToListAsync();
+
+            var listRecen = await query.Distinct().ToListAsync();
+            var recenList = _mapper.Map<List<Recen>, List<RecenDto>>(listRecen);
+
+            return recenList;
+        }
+
+
 
 
         public async Task<string> GetRecenseadorByNome(string nome,string tipo)
@@ -711,15 +856,39 @@ namespace SGRMA.BLL.Servico
         }
 
         
-        public async Task<List<RecenDto>> GetNomeContralador(string prov, string cond)
+        public async Task<List<RecenDto>> GetNomeContralador(string prov, string funcao)
         {
             try
             {
                 if (!string.IsNullOrEmpty(prov))
                 {
-                    var qry = $"select * from recen where lTrim(rTrim(cprm)) ='{prov.Trim()}' and tipo=0 " + cond;
-                    var recenDt = await _recenRepository.GetObjectList(qry);
-                    var recenList = _mapper.Map<List<Recen>, List<RecenDto>>(recenDt);
+                    var recenQuery = (await _recenRepository.Consultar()).AsNoTracking();
+                    var recen = await recenQuery.Where(x => x.Cprm.Equals(prov) && !x.Tipo && x.Funcao.Equals(funcao)).ToListAsync();
+                    var recenList = _mapper.Map<List<Recen>, List<RecenDto>>(recen);
+                    return recenList;
+                }
+                else
+                {
+                    return null;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        public async Task<List<RecenDto>> GetControladorByNome(string nome)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(nome))
+                {
+                    var recenQuery = (await _recenRepository.Consultar()).AsNoTracking();
+                    var recen = await recenQuery.Where(x => x.Nome.Equals(nome)).ToListAsync();
+                    var recenDados = recen.DistinctBy(x => x.Nome).ToList();
+                    var recenList = _mapper.Map<List<Recen>, List<RecenDto>>(recenDados);
                     return recenList;
                 }
                 else
@@ -754,7 +923,7 @@ namespace SGRMA.BLL.Servico
             List<RecenDto> rec = new List<RecenDto>();
             if (!string.IsNullOrEmpty(provchave))
             {
-                var prov = _provService.GetProvByChave(provchave).Descricao;
+                var prov = (await _provService.GetProvByChave(provchave))?.Descricao ??"";
                 if (!string.IsNullOrEmpty(prov))
                 {
                     rec = await GetNomeContralador(prov, "");

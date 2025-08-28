@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -27,17 +26,8 @@ namespace SGRMA.BLL.Servico
             try
             {
                 var qry = $"select * from nivel";
-                var docDt = _nivelRepository.GetDataTable(qry).Result;
-                var nivelList = new List<NivelDto>();
-                foreach (DataRow item in docDt.Rows)
-                {
-                    var nivelDto = new NivelDto();
-                    nivelDto.Codnivel = Convert.ToDecimal(item["codnivel"]);
-                    nivelDto.Nivelchave = item["nivelchave"].ToString()!.Trim();
-                    nivelDto.Descricao = item["descricao"].ToString()!.Trim();
-                    nivelList.Add(nivelDto);
-                }
-
+                var nivels = await _nivelRepository.GetObjectList(qry);
+                var nivelList = _mapper.Map<List<NivelDto>>(nivels);
                 return nivelList;
             }
             catch
@@ -63,11 +53,11 @@ namespace SGRMA.BLL.Servico
                             order by codnivel";
                 }
 
-                //var nivelDto = await _nivelRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationNivelDto(nivelDto);
-                var nivelDt = await _nivelRepository.GetDataTable(qry);
-                var result = await GetNivelDt(nivelDt);
-                return  result;
+                var nivelDt = await _nivelRepository.GetObjectList(qry);
+                var nivelList = _mapper.Map<List<NivelDto>>(nivelDt);
+                //var nivelDt = await _nivelRepository.GetDataTable(qry);
+                //var result = await GetNivelDt(nivelDt);
+                return nivelList;
             }
             catch
             {
@@ -75,64 +65,63 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private async Task<List<NivelDto>> GetNivelDt(DataTable nivelDt)
-        {
-            var nivelList=new List<NivelDto>();
-            foreach (var dr in nivelDt.AsEnumerable())
-            {
-                var nivel = GetNiveldtDr(dr);
-                nivelList.Add(nivel);
-            }
-            return nivelList;
-        }
+        //private async Task<List<NivelDto>> GetNivelDt(DataTable nivelDt)
+        //{
+        //    var nivelList=new List<NivelDto>();
+        //    foreach (var dr in nivelDt.AsEnumerable())
+        //    {
+        //        var nivel = GetNiveldtDr(dr);
+        //        nivelList.Add(nivel);
+        //    }
+        //    return nivelList;
+        //}
 
-        private NivelDto GetNiveldtDr(DataRow dr)
-        {
-            var nivel = new NivelDto();
-            nivel.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
-            nivel.Descricao = dr["descricao"].ToString()!.Trim();
-            nivel.Qcriou = dr["qcriou"].ToString()!.Trim();
-            nivel.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            nivel.Qalterou = dr["qalterou"].ToString()!.Trim();
-            nivel.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-            nivel.Nivelchave = dr["nivelchave"].ToString()!.Trim();
-            return nivel;
-        }
+        //private NivelDto GetNiveldtDr(DataRow dr)
+        //{
+        //    var nivel = new NivelDto();
+        //    nivel.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
+        //    nivel.Descricao = dr["descricao"].ToString()!.Trim();
+        //    nivel.Qcriou = dr["qcriou"].ToString()!.Trim();
+        //    nivel.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
+        //    nivel.Qalterou = dr["qalterou"].ToString()!.Trim();
+        //    nivel.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
+        //    nivel.Nivelchave = dr["nivelchave"].ToString()!.Trim();
+        //    return nivel;
+        //}
 
-        private async Task<PaginationResponse<List<NivelDto>>> ConvertToPaginationNivelDto(DAL.Repository.PaginationResponse<List<Nivel>> nivel)
-        {
-            var data = GetConvertToNivelDto(nivel.Data);
+        //private async Task<PaginationResponse<List<NivelDto>>> ConvertToPaginationNivelDto(DAL.Repository.PaginationResponse<List<Nivel>> nivel)
+        //{
+        //    var data = GetConvertToNivelDto(nivel.Data);
 
-            var result = new PaginationResponse<List<NivelDto>>(nivel.TotalCount, data, nivel.CurrentPageNumber, nivel.PageSize);
+        //    var result = new PaginationResponse<List<NivelDto>>(nivel.TotalCount, data, nivel.CurrentPageNumber, nivel.PageSize);
 
-            return result;
-        }
+        //    return result;
+        //}
         
-        private List<NivelDto> GetConvertToNivelDto(List<Nivel> nivelData)
-        {
-            var listNivel = new List<NivelDto>();
+        //private List<NivelDto> GetConvertToNivelDto(List<Nivel> nivelData)
+        //{
+        //    var listNivel = new List<NivelDto>();
 
-            foreach (var nivel in nivelData)
-            {
-                var nivelDto = GetNivel(nivel);
-                listNivel.Add(nivelDto);
-            }
-            return listNivel;
-        }
+        //    foreach (var nivel in nivelData)
+        //    {
+        //        var nivelDto = GetNivel(nivel);
+        //        listNivel.Add(nivelDto);
+        //    }
+        //    return listNivel;
+        //}
 
-        private NivelDto GetNivel(Nivel nivel)
-        {
-            var niv = new NivelDto();
-            niv.Codnivel = nivel.Codnivel;
-            niv.Descricao = nivel.Descricao;
-            niv.Qcriou = nivel.Qcriou;
-            //niv.Qcdatahora = nivel.Qcdatahora.ToString("dd/MM/yyyy");
-            niv.Qcdatahora = nivel.Qcdatahora;
-            niv.Qalterou = nivel.Qalterou;
-            niv.Qadatahora = nivel.Qadatahora;
-            niv.Nivelchave = nivel.Nivelchave;
-            return niv;
-        }
+        //private NivelDto GetNivel(Nivel nivel)
+        //{
+        //    var niv = new NivelDto();
+        //    niv.Codnivel = nivel.Codnivel;
+        //    niv.Descricao = nivel.Descricao;
+        //    niv.Qcriou = nivel.Qcriou;
+        //    niv.Qcdatahora = nivel.Qcdatahora;
+        //    niv.Qalterou = nivel.Qalterou;
+        //    niv.Qadatahora = nivel.Qadatahora;
+        //    niv.Nivelchave = nivel.Nivelchave;
+        //    return niv;
+        //}
         private Nivel GetNivels(NivelDto nivel)
         {
             var datac = Convert.ToDateTime(nivel.Qcdatahora);

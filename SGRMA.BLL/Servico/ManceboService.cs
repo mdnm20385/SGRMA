@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SGRMA.BLL.GetObject;
 using SGRMA.BLL.Servico.Interface;
 using SGRMA.DAL.Repository.Interface;
@@ -26,6 +26,7 @@ namespace SGRMA.BLL.Servico
         private readonly IGenericRepository<Prov> _provRepository;
         private readonly IGenericRepository<Dist> _distRepository;
         private readonly IGenericRepository<Pad> _padRepository;
+        private readonly IGenericRepository<Unidade> _unidadeRepository;
         private readonly IMapper _mapper;
         private readonly IPaisService _paisService;
         private readonly IProvService _provService;
@@ -39,7 +40,7 @@ namespace SGRMA.BLL.Servico
         private readonly INivelService _nivelService;
 
 
-        public ManceboService(IGenericRepository<Mancebo> manceboRepository, IMapper mapper, IProvService provService, IDistritoService distritoService, IPostoAdministrativoService padService, ILocalidService localidService, IDocService docService, ISitService sitService, ICursoService cursoService, IUnidadeService unidadeService, IPaisService paisService, INivelService nivelService, IGenericRepository<Mancdoc> mancdocRepository, IGenericRepository<Formac> formacRepository, IGenericRepository<Manclingua> manclinguaRepository, IGenericRepository<Mancfam> mancfamRepository, IGenericRepository<Pic> picRepository, IGenericRepository<Prov> provRepository, IGenericRepository<Dist> distRepository, IGenericRepository<Pad> padRepository)
+        public ManceboService(IGenericRepository<Mancebo> manceboRepository, IMapper mapper, IProvService provService, IDistritoService distritoService, IPostoAdministrativoService padService, ILocalidService localidService, IDocService docService, ISitService sitService, ICursoService cursoService, IUnidadeService unidadeService, IPaisService paisService, INivelService nivelService, IGenericRepository<Mancdoc> mancdocRepository, IGenericRepository<Formac> formacRepository, IGenericRepository<Manclingua> manclinguaRepository, IGenericRepository<Mancfam> mancfamRepository, IGenericRepository<Pic> picRepository, IGenericRepository<Prov> provRepository, IGenericRepository<Dist> distRepository, IGenericRepository<Pad> padRepository, IGenericRepository<Unidade> unidadeRepository)
         {
             _manceboRepository = manceboRepository;
             _mapper = mapper;
@@ -61,21 +62,22 @@ namespace SGRMA.BLL.Servico
             _provRepository = provRepository;
             _distRepository = distRepository;
             _padRepository = padRepository;
+            _unidadeRepository = unidadeRepository;
         }
 
         public async Task<List<ManceboDto>> Lista()
         {
             try
             {
-                    var qry = "select top 15 * from mancebo";
-                    var manceboDt = await _manceboRepository.GetObjectList(qry);
-                    var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(manceboDt);
-                    return manceboList;
+                var qry = "select top 15 * from mancebo";
+                var manceboDt = await _manceboRepository.GetObjectList(qry);
+                var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(manceboDt);
+                return manceboList;
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -106,9 +108,9 @@ namespace SGRMA.BLL.Servico
                 return manceboList;
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -118,71 +120,174 @@ namespace SGRMA.BLL.Servico
             {
                 if (!string.IsNullOrEmpty(nimNome))
                 {
-                    var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
-                    var qry = "select * from mancebo where" + cond;
-                    var manceboDt = await _manceboRepository.GetObjectList(qry);
-                    var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(manceboDt);
-                    return manceboList;
+                    string cond;
+                    var query = (await _manceboRepository.Consultar()).AsNoTracking();
+                    query = CheckInt(nimNome) ? query.Where(n => n.Nim.Equals(Convert.ToInt64(nimNome))) : query.Where(n => n.Nome.Contains(nimNome.Trim()));
+                    var mancebo = await query.ToListAsync();
+                    return _mapper.Map<List<Mancebo>, List<ManceboDto>>(mancebo);
                 }
                 else
                 {
                     return null;
                 }
-                
+
             }
-            catch 
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        public async Task<List<ManceboDto>> GetMancebos(string nimNome,string login,string rol)
+        public async Task<List<ManceboDto>> GetMancebos(string nimNome, string login, string rol)
         {
             try
             {
-                var result = new List<ManceboDto>();
-                            var qry = string.Empty;
                 var dia = DateTime.Now;
-                var data = $" convert(datetime, convert(varchar(10), qcdatahora, 102)) = convert(datetime,'{dia:yyyy/MM/dd}')";
+                var mancList = new List<Mancebo>();
 
                 if (!string.IsNullOrEmpty(nimNome))
                 {
                     if (CheckIntOrString(nimNome))
                     {
-                        qry = $@" select * from mancebo where nim ={nimNome} order by nim";
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nim.Equals(Convert.ToInt64(nimNome)))).AsNoTracking()
+                            .ToListAsync();
+                        mancList = mancebo;
+
+
                     }
-                    else if (CheckBi(nimNome))
+                    else if (IsBi(nimNome))
                     {
-                        qry = $@"select * from mancebo where lTrim(rTrim(bi)) ='{nimNome.Trim()}' order by nim";
+                        var mancebo = await (await _manceboRepository.Consultar(b => b.Bi.Trim().Equals(nimNome.Trim()))).AsNoTracking()
+                            .ToListAsync();
+                        mancList = mancebo;
                     }
                     else
                     {
-                        var nomequote = await _manceboRepository.CheckSingleQuote(nimNome);
-                        qry = $@"select * from mancebo where lower(lTrim(rTrim(nome))) like '%{nomequote.ToLower().Trim()}%'
-                                order by nome";
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nome.Contains(nimNome))).AsNoTracking()
+                            .ToListAsync();
+                        mancList = mancebo;
                     }
                 }
                 else
                 {
-                    if (!string.IsNullOrEmpty(rol) && rol.Trim() == "Utilizador Normal".Trim() || rol.Trim()== "Chefe da Repartição".Trim())
+                    if (!string.IsNullOrEmpty(rol) && rol.Trim() == "Utilizador Normal".Trim() || rol.Trim() == "Chefe da Repartição".Trim())
                     {
-                        qry = $@"select * from mancebo where lTrim(rTrim(qcriou))='{login.Trim()}' and {data}
-                            order by nim";
+                        var mancebo = await (await _manceboRepository.Consultar(qc => qc.Qcriou.Equals(login) && qc.Qcdatahora.Date.Equals(dia.Date))).OrderBy(qc => qc.Nim).ToListAsync();
+                        mancList = mancebo;
                     }
-                    //else
-                    //{
-                    //    qry = $@"select * from mancebo where {data}
-                    //        order by nim";
-                    //}
                 }
 
-                if (!string.IsNullOrEmpty(qry))
+                var manceboList = await ManceboList(mancList);
+                var manceboListFinal=await ManceboSituacao(manceboList);
+                return manceboListFinal;
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+        //private async Task<List<ManceboDto>> ManceboSituacao(List<ManceboDto> manceboList)
+        //{
+        //    foreach (var manc in manceboList)
+        //    {
+        //        manc.DataProntoClassificar = manc.Qcdatahora.ToString("dd-MM-yyyy");
+        //        manc.DataConvocacaoPcs = await DataConvocacaoPcs(manc.Nim);
+        //        if (string.Equals(manc.Situacao?.Trim(), "Recruta Incorporado", StringComparison.OrdinalIgnoreCase))
+        //        {
+        //            manc.DataRecrutaIncorporado = Convert.ToDateTime(manc.Anoincorp).ToString("dd-MM-yyyy");
+        //        }
+
+
+        //    }
+        //    return manceboList;
+        //}
+
+        private async Task<List<ManceboDto>> ManceboSituacao(List<ManceboDto> manceboList)
+        {
+            // Obter todos os NIMs que vamos precisar
+            var nimList = manceboList.Select(m => m.Nim).ToList();
+
+            // Carregar todas as convocações de uma vez
+            var convocacoesDict = await CarregarConvocacaoPcsAsync(nimList);
+
+            foreach (var manc in manceboList)
+            {
+                manc.DataProntoClassificar = manc.Qcdatahora.ToString("dd-MM-yyyy");
+
+                // Usar o dicionário em vez de query
+                if (convocacoesDict.TryGetValue(manc.Nim, out var dataConvocacao))
                 {
-                    var manceboList = await _manceboRepository.GetObjectList(qry);
-                    result = await ConvertToObjectManceboDto(manceboList);
+                    manc.DataConvocacaoPcs = dataConvocacao.ToString("dd-MM-yyyy");
                 }
+
+                if (string.Equals(manc.Situacao?.Trim(), "Recruta Incorporado", StringComparison.OrdinalIgnoreCase))
+                {
+                    manc.DataRecrutaIncorporado = Convert.ToDateTime(manc.Anoincorp)
+                        .ToString("dd-MM-yyyy");
+                }
+            }
+
+            return manceboList;
+        }
+
+
+        private async Task<string> DataConvocacaoPcs(long nim)
+        {
+            var dataConvocacaoPcs=string.Empty;
+            var pcs = await(await _picRepository.Consultar(n => n.Nim.Equals(Convert.ToInt64(nim)))).FirstOrDefaultAsync();
+            if (pcs != null)
+            {
+                dataConvocacaoPcs = pcs.Qcdatahora.ToString("dd-MM-yyyy");
                 
-                return  result;
+            }
+            return dataConvocacaoPcs;
+        }
+
+        //private async Task<Dictionary<long, DateTime>> CarregarConvocacaoPcsAsync(IEnumerable<long> nims)
+        //{
+        //    var nimList = nims.Distinct().ToList();
+
+        //    var pcsList = await (await _picRepository.Consultar(p => nimList.Contains(p.Nim)))
+        //        .AsNoTracking()
+        //        .ToListAsync();
+
+        //    return pcsList.ToDictionary(p => p.Nim, p => p.Qcdatahora);
+        //}
+
+        private async Task<Dictionary<long, DateTime>> CarregarConvocacaoPcsAsync(IEnumerable<long> nims)
+        {
+            try
+            {
+                var nimList = nims.Distinct().ToList();
+                const int batchSize = 2000; // por exemplo, 2000 NIMs por batch
+                var pcsList = new List<Pic>();
+
+                for (int i = 0; i < nimList.Count; i += batchSize)
+                {
+                    var batch = nimList.Skip(i).Take(batchSize).ToList();
+
+                    var partial = await (await _picRepository
+                            .Consultar(p => batch.Contains(p.Nim)))
+                        .AsNoTracking()
+                        .ToListAsync();
+
+                    pcsList.AddRange(partial);
+                }
+                //Listar nim duplicadas na tabela pics
+                //var duplicates = pcsList
+                //    .GroupBy(p => p.Nim)
+                //    .Where(g => g.Count() > 1)
+                //    .Select(g => new { Nim = g.Key, Count = g.Count(), Dates = g.Select(x => x.Qcdatahora).ToList() })
+                //    .ToList();
+                
+                var resultadoDictionary = pcsList
+                    .GroupBy(p => p.Nim)  // agrupa por NIM
+                    .Select(g => g.OrderByDescending(x => x.Qcdatahora).First()) // pega o primeiro de cada grupo por data
+                    .ToDictionary(p => p.Nim, p => p.Qcdatahora); // cria o dicionário
+
+
+                return resultadoDictionary;
             }
             catch (Exception ex)
             {
@@ -191,61 +296,170 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        public async Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome)
+        //private async Task<List<ManceboDto>> ManceboList(List<Mancebo> mancebo)
+        //{
+        //    try
+        //    {
+        //        var mancchavesList = mancebo.Select(m => m.Mancchave).Distinct().ToList();
+
+        //        var mancdocs =
+        //            await (await _mancdocRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).AsNoTracking()
+        //                .ToListAsync();
+        //        var formacs =
+        //            await (await _formacRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).AsNoTracking()
+        //                .ToListAsync();
+        //        var manclinguas =
+        //            await (await _manclinguaRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).AsNoTracking()
+        //                .ToListAsync();
+        //        var mancfams =
+        //            await (await _mancfamRepository.Consultar(d => mancchavesList.Contains(d.Mancchave))).AsNoTracking()
+        //                .ToListAsync();
+
+        //        var mancdocDict = mancdocs.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //        var formacDict = formacs.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //        var manclinguaDict = manclinguas.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+        //        var mancfamDict = mancfams.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+
+        //        var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(mancebo);
+
+        //        foreach (var manceboDto in manceboList)
+        //        {
+        //            if (manceboDto != null)
+        //            {
+        //                manceboDto.Mancdoc =
+        //                    _mapper.Map<List<Mancdoc>, List<MancdocDto>>(
+        //                        mancdocDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Mancdoc>());
+        //                manceboDto.Formac =
+        //                    _mapper.Map<List<Formac>, List<FormacDto>>(
+        //                        formacDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Formac>());
+        //                manceboDto.Manclingua = _mapper.Map<List<Manclingua>, List<ManclinguaDto>>(
+        //                    manclinguaDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Manclingua>());
+        //                manceboDto.Mancfam =
+        //                    _mapper.Map<List<Mancfam>, List<MancfamDto>>(
+        //                        mancfamDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Mancfam>());
+        //            }
+        //        }
+
+        //        return manceboList;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new TaskCanceledException(ex.Message);
+        //    }
+        //}
+
+
+        private async Task<List<ManceboDto>> ManceboList(List<Mancebo> mancebo)
         {
             try
             {
+                var mancchavesList = mancebo.Select(m => m.Mancchave).Distinct().ToList();
+                const int batchSize = 500;
 
-                var qry = string.Empty;
+                var mancdocs = new List<Mancdoc>();
+                var formacs = new List<Formac>();
+                var manclinguas = new List<Manclingua>();
+                var mancfams = new List<Mancfam>();
+
+                // Divide em batches
+                for (int i = 0; i < mancchavesList.Count; i += batchSize)
+                {
+                    var batch = mancchavesList.Skip(i).Take(batchSize).ToList();
+
+                    mancdocs.AddRange(await (await _mancdocRepository
+                        .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    formacs.AddRange(await (await _formacRepository
+                        .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    manclinguas.AddRange(await (await _manclinguaRepository
+                        .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+
+                    mancfams.AddRange(await (await _mancfamRepository
+                        .Consultar(d => batch.Contains(d.Mancchave)))
+                        .AsNoTracking()
+                        .ToListAsync());
+                }
+
+                // Agrupamentos em dicionários
+                var mancdocDict = mancdocs.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+                var formacDict = formacs.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+                var manclinguaDict = manclinguas.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+                var mancfamDict = mancfams.GroupBy(d => d.Mancchave).ToDictionary(g => g.Key, g => g.ToList());
+
+                // Mapear Mancebo -> ManceboDto
+                var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(mancebo);
+
+                foreach (var manceboDto in manceboList)
+                {
+                    if (manceboDto != null)
+                    {
+                        manceboDto.Mancdoc = _mapper.Map<List<Mancdoc>, List<MancdocDto>>(
+                            mancdocDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Mancdoc>());
+                        manceboDto.Formac = _mapper.Map<List<Formac>, List<FormacDto>>(
+                            formacDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Formac>());
+                        manceboDto.Manclingua = _mapper.Map<List<Manclingua>, List<ManclinguaDto>>(
+                            manclinguaDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Manclingua>());
+                        manceboDto.Mancfam = _mapper.Map<List<Mancfam>, List<MancfamDto>>(
+                            mancfamDict.GetValueOrDefault(manceboDto.Mancchave) ?? new List<Mancfam>());
+                    }
+                }
+
+                return manceboList;
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
+        }
+
+
+        public async Task<List<ManceboDto>> GetRecrutaIncoporados(string nimNome, string cprm)
+        {
+            try
+            {
+                var mancList = new List<Mancebo>();
 
                 if (!string.IsNullOrEmpty(nimNome))
                 {
                     if (CheckIntOrString(nimNome))
                     {
-                        qry = $@"select * from mancebo where nim ={nimNome} and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim";
-                    }else if (CheckBi(nimNome))
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nim.Equals(Convert.ToInt64(nimNome)) && n.Situacao.ToLower().Trim().Equals("Recruta Incorporado".ToLower().Trim())))
+                            .ToListAsync();
+                        mancList = mancebo;
+                    }
+                    else if (IsBi(nimNome))
                     {
-                        qry = $@"select * from mancebo where lTrim(rTrim(bi))='{nimNome.Trim()}' and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim ";
+                        var mancebo = await (await _manceboRepository.Consultar(b => b.Bi.Trim().Equals(nimNome.Trim()) && b.Situacao.ToLower().Trim().Equals("Recruta Incorporado".ToLower().Trim()))).OrderBy(n => n.Nim).ToListAsync();
+                        mancList = mancebo;
                     }
                     else
                     {
-                        qry = $@"select * from mancebo where lower(lTrim(rTrim(nome))) like '%{nimNome.ToLower().Trim()}%' and lTrim(rTrim(situacao))='Recruta Incorporado'
-                                order by nim ";
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nome.Trim().Contains(nimNome.Trim()) && n.Situacao.Trim().Equals("Recruta Incorporado".Trim()))).OrderBy(x => x.Nim).ToListAsync();
+                        mancList = mancebo;
                     }
                 }
                 else
                 {
-                    qry = $@"select * from mancebo where lTrim(rTrim(situacao))='Recruta Incorporado'
-                            order by nim ";
+                    var mancebo = await (await _manceboRepository.Consultar(n => n.Cprm.Trim().Equals(cprm.Trim()) && n.Situacao.Trim().Equals("Recruta Incorporado".Trim()))).OrderBy(n => n.Nim).ToListAsync();
+                    mancList = mancebo;
                 }
 
-                
-                var manceboDt = await _manceboRepository.GetDataTable(qry);
-                var result = await GetManceboDataTab(manceboDt);
-                return  result;
+                var manceboList = await ManceboList(mancList);
+                return manceboList;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        private async Task<List<ManceboDto>> GetManceboDataTab(DataTable manceboDt)
-        {
-            var manceboList=new List<ManceboDto>();
-            foreach (var dr in manceboDt.AsEnumerable())
-            {
-                var mancebo = GetManceboDt(dr);
-                manceboList.Add(mancebo);
-            }
-
-            return manceboList;
-        }
-
-
-       
         public bool CheckIntOrString(string parametro)
         {
             long nimNome;
@@ -258,6 +472,11 @@ namespace SGRMA.BLL.Servico
                 return false;
             }
 
+        }
+
+        public bool IsBi(string value)
+        {
+            return Regex.IsMatch(value.Trim(), @"^\d{12}[A-Za-z]$");
         }
 
         public bool CheckBi(string numBi)
@@ -281,7 +500,7 @@ namespace SGRMA.BLL.Servico
             }
 
             var bi = numBi.Trim();
-            if (bi.Length==13)
+            if (bi.Length == 13)
             {
                 var bia = Convert.ToInt64(bi.Remove(12));
                 if (Convert.ToInt64(bi.Remove(12)) != bia)
@@ -302,7 +521,7 @@ namespace SGRMA.BLL.Servico
             {
                 resultado = false;
             }
-            
+
 
             return resultado;
 
@@ -312,50 +531,49 @@ namespace SGRMA.BLL.Servico
 
 
         public async Task<List<ManceboDto>> ControlarFirmPcsIntroduzida(string prov, string dist, string pad, string localid, string situacao,
-            DateTime dataInicio, DateTime dataFim)
+            DateTime? dataInicio, DateTime? dataFim)
         {
 
             try
             {
                 #region Query
 
-
-                var cond = string.Empty;
+                var query = (await _manceboRepository.Consultar()).AsNoTracking();
                 if (!string.IsNullOrEmpty(prov))
                 {
-                    cond = cond + $" lTrim(rTrim(m.cprm)) = '{prov.Trim()}'";
+                    query = query.Where(m => m.Cprm.Equals(prov.Trim()));
                 }
 
                 if (!string.IsNullOrEmpty(dist))
                 {
-                    cond = cond + $" and lTrim(rTrim(prdist)) = '{dist.Trim()}'";
+                    query = query.Where(m => m.Prdist.Equals(dist.Trim()));
                 }
-
 
                 if (!string.IsNullOrEmpty(pad))
                 {
-                    cond = cond + $" and lTrim(rTrim(prpadm)) = '{pad.Trim()}'";
+                    query = query.Where(m => m.Prpadm.Equals(pad.Trim()));
                 }
-
 
                 if (!string.IsNullOrEmpty(localid))
                 {
-                    cond = cond + $" and lTrim(rTrim(prlocalid)) = '{localid.Trim()}'";
+                    query = query.Where(m => m.Prlocalid.Equals(localid.Trim()));
                 }
 
-                var dataIni = Convert.ToDateTime(dataInicio);
-                var dataFi = Convert.ToDateTime(dataFim);
-                var periodo = $"convert(datetime, convert(varchar(10), qcdatahora, 102)) between convert(datetime,'{dataIni:yyyy/MM/dd}') and convert(datetime,'{dataFi:yyyy/MM/dd}')";
+                if (!string.IsNullOrEmpty(situacao))
+                {
+                    query = query.Where(m => m.Situacao.Equals(situacao.Trim()));
+                }
 
-                var qry = $@"select * from mancebo m where {cond} and {periodo} and lTrim(rTrim(situacao))='{situacao.Trim()}'
-                   order by nome";
-                
-                var manceboDt=_manceboRepository.GetDataTable(qry).Result;
+                if (dataInicio.HasValue && dataFim.HasValue)
+                {
+                    query = query.Where(m => m.Qcdatahora >= dataInicio.Value && m.Qcdatahora <= dataFim.Value);
+                }
+                query = query.OrderBy(m => m.Nome);
 
-               
-                var result = GetManceboLista(manceboDt);
-                return await result;
+                var result = await query.ToListAsync();
+                var manceboDto = _mapper.Map<List<Mancebo>, List<ManceboDto>>(result);
 
+                return manceboDto;
 
                 #endregion
             }
@@ -366,100 +584,123 @@ namespace SGRMA.BLL.Servico
 
         }
 
-        private async Task<List<ManceboDto>> GetManceboLista(DataTable manceboDt)
-        {
-            var listMancebos = new List<ManceboDto>();
-            var total = manceboDt.Rows.Count;
 
-            foreach (DataRow mancebo in manceboDt.Rows)
-            {
-                var manceboDto = GetManceboDt(mancebo);
-                listMancebos.Add(manceboDto);
-            }
-            return listMancebos;
-        }
-
-        
-
-        public async Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim)
+        public async Task<List<ManceboDto>> GetMarcarCompilidoRefratario(string prov, string tipoSituacao, DateTime? dataInicio, DateTime? dataFim)
         {
             try
             {
                 #region Query
 
-                var cond = string.Empty;
-
-                cond = cond + $" lTrim(rTrim(p.cprm))='{prov.Trim()}'";
-
-                if (tipoSituacao.Trim() == "Conscrito".Trim())
+                var mancQry = (await _manceboRepository.Consultar()).AsNoTracking();
+                var picQry = (await _picRepository.Consultar()).AsNoTracking();
+                if (!string.IsNullOrEmpty(prov))
                 {
-                    cond = cond + $" and centro=0 and lTrim(rTrim(situacao))='{tipoSituacao.Trim()}'";
-                }
-                else if (tipoSituacao.Trim() == "Alistado".Trim())
-                {
-                    cond = cond + $" and centro=1 and lTrim(rTrim(situacao))='{tipoSituacao.Trim()}'";
+                    mancQry = mancQry.Where(m => m.Cprm.Equals(prov.Trim()));
                 }
 
-                cond = cond + $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
-                
-                var qry = $@"select * from mancebo m inner join pics p on m.mancchave=p.mancchave where {cond}
-                   order by m.nome";
+                if (!string.IsNullOrEmpty(tipoSituacao))
+                {
+                    mancQry = mancQry.Where(m => m.Situacao.Equals(tipoSituacao.Trim()));
+                }
 
-                //var manceboDt = await _manceboRepository.GetObjectPagination(currentNumber, pagesize, qry);
-                //var result = ConvertToPaginationManceboDto(manceboDt);
-                var manceboDt = await _manceboRepository.GetDataTable(qry);
-                var result =await CompilidoRefratario(manceboDt);
-                return  result;
+                if (!string.IsNullOrEmpty(tipoSituacao))
+                {
+                    if (tipoSituacao.Equals("Conscrito"))
+                    {
+                        picQry = picQry.Where(m => !m.Centro);
+                    }
+                    else if (tipoSituacao.Equals("Alistado"))
+                    {
+                        picQry = picQry.Where(m => m.Centro);
+                    }
+                }
+
+
+                if (dataInicio.HasValue && dataFim.HasValue && tipoSituacao == "Alistado".Trim())
+                {
+                    var inicio = dataInicio.Value.Date;
+                    var fim = dataFim.Value.Date;
+                    mancQry = mancQry.Where(p => p.Anoincorp.Date >= inicio && p.Anoincorp.Date <= fim);
+                }
+                else if (dataInicio.HasValue && dataFim.HasValue && tipoSituacao == "Conscrito".Trim())
+                {
+                    var inicio = dataInicio.Value.Date;
+                    var fim = dataFim.Value.Date;
+                    picQry = picQry.Where(p => p.Qcdatahora.Date >= inicio && p.Qcdatahora.Date <= fim);
+                }
+
+                var queryFinal = mancQry.Join(picQry, m => m.Mancchave,
+                p => p.Mancchave,
+                (m, p) => new { Mancebo = m, Pics = p }
+            );
+                var orderedResult = queryFinal.OrderBy(x => x.Mancebo.Nome).ToList();
+                var manceboDto = _mapper.Map<List<Mancebo>, List<ManceboDto>>(orderedResult.Select(x => x.Mancebo).ToList());
+
+                return manceboDto;
+
 
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        private async Task<List<ManceboDto>> CompilidoRefratario(DataTable manceboDt)
-        {
-            var manceboList= new List<ManceboDto>();
-            foreach (var dr in manceboDt.AsEnumerable())
-            {
-                var mancebo = GetManceboDt(dr);
-                manceboList.Add(mancebo);
-            }
-
-            return manceboList;
-        }
-
-        public async Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime dataInicio, DateTime dataFim)
+        public async Task<List<ManceboDto>> MarcarCompilidoRefratarios(string prov, string tipoSituacao, DateTime? dataInicio, DateTime? dataFim)
         {
             try
             {
-                var cond = string.Empty;
+                #region Qry
 
-                cond = cond + $" lTrim(rTrim(p.cprm))='{prov.Trim()}'";
-
-                if (tipoSituacao.Trim() == "Conscrito".Trim())
+                var mancQry = (await _manceboRepository.Consultar()).AsNoTracking();
+                var picQry = (await _picRepository.Consultar()).AsNoTracking();
+                if (!string.IsNullOrEmpty(prov))
                 {
-                    cond = cond + $" and centro=0 and lTrim(rTrim(situacao))='{tipoSituacao.Trim()}'";
-                }
-                else if (tipoSituacao.Trim() == "Alistado".Trim())
-                {
-                    cond = cond + $" and centro=1 and lTrim(rTrim(situacao))='{tipoSituacao.Trim()}'";
+                    mancQry = mancQry.Where(m => m.Cprm.Equals(prov.Trim()));
                 }
 
+                if (!string.IsNullOrEmpty(tipoSituacao))
+                {
+                    mancQry = mancQry.Where(m => m.Situacao.Equals(tipoSituacao.Trim()));
+                }
 
-                cond = cond + $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataInicio:yyyy/MM/dd}') and convert(datetime,'{dataFim:yyyy/MM/dd}')";
+                if (!string.IsNullOrEmpty(tipoSituacao))
+                {
+                    if (tipoSituacao.Equals("Conscrito"))
+                    {
+                        picQry = picQry.Where(m => !m.Centro);
+                    }
+                    else if (tipoSituacao.Equals("Alistado"))
+                    {
+                        picQry = picQry.Where(m => m.Centro);
+                    }
+                }
 
-                var qry = $"select * from mancebo m inner join pics p on m.mancchave=p.mancchave where {cond}";
 
-                var manceboDt = await _manceboRepository.GetDataTable(qry);
-                var manceboDto = new ManceboDto();
-                var manceboList = GetObjectInstance.ConvertDataTable(manceboDt, manceboDto);
+                if (dataInicio.HasValue && dataFim.HasValue && tipoSituacao == "Alistado".Trim())
+                {
+                    DateTime inicio = dataInicio.Value.Date;
+                    DateTime fim = dataFim.Value.Date;
+                    mancQry = mancQry.Where(p => p.Anoincorp.Date >= inicio && p.Anoincorp.Date <= fim);
+                }
+                else if (dataInicio.HasValue && dataFim.HasValue && tipoSituacao == "Conscrito".Trim())
+                {
+                    DateTime inicio = dataInicio.Value.Date;
+                    DateTime fim = dataFim.Value.Date;
+                    picQry = picQry.Where(p => p.Qcdatahora.Date >= inicio && p.Qcdatahora.Date <= fim);
+                }
+                var queryFinal = mancQry.Join(picQry, m => m.Mancchave,
+                    p => p.Mancchave,
+                    (m, p) => new { Mancebo = m, Pics = p }
+                );
 
-                var listaMancebo = MarcarCompilidoRefratario(manceboList, tipoSituacao);
-                return await listaMancebo;
+                var orderedResult = queryFinal.OrderBy(x => x.Mancebo.Nome).ToList();
+                var manceboList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(orderedResult.Select(x => x.Mancebo).ToList());
+                var listaMancebo = await MarcarCompilidoRefratario(manceboList, tipoSituacao);
+                return listaMancebo;
 
+                #endregion
 
             }
             catch (Exception ex)
@@ -468,18 +709,20 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        
 
-        private async Task<List<ManceboDto>> MarcarCompilidoRefratario(List<ManceboDto> manceboList,string situacao)
+
+        private async Task<List<ManceboDto>> MarcarCompilidoRefratario(List<ManceboDto> manceboList, string situacao)
         {
-            string tiposituacao;
+            #region Marcar
+
+            var tiposituacao = string.Empty;
             if (situacao.Trim() == "Conscrito".Trim())
             {
                 tiposituacao = "Compelido".Trim();
                 foreach (var mancebo in manceboList)
                 {
-                    //mancebo.Situacao = tiposituacao.Trim();
-                    var result= await Editar(mancebo);
+                    mancebo.Situacao = tiposituacao.Trim();
+                    var result = await Editar(mancebo);
                 }
             }
             else if (situacao.Trim() == "Alistado".Trim())
@@ -487,20 +730,15 @@ namespace SGRMA.BLL.Servico
                 tiposituacao = "Refratario".Trim();
                 foreach (var mancebo in manceboList)
                 {
-                    //mancebo.Situacao = tiposituacao.Trim();
+                    mancebo.Situacao = tiposituacao.Trim();
                     var result = await Editar(mancebo);
                 }
             }
-            
+
 
             return manceboList;
-        }
 
-
-        private async Task<List<ManceboDto>> ConvertToObjectManceboDto(List<Mancebo> mancebo)
-        {
-            var data=GetConvertToMancDto(mancebo);
-            return data;
+            #endregion
         }
 
 
@@ -509,10 +747,10 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                if (modelo.Mancdoc != null && modelo.Mancdoc.Count>0)
+                if (modelo.Mancdoc != null && modelo.Mancdoc.Count > 0)
                 {
                     var manceboModelo = new Mancebo();
-                    var model = GetModelMancebo(modelo);
+                    var model = await GetModelMancebo(modelo);
 
                     var mancdocs = model.Mancdocs.ToList();
                     var mancdoc = mancdocs[0];
@@ -541,8 +779,8 @@ namespace SGRMA.BLL.Servico
 
 
                     model.Mancchave = Pbl.Stamp();
-                    var codCprm = GetCodcprm(modelo);
-                    var nim = GetNim(codCprm, modelo.Datanasc);
+                    var codCprm = await GetCodcprmAsync(modelo);
+                    var nim = await GetNim(codCprm, modelo.Datanasc);
                     if (ValidarDataNasc(modelo.Datanasc, modelo.Nome))
                     {
                         model.Datanasc = modelo.Datanasc;
@@ -581,74 +819,51 @@ namespace SGRMA.BLL.Servico
                 {
                     throw new TaskCanceledException(@"O documento não pode estar vazio por favor!");
                 }
-                
+
 
             }
             catch (Exception ex)
             {
-                var error = ex.Message;
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
         private async Task<bool> CheckBiExiste(string bino)
         {
-            var retorno = false;
-            var qry=$"select bi from mancebo where bi ='{bino.Trim()}'";
-            var dt = await _mancdocRepository.GetDataTable(qry);
-            if (dt.Rows.Count == 0) return false;
-            var valor = dt.Rows[0].Field<string>("bi");
-            if (!string.IsNullOrEmpty(valor))
-            {
-                retorno = true;
-            }
-            return retorno;
+            var query = await _manceboRepository.Consultar(x => x.Bi.Equals(bino.Trim()));
+            var mancQry = await query.AnyAsync();
+            return mancQry;
         }
 
         private async Task<bool> CheckTalao(string talao)
         {
-            var retorno = false;
-            var qry = $"select talao from mancebo where talao ='{talao.Trim()}'";
-            var dt = await _mancdocRepository.GetDataTable(qry);
-            if (dt.Rows.Count == 0) return false;
-            var valor = dt.Rows[0].Field<string>("talao");
-            if (!string.IsNullOrEmpty(valor))
-            {
-                retorno = true;
-            }
-            return retorno;
+            var query = await _manceboRepository.Consultar(x => x.Talao.Equals(talao.Trim()));
+            var mancQry = await query.AnyAsync();
+            return mancQry;
         }
 
         private async Task<bool> CheckCedulaPessoal(string cedulapessoal)
         {
-            var retorno = false;
-            var qry = $"select ceduloPessoal from mancebo where ceduloPessoal ='{cedulapessoal.Trim()}'";
-            var dt = await _mancdocRepository.GetDataTable(qry);
-            if (dt.Rows.Count == 0) return false;
-            var valor = dt.Rows[0].Field<string>("ceduloPessoal");
-            if (!string.IsNullOrEmpty(valor))
-            {
-                retorno = true;
-            }
-            return retorno;
+            var query = await _manceboRepository.Consultar(x => x.CeduloPessoal.Equals(cedulapessoal.Trim()));
+            var mancQry = await query.AnyAsync();
+            return mancQry;
         }
 
-        private string GetCodcprm(ManceboDto model)
+        private async Task<string> GetCodcprmAsync(ManceboDto model)
         {
             var codcprm = string.Empty;
             if (!string.IsNullOrEmpty(model.Cprm))
             {
-                var qry = $"select codunid from unidade where tipo=0 and Descricao='{model.Cprm!.Trim()}'";
-                var mancDt =  _manceboRepository.GetDataTable(qry).Result;
-                codcprm = mancDt.Rows[0]["codunid"].ToString();
-                return codcprm;
+                var qry = await _unidadeRepository.Consultar(x => x.Descricao.Equals(model.Cprm!.Trim()) && x.Tipo.Equals(0));
+                var unidade = await qry.FirstOrDefaultAsync();
+                return unidade.Codunid.ToString(CultureInfo.InvariantCulture);
             }
             else
             {
                 return codcprm;
             }
 
-            
+
         }
 
 
@@ -656,17 +871,21 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var model = GetModelMancebo(modelo);
-                model.Nim = modelo.Nim;
+                var model = await GetModelMancebo(modelo);
+
+                model.Nim = await ActualizarNim(modelo);
                 model.Qalterou = modelo.Qalterou;
                 model.Qadatahora = DateTime.Now;
                 var manceboModelo = _mapper.Map<Mancebo>(model);
                 var manceboEncontrado = await _manceboRepository.Obter(u => u.Mancchave == modelo.Mancchave);
-                if (ValidarDataNasc(manceboEncontrado.Datanasc, modelo.Nome))
+                //if (ValidarDataNasc(manceboEncontrado.Datanasc, modelo.Nome))
+                //{
+                //    model.Datanasc = manceboEncontrado.Datanasc;
+                //}
+                if (ValidarDataNasc(modelo.Datanasc, modelo.Nome))
                 {
-                    model.Datanasc = manceboEncontrado.Datanasc;
+                    model.Datanasc = modelo.Datanasc;
                 }
-
                 if (manceboEncontrado == null)
                 {
                     throw new TaskCanceledException("Mancebo não existe");
@@ -788,7 +1007,7 @@ namespace SGRMA.BLL.Servico
                         }
                         else
                         {
-                            
+
                             #region Mancdocs
 
                             if (manceboModelo.Mancdocs != null && manceboModelo.Mancdocs.Count > 0)
@@ -797,19 +1016,19 @@ namespace SGRMA.BLL.Servico
                                 foreach (var mancdoc in mancdocModelo)
                                 {
                                     var mancdocEncontrado = await _mancdocRepository.Obter(u => u.Mancdocchave == mancdoc.Mancdocchave);
-                                    if (!string.IsNullOrEmpty(mancdoc.Mancdocchave) && mancdocEncontrado!=null)
+                                    if (!string.IsNullOrEmpty(mancdoc.Mancdocchave) && mancdocEncontrado != null)
                                     {
                                         mancdocEncontrado.Coddoc = mancdoc.Coddoc;
                                         mancdocEncontrado.Mancchave = manceboEncontrado.Mancchave;
                                         mancdocEncontrado.Tipodoc = mancdoc.Tipodoc;
                                         mancdocEncontrado.Descricao = mancdoc.Descricao;
                                         mancdocEncontrado.Numdoc = mancdoc.Numdoc;
-                                        mancdocEncontrado.Dataemis = mancdoc.Dataemis;
-                                        mancdocEncontrado.Datavalid = mancdoc.Datavalid;
+                                        mancdocEncontrado.Dataemis = mancdoc.Dataemis < new DateTime(1753, 1, 1) ? new DateTime(1753, 1, 1) : mancdoc.Dataemis;
+                                        mancdocEncontrado.Datavalid = mancdoc.Datavalid < new DateTime(1753, 1, 1) ? new DateTime(1753, 1, 1) : mancdoc.Datavalid;
                                         mancdocEncontrado.Localemis = !string.IsNullOrEmpty(mancdoc.Localemis) ? mancdoc.Localemis : "";
-                                       
+
                                         mancdocEncontrado.Classe = mancdoc.Classe;
-                                        mancdocEncontrado.Mancdocchave = mancdoc.Mancdocchave;
+                                        //mancdocEncontrado.Mancdocchave = mancdoc.Mancdocchave;
                                         mancdocEncontrado.TipoCartaConducao = mancdoc.TipoCartaConducao;
                                         bool respostaMancdoc = await _mancdocRepository.Editar(mancdocEncontrado);
                                         if (respostaMancdoc)
@@ -818,7 +1037,7 @@ namespace SGRMA.BLL.Servico
                                         }
 
                                     }
-                                    else if (mancdocEncontrado==null)
+                                    else if (mancdocEncontrado == null)
                                     {
                                         mancdoc.Mancchave = manceboEncontrado.Mancchave;
                                         var mancdocCriado = await _mancdocRepository.Criar(mancdoc);
@@ -841,10 +1060,10 @@ namespace SGRMA.BLL.Servico
                                 foreach (var formac in formacModelo)
                                 {
                                     var formacEncontrado = await _formacRepository.Obter(u => u.Formacchave == formac.Formacchave);
-                                    if (!string.IsNullOrEmpty(formac.Formacchave) && formacEncontrado!=null)
+                                    if (!string.IsNullOrEmpty(formac.Formacchave) && formacEncontrado != null)
                                     {
                                         formacEncontrado.Codformac = formac.Codformac;
-                                        formacEncontrado.Formacchave = formac.Formacchave;
+                                        //formacEncontrado.Formacchave = formac.Formacchave;
                                         formacEncontrado.Curso = formac.Curso;
                                         formacEncontrado.Datainic = formac.Datainic;
                                         formacEncontrado.Datafim = formac.Datafim;
@@ -862,7 +1081,7 @@ namespace SGRMA.BLL.Servico
 
                                         }
                                     }
-                                    else if (formacEncontrado==null)
+                                    else if (formacEncontrado == null)
                                     {
                                         //formac.Formacchave = Pbl.Stamp().Trim();
                                         formac.Mancchave = manceboEncontrado.Mancchave;
@@ -881,7 +1100,7 @@ namespace SGRMA.BLL.Servico
                             }
 
                             #endregion
-                            
+
                             #region Manclingua
 
                             if (manceboModelo.Manclinguas != null && manceboModelo.Manclinguas.Count > 0)
@@ -890,7 +1109,7 @@ namespace SGRMA.BLL.Servico
                                 foreach (var manclingua in manclinguaModelo)
                                 {
                                     var manclinguaEncontrado = await _manclinguaRepository.Obter(u => u.Manclinguastamp == manclingua.Manclinguastamp);
-                                    if (!string.IsNullOrEmpty(manclingua.Manclinguastamp) &&  manclinguaEncontrado != null)
+                                    if (!string.IsNullOrEmpty(manclingua.Manclinguastamp) && manclinguaEncontrado != null)
                                     {
                                         manclinguaEncontrado.Lingua = manclingua.Lingua;
                                         manclinguaEncontrado.Fala = manclingua.Fala;
@@ -898,7 +1117,7 @@ namespace SGRMA.BLL.Servico
                                         manclinguaEncontrado.Escrita = manclingua.Escrita;
                                         manclinguaEncontrado.Comp = manclingua.Comp;
                                         manclinguaEncontrado.Materna = manclingua.Materna;
-                                        manclinguaEncontrado.Manclinguastamp = manclingua.Manclinguastamp;
+                                        //manclinguaEncontrado.Manclinguastamp = manclingua.Manclinguastamp;
                                         manclinguaEncontrado.Mancchave = manceboEncontrado.Mancchave;
                                         bool respostaManclingua = await _manclinguaRepository.Editar(manclinguaEncontrado);
                                         if (respostaManclingua)
@@ -906,7 +1125,7 @@ namespace SGRMA.BLL.Servico
 
                                         }
                                     }
-                                    else if (manclinguaEncontrado==null)
+                                    else if (manclinguaEncontrado == null)
                                     {
                                         //manclingua.Manclinguastamp = Pbl.Stamp().Trim();
                                         manclingua.Mancchave = manceboEncontrado.Mancchave;
@@ -922,7 +1141,7 @@ namespace SGRMA.BLL.Servico
                             }
 
                             #endregion
-                            
+
                             #region Mancfam
 
                             if (manceboModelo.Mancfams != null && manceboModelo.Mancfams.Count > 0)
@@ -931,7 +1150,7 @@ namespace SGRMA.BLL.Servico
                                 foreach (var mancfam in mancfamModelo)
                                 {
                                     var mancfamEncontrado = await _mancfamRepository.Obter(u => u.Mancfamchave == mancfam.Mancfamchave);
-                                    if (!string.IsNullOrEmpty(mancfam.Mancfamchave) && mancfamEncontrado!=null)
+                                    if (!string.IsNullOrEmpty(mancfam.Mancfamchave) && mancfamEncontrado != null)
                                     {
                                         mancfamEncontrado.Nome = mancfam.Nome;
                                         mancfamEncontrado.Grau = mancfam.Grau;
@@ -945,7 +1164,7 @@ namespace SGRMA.BLL.Servico
                                         mancfamEncontrado.Ncasa = mancfam.Ncasa;
                                         mancfamEncontrado.Contacto = mancfam.Contacto;
                                         mancfamEncontrado.Mancchave = mancfam.Mancchave;
-                                        mancfamEncontrado.Mancfamchave = mancfam.Mancfamchave;
+                                        //mancfamEncontrado.Mancfamchave = mancfam.Mancfamchave;
                                         mancfamEncontrado.Contact = mancfam.Contact;
                                         bool respostaMancfam = await _mancfamRepository.Editar(mancfamEncontrado);
                                         if (respostaMancfam)
@@ -953,7 +1172,7 @@ namespace SGRMA.BLL.Servico
 
                                         }
                                     }
-                                    else if (mancfamEncontrado==null)
+                                    else if (mancfamEncontrado == null)
                                     {
                                         //mancfam.Mancfamchave = Pbl.Stamp().Trim();
                                         mancfam.Mancchave = manceboEncontrado.Mancchave;
@@ -968,7 +1187,7 @@ namespace SGRMA.BLL.Servico
 
                             #endregion
 
-                            
+
 
                             dbtransaction.Commit();
                             return resposta;
@@ -983,12 +1202,26 @@ namespace SGRMA.BLL.Servico
             }
             catch (Exception ex)
             {
-                var error=ex.Message;
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-       
+        private async Task<long> ActualizarNim(ManceboDto modelo)
+        {
+            var manceboEncontrado = await _manceboRepository.Consultar(u => u.Mancchave == modelo.Mancchave);
+            var mancebo =await manceboEncontrado.FirstOrDefaultAsync();
+            
+            if (mancebo.Datanasc.Date == modelo.Datanasc.Date)
+            {
+                return modelo.Nim;
+            }
+            else
+            {
+                var codCprm = await GetCodcprmAsync(modelo);
+                return await GetNim(codCprm, modelo.Datanasc);
+            }
+        }
+
 
         public async Task<bool> Eliminar(string id)
         {
@@ -1008,17 +1241,17 @@ namespace SGRMA.BLL.Servico
 
                 return resposta;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        
+
         public bool CheckInt(string parametro)
         {
             long number;
-            if (long.TryParse(parametro,out number))
+            if (long.TryParse(parametro, out number))
             {
                 return true;
             }
@@ -1027,138 +1260,6 @@ namespace SGRMA.BLL.Servico
                 return false;
             }
         }
-
-        private List<ManceboDto> GetMancebo(IQueryable<Mancebo> listaMancebo)
-        {
-            var listMancebos = new List<ManceboDto>();
-            foreach (var mancebo in listaMancebo)
-            {
-                var manceboDto=GetMancebo(mancebo);
-                listMancebos.Add(manceboDto);
-            }
-
-            return listMancebos;
-        }
-
-        private List<ManceboDto> GetConvertToMancDto(List<Mancebo> manceboData)
-        {
-            var listMancebos = new List<ManceboDto>();
-
-            foreach (var mancebo in manceboData)
-            {
-                var manceboDto = GetMancebo(mancebo);
-                listMancebos.Add(manceboDto);
-            }
-            return listMancebos;
-        }
-
-        private ManceboDto GetMancebo(Mancebo mancebo)
-        {
-            var manc = new ManceboDto();
-            manc.Codmanc = mancebo.Codmanc;
-            manc.Mancchave = mancebo.Mancchave;
-            manc.Cprm = mancebo.Cprm;
-            manc.Nome = mancebo.Nome;
-            manc.Sexo = mancebo.Sexo;
-            manc.Altura = mancebo.Altura;
-            manc.Estcivil = mancebo.Estcivil;
-            manc.Peso = mancebo.Peso;
-            manc.Pai = mancebo.Pai;
-            manc.Mae = mancebo.Mae;
-            manc.Filhos = mancebo.Filhos;
-            manc.Calcado = mancebo.Calcado;
-            manc.Nim = mancebo.Nim;
-            manc.Idadincorp = mancebo.Idadincorp;
-            manc.Volunt = mancebo.Volunt;
-            manc.Anoincorp = mancebo.Anoincorp.ToString(CultureInfo.InvariantCulture);
-            manc.Encfamil = mancebo.Encfamil;
-            manc.Tipconvoc = mancebo.Tipconvoc;
-            manc.Obsidade = mancebo.Obsidade;
-            manc.Datanasc = mancebo.Datanasc;
-            manc.Qcriou = mancebo.Qcriou;
-            manc.Qcdatahora = mancebo.Qcdatahora;
-            manc.Qalterou = mancebo.Qalterou;
-            manc.Qadatahora = mancebo.Qadatahora;
-            manc.Recens = mancebo.Recens;
-            manc.Mpais = mancebo.Mpais;
-            manc.Codmpais = mancebo.Codmpais;
-            manc.Mprov = mancebo.Mprov;
-            manc.Codmprov = mancebo.Codmprov;
-            manc.Mdist = mancebo.Mdist;
-            manc.Codmdist = mancebo.Codmdist;
-            manc.Mpadm = mancebo.Mpadm;
-            manc.Codmpadm = mancebo.Codmpadm;
-            manc.Mlocalid = mancebo.Mlocalid;
-            manc.Codmlocalid = mancebo.Codmlocalid;
-            manc.Npais = mancebo.Npais;
-            manc.Codnpais = mancebo.Codnpais;
-            manc.Nprov = mancebo.Nprov;
-            manc.Codnprov = mancebo.Codnprov;
-            manc.Ndist = mancebo.Ndist;
-            manc.Codndist = mancebo.Codndist;
-            manc.Npadm = mancebo.Npadm;
-            manc.Codnpadm = mancebo.Codnpadm;
-            manc.Nlocalid = mancebo.Nlocalid;
-            manc.Codnlocalid = mancebo.Codnlocalid;
-            manc.Prpais = mancebo.Prpais;
-            manc.Codprpais = mancebo.Codprpais;
-            manc.Prprov = mancebo.Prprov;
-            manc.Codprprov = mancebo.Codprprov;
-            manc.Prdist = mancebo.Prdist;
-            manc.Codprdist = mancebo.Codprdist;
-            manc.Prpadm = mancebo.Prpadm;
-            manc.Codprpadm = mancebo.Codprpadm;
-            manc.Prlocalid = mancebo.Prlocalid;
-            manc.Codprlocalid = mancebo.Codprlocalid;
-            manc.Gruposang = mancebo.Gruposang;
-            manc.Morada = mancebo.Morada;
-            manc.Morquart = mancebo.Morquart;
-            manc.Morncasa = mancebo.Morncasa;
-            manc.Pais = mancebo.Pais;
-            manc.Nacional = mancebo.Nacional;
-            manc.Nascpd = mancebo.Nascpd;
-            manc.Codnpad = mancebo.Codnpad;
-            manc.Nasclocalid = mancebo.Nasclocalid;
-            manc.Nascquart = mancebo.Nascquart;
-            manc.Telef = mancebo.Telef;
-            manc.Email = mancebo.Email;
-            manc.Telef2 = mancebo.Telef2;
-            manc.Nuit = mancebo.Nuit;
-            manc.Situacao = mancebo.Situacao;
-            manc.Codsit = mancebo.Codsit;
-            manc.Niveltec = mancebo.Niveltec;
-            manc.Codnivel = mancebo.Codnivel;
-            manc.Conjugue = mancebo.Conjugue;
-            manc.Bi = mancebo.Bi;
-            manc.Talao = mancebo.Talao;
-            manc.CeduloPessoal = mancebo.CeduloPessoal;
-            manc.Gsangue = mancebo.Gsangue;
-            manc.FotoMacebo = mancebo.FotoMacebo;
-            manc.Turno = mancebo.Turno;
-            manc.Cibm = mancebo.Cibm;
-            manc.Curso = mancebo.Curso;
-            manc.Codcprm = mancebo.Codcprm;
-            manc.Destino = mancebo.Destino;
-            manc.Teste = mancebo.Teste;
-            manc.Opcaoanoincorporacao = mancebo.Opcaoanoincorporacao;
-            manc.OrgaoStamp = mancebo.OrgaoStamp;
-            manc.OrgaoDescricao = mancebo.OrgaoDescricao;
-            manc.UnidadeOrgaoStamp = mancebo.UnidadeOrgaoStamp;
-            manc.UnidadeDescricao = mancebo.UnidadeDescricao;
-            manc.Anodesmobilizacao = mancebo.Anodesmobilizacao.ToString(CultureInfo.InvariantCulture);
-            manc.OrdemServico = mancebo.OrdemServico;
-            manc.UnidadeSen = mancebo.UnidadeSen;
-            manc.Patente = mancebo.Patente;
-            manc.EspecialidadeMilitar = mancebo.EspecialidadeMilitar;
-            manc.Celula = mancebo.Celula;
-            manc.Mancdoc = GetMancdoc(mancebo.Mancchave);
-            manc.Formac = GetFormac(mancebo.Mancchave); 
-            manc.Manclingua = GetMancLingua(mancebo.Mancchave);
-            manc.Mancfam = GetMancfam(mancebo.Mancchave);
-            return manc;
-        }
-        
-       
 
         public async Task<bool> Desmobilizacao(ManceboDto modelo)
         {
@@ -1189,12 +1290,12 @@ namespace SGRMA.BLL.Servico
                 {
                     return resposta;
                 }
-                    
-               
+
+
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -1349,7 +1450,7 @@ namespace SGRMA.BLL.Servico
             return result;
         }
 
-        
+
         public async Task<List<ManceboDto>> ConvocacaoManceboPcs(ManceboConvocacaoDto manceboConvocacao)
         {
             var condicao = string.Empty;
@@ -1364,7 +1465,8 @@ namespace SGRMA.BLL.Servico
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Recprovchave))
             {
-                condicao = $"codprprov = {_provService.GetProvByChave(manceboConvocacao.Recprovchave.Trim()).Codprov} ";
+                var codprov = (await _provService.GetProvByChave(manceboConvocacao.Recprovchave.Trim()))?.Codprov ?? 0;
+                condicao = $"codprprov = {codprov} ";
             }
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Prdist))
@@ -1401,11 +1503,11 @@ namespace SGRMA.BLL.Servico
                 condicao = condicao + $"";
             }
 
-            if (manceboConvocacao.IntervaloAnos && manceboConvocacao.DataNascInicio!= "undefined" && manceboConvocacao.DataNascFim != "undefined")
+            if (manceboConvocacao.IntervaloAnos && manceboConvocacao.DataNascInicio != "undefined" && manceboConvocacao.DataNascFim != "undefined")
             {
                 condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio} and year(datanasc) <={manceboConvocacao.DataNascFim}";
             }
-            else if(manceboConvocacao.DataNascInicio != "undefined")
+            else if (manceboConvocacao.DataNascInicio != "undefined")
             {
                 condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio}";
             }
@@ -1424,7 +1526,7 @@ namespace SGRMA.BLL.Servico
             {
                 var manceboDt = await _manceboRepository.GetDataTable(qry);
                 manceboDtoList = GetManceboConvocar(manceboDt);
-               
+
             }
             catch (Exception ex)
             {
@@ -1449,36 +1551,9 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        
 
-        private List<ManceboDto> GetManceboList(DataTable manceboDt)
-        {
-            var manceboList = new List<ManceboDto>();
-            foreach (DataRow item in manceboDt.Rows)
-            {
-                var manc = new ManceboDto();
-                
-                manc.Nim = Convert.ToInt64(item["nim"]);
-                manc.Nome = item["nome"].ToString();
-                manc.Mancchave = item["mancchave"].ToString();
-                manc.Cprm = item["cprm"].ToString();
-                manc.Prprov = item["prprov"].ToString();
-                manc.Codprprov = Convert.ToDecimal(item["codprprov"]);
-                manc.Prdist = item["prdist"].ToString();
-                manc.Codprdist = Convert.ToDecimal(item["codprdist"]);
-                manc.Prpadm = item["prpadm"].ToString();
-                manc.Codprpadm = Convert.ToDecimal(item["codprpadm"]);
-                manc.Prlocalid = item["prlocalid"].ToString();
-                manc.Codprlocalid = Convert.ToDecimal(item["codprlocalid"]);
-                manc.Situacao = item["situacao"].ToString();
-                manc.Diferenca= item["diferenca"].ToString();
-                manceboList.Add(manc);
-            }
 
-            return manceboList;
-        }
-
-        public async Task<string> ConvocarManceboPcs(string prprov, string prdist, string prpadm, string prlocalid, string tipoconvocacao, DateTime dataApresentacao, string especialidade,string sessao, List<ManceboDto> mancebolist)
+        public async Task<string> ConvocarManceboPcs(string prprov, string prdist, string prpadm, string prlocalid, string tipoconvocacao, DateTime dataApresentacao, string especialidade, string sessao, List<ManceboDto> mancebolist)
         {
 
             try
@@ -1506,11 +1581,11 @@ namespace SGRMA.BLL.Servico
                             pic.Especialdad = especialidade;
 
 
-                            var manc=await GetManceboConvoc(manceboDto);
+                            var manc = await GetManceboConvoc(manceboDto);
                             pic.Mancchave = manc.Mancchave;
 
                             pic.Prprov = prprov;
-                            pic.Codprprov = _provService.GetProvDesc(prprov).Codprov;
+                            pic.Codprprov = (await _provService.GetProvDesc(prprov))?.Codprov ?? 0;
 
                             if (!string.IsNullOrEmpty(prdist))
                             {
@@ -1525,13 +1600,15 @@ namespace SGRMA.BLL.Servico
 
                             if (!string.IsNullOrEmpty(prpadm))
                             {
+                                var pad = await _padService.GetPadDesc(prpadm);
                                 pic.Prpadm = prpadm;
-                                pic.Codprpadm = _padService.GetPadDesc(prpadm).Codpad;
+                                pic.Codprpadm = pad.Codpad;
                             }
                             else if (!string.IsNullOrEmpty(manc.Prpadm))
                             {
                                 pic.Prpadm = manc.Prpadm;
-                                pic.Codprpadm = _padService.GetPadDesc(manc.Prpadm).Codpad;
+                                var pad = await _padService.GetPadDesc(prpadm);
+                                pic.Codprpadm = pad.Codpad;
                             }
                             else
                             {
@@ -1562,7 +1639,7 @@ namespace SGRMA.BLL.Servico
                                 bool resultMancebo = await _manceboRepository.Editar(manceboModelo);
                                 if (resultMancebo)
                                 {
-                                    
+
                                 }
                             }
                         }
@@ -1589,10 +1666,15 @@ namespace SGRMA.BLL.Servico
 
         private async Task<ManceboDto> GetManceboConvoc(ManceboDto manceboDto)
         {
-            var qry = $"select * from mancebo where nim={manceboDto.Nim}";
-            var mancDt =await _manceboRepository.GetDataTable(qry);
-            var dt = mancDt.Rows[0];
-           return GetManceboDt(dt);
+            var mancDto = new ManceboDto();
+            var query = (await _manceboRepository.Consultar(x => x.Nim.Equals(manceboDto.Nim))).AsNoTracking();
+            var manc = query.FirstOrDefault();
+            if (manc != null)
+            {
+                mancDto = _mapper.Map<Mancebo, ManceboDto>(manc);
+            }
+            return mancDto;
+
         }
 
         public async Task<ManceboDto> GetConvocacaoDirectaPcs(string nimNome)
@@ -1600,23 +1682,17 @@ namespace SGRMA.BLL.Servico
             ManceboDto manceboDto;
             try
             {
+                var query = (await _manceboRepository.Consultar()).AsNoTracking();
                 if (!string.IsNullOrEmpty(nimNome))
                 {
-                    var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
-                    var qry = "select * from mancebo where lTrim(rTrim(situacao)) in ('Pronto a Classificar','Conscrito') and " + cond;
-                    var manceboDt = await _manceboRepository.GetDataTable(qry);
-                    manceboDto= ConvertDataTableToManceboDto(manceboDt);
+                    query = CheckInt(nimNome) ? query.Where(m => m.Nim.Equals(Convert.ToInt64(nimNome))) : query.Where(m => m.Nome.Contains(nimNome.Trim()));
 
-                    if (manceboDto.Nome!=null)
-                    {
-                        return manceboDto;
-                    }
-                    else
-                    {
-                        return null;
-                    }
 
-                    
+                    var situacao = new List<string> { "Pronto a Classificar", "Conscrito" };
+                    query = query.Where(m => situacao.Contains(m.Situacao.Trim()));
+                    var manc = await query.FirstOrDefaultAsync();
+                    manceboDto = _mapper.Map<Mancebo, ManceboDto>(manc);
+                    return manceboDto;
                 }
                 else
                 {
@@ -1624,13 +1700,13 @@ namespace SGRMA.BLL.Servico
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        public async Task<string> ConvocacaoDirectaManceboPcs(string tipoconvocacao, DateTime dataApresentacao, string especialidade, string sessao,ManceboDto mancebo)
+        public async Task<string> ConvocacaoDirectaManceboPcs(string tipoconvocacao, DateTime dataApresentacao, string especialidade, string sessao, ManceboDto mancebo)
         {
             var resultado = string.Empty;
 
@@ -1668,20 +1744,20 @@ namespace SGRMA.BLL.Servico
                                         if (!string.IsNullOrEmpty(mancebo.Prpadm))
                                         {
                                             pic.Prprov = mancebo.Prprov;
-                                            var prov = _provService.GetProvDesc(mancebo.Prprov);
-                                            pic.Codprprov = prov!=null ? prov.Codprov : 0;
-                                           
+                                            var codprov = (await _provService.GetProvDesc(mancebo.Prprov))?.Codprov ?? 0;
+                                            pic.Codprprov = codprov;
+
                                             pic.Cprm = mancebo.Cprm;
                                             pic.Prdist = mancebo.Prdist;
                                             var distrito = _distritoService.GetDistDesc(mancebo.Prdist);
-                                            pic.Codprdist = distrito!=null ? distrito.Coddist : 0;
+                                            pic.Codprdist = distrito != null ? distrito.Coddist : 0;
                                             pic.Prpadm = mancebo.Prpadm;
-                                            var pad = _padService.GetPadDesc(mancebo.Prpadm);
+                                            var pad = await _padService.GetPadDesc(mancebo.Prpadm);
                                             pic.Codprpadm = pad != null ? pad.Codpad : 0;
                                             pic.Prlocalid = mancebo.Prlocalid;
                                             var localid = _localidService.GetLocalidDesc(mancebo.Prlocalid);
                                             pic.Codprlocalid = localid != null ? localid.Codlocalid : 0;
-                                            
+
 
                                             var qry = $"select * from pics where nim={Convert.ToInt64(pic.Nim)}";
                                             var picDt = await _manceboRepository.GetDataTable(qry);
@@ -1746,10 +1822,10 @@ namespace SGRMA.BLL.Servico
                 resultado = "Não foi possivel seleccionar mancebos.";
                 return resultado;
             }
-            
+
         }
 
-        public async Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist,string prpadm, string prlocalid, string dataNascInicio,
+        public async Task<List<ConvocacaoIncorpDto>> GetConvocacaoManceboIncorporacao(string prprov, string prdist, string prpadm, string prlocalid, string dataNascInicio,
             string dataNascFim, bool intervaloAnos, string nivelAcademico, string especialidade, string dataRealizPcsInicio,
             string dataRealizPcsFim, bool intervaloData)
         {
@@ -1821,7 +1897,7 @@ namespace SGRMA.BLL.Servico
 
 
 
-                var qry = $@"select  pics.cprm,sum(iif(sexo='M',1,0)) as MM, sum(iif(sexo='F',1,0)) as FF, 0 as M2, 0 as F2
+            var qry = $@"select  pics.cprm,sum(iif(sexo='M',1,0)) as MM, sum(iif(sexo='F',1,0)) as FF, 0 as M2, 0 as F2
                       from pics inner join mancebo on pics.mancchave=mancebo.mancchave inner join psicot on pics.picschave=psicot.picschave  inner join orient on orient.picschave=pics.picschave
                       where pics.cprm='{prprov.Trim()}' {cond} and situacao='Pronto a Incorporar' and centro=0
                       group by pics.cprm";
@@ -1830,7 +1906,7 @@ namespace SGRMA.BLL.Servico
 
             if (resultDt.Rows.Count > 0)
             {
-               var convocacaoIncorp = GetConvocacaoIncorp(resultDt);
+                var convocacaoIncorp = GetConvocacaoIncorp(resultDt);
                 return convocacaoIncorp;
             }
             else
@@ -1912,7 +1988,7 @@ namespace SGRMA.BLL.Servico
                             select top {convocacaoIncorp.NrFemininoIntroduzir.Trim()} pics.nim, pics.nome from  mancebo join pics on pics.mancchave = mancebo.mancchave inner join psicot on pics.picschave=psicot.picschave inner join orient on orient.picschave=pics.picschave where pics.cprm = '{convocacaoIncorp.Cprm.Trim()}' and centro=0 and situacao='Pronto a Incorporar' {cond} and sexo = 'F' ";
 
             var resultDt = await _manceboRepository.GetDataTable(qry);
-            if (resultDt.Rows.Count>0)
+            if (resultDt.Rows.Count > 0)
             {
                 var picDtoList = GetConvocacaoIncorpMancebo(resultDt);
                 return picDtoList;
@@ -1923,9 +1999,9 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<string> ConvocacaoIncorporacaoMancebo(string especialidade, string destino, string cib, string turno,string sessao, List<PicDto> picList)
+        public async Task<string> ConvocacaoIncorporacaoMancebo(string especialidade, string destino, string cib, string turno, string sessao, List<PicDto> picList)
         {
-            
+
 
             try
             {
@@ -1937,7 +2013,11 @@ namespace SGRMA.BLL.Servico
                         {
                             var picEncontrado = await _picRepository.Obter(u => u.Nim == picDto.Nim);
                             picEncontrado.Centro = true;
-                            picEncontrado.Especialdad = especialidade;
+                            if (!string.IsNullOrEmpty(especialidade))
+                            {
+                                picEncontrado.Especialdad = especialidade;
+                            }
+
                             picEncontrado.Qalterou = sessao;
                             picEncontrado.Qadatahora = DateTime.Now;
                             bool resultPic = await _picRepository.Editar(picEncontrado);
@@ -1952,7 +2032,7 @@ namespace SGRMA.BLL.Servico
                                 bool resultMancebo = await _manceboRepository.Editar(manceboEncontrado);
                                 if (resultMancebo)
                                 {
-                                    
+
                                 }
                             }
 
@@ -1980,22 +2060,15 @@ namespace SGRMA.BLL.Servico
             ManceboDto manceboDto;
             try
             {
+                var query = (await _manceboRepository.Consultar()).AsNoTracking();
                 if (!string.IsNullOrEmpty(nimNome))
                 {
-                    var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
-                    var qry = "select nim,nome,mancchave,cprm,situacao from mancebo where lTrim(rTrim(situacao)) in ('Pronto a Incorporar','Alistado') and " + cond;
-                    var manceboDt = await _manceboRepository.GetDataTable(qry);
-                    manceboDto = ConvertDataTableToManceboDtoIncorp(manceboDt);
-
-                    if (manceboDto.Nome != null)
-                    {
-                        return manceboDto;
-                    }
-                    else
-                    {
-                        return null;
-                    }
-
+                    query = CheckInt(nimNome) ? query.Where(m => m.Nim.Equals(Convert.ToInt64(nimNome))) : query.Where(m => m.Nome.Contains(nimNome.Trim()));
+                    var situacao = new List<string> { "Pronto a Incorporar", "Alistado" };
+                    query = query.Where(m => situacao.Contains(m.Situacao.Trim()));
+                    var manc = await query.FirstOrDefaultAsync();
+                    manceboDto = _mapper.Map<Mancebo, ManceboDto>(manc);
+                    return manceboDto;
 
                 }
                 else
@@ -2004,10 +2077,12 @@ namespace SGRMA.BLL.Servico
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
+
+            
         }
 
         public async Task<string> ConvocacaoDirectaManceboIncorp(string especialidade, string destino, string cib, string turno, string sessao,
@@ -2023,10 +2098,14 @@ namespace SGRMA.BLL.Servico
                         if (!picEncontrado.Centro)
                         {
                             picEncontrado.Centro = true;
-                            picEncontrado.Especialdad = especialidade;
+                            if (!string.IsNullOrEmpty(especialidade))
+                            {
+                                picEncontrado.Especialdad = especialidade;
+                            }
+
                             picEncontrado.Qalterou = sessao;
                             picEncontrado.Qadatahora = DateTime.Now;
-                            bool resultPic = await _picRepository.Editar(picEncontrado);
+                            var resultPic = await _picRepository.Editar(picEncontrado);
                             if (resultPic)
                             {
                                 var manceboEncontrado = await _manceboRepository.Obter(u => u.Nim == mancebo.Nim);
@@ -2047,7 +2126,7 @@ namespace SGRMA.BLL.Servico
                             return "Não foi possivel apurar mancebo porque já foi apurado.";
                         }
 
-                        
+
 
 
                         dbtransaction.Commit();
@@ -2065,6 +2144,102 @@ namespace SGRMA.BLL.Servico
             {
                 var error = ex.Message;
                 return "Não foi possivel incorporar mancebos.";
+            }
+        }
+
+        public async Task<string> CancelarMancConvocadoPcs(long nim, string sessao)
+        {
+            try
+            {
+                using (var dbtransaction = _manceboRepository.ReturnDataBaseContext().BeginTransaction())
+                {
+                    try
+                    {
+                        var picEncontrado = await _picRepository.Obter(u => u.Nim == nim);
+                        if (!string.IsNullOrEmpty(picEncontrado.Nome))
+                        {
+                            var resultPic = await _picRepository.Eliminar(picEncontrado);
+                            if (resultPic)
+                            {
+                                var manceboEncontrado = await _manceboRepository.Obter(u => u.Nim == nim);
+                                manceboEncontrado.Situacao = "Pronto a Classificar";
+                                var manceboModelo = _mapper.Map<Mancebo>(manceboEncontrado);
+                                await _manceboRepository.Editar(manceboModelo);
+                            }
+                        }
+
+                        dbtransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        dbtransaction.Rollback();
+                        throw new TaskCanceledException("Erro: " + ex.Message);
+                    }
+                }
+
+                return "Mancebo cancelado com sucesso";
+            }
+            catch (Exception ex)
+            {
+                var error = ex.Message;
+                return "Não foi possivel cancelar mancebos.";
+            }
+        }
+
+        public async Task<string> CancelarMancConvocadoIncorp(long nim, string sessao)
+        {
+            try
+            {
+                using (var dbtransaction = _manceboRepository.ReturnDataBaseContext().BeginTransaction())
+                {
+                    try
+                    {
+                        var picEncontrado = await _picRepository.Obter(u => u.Nim == nim);
+                        if (picEncontrado.Centro)
+                        {
+                            picEncontrado.Centro = false;
+                            picEncontrado.Especialdad = "";
+                            picEncontrado.Qalterou = sessao;
+                            picEncontrado.Qadatahora = DateTime.Now;
+                            var resultPic = await _picRepository.Editar(picEncontrado);
+                            if (resultPic)
+                            {
+                                var manceboEncontrado = await _manceboRepository.Obter(u => u.Nim == nim);
+                                manceboEncontrado.Situacao = "Pronto a Incorporar";
+                                manceboEncontrado.Anoincorp = new DateTime(1990, 1, 1);
+                                manceboEncontrado.Turno = "";
+                                manceboEncontrado.Cibm = "";
+                                manceboEncontrado.Destino = "";
+                                bool resultMancebo = await _manceboRepository.Editar(manceboEncontrado);
+                                if (resultMancebo)
+                                {
+
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return "Não foi possivel apurar mancebo porque já foi apurado.";
+                        }
+
+
+
+
+                        dbtransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        dbtransaction.Rollback();
+                        throw new TaskCanceledException("Erro: " + ex.Message);
+                    }
+                }
+                return "Mancebo cancelado com sucesso";
+            }
+
+            catch (Exception ex)
+            {
+                var error = ex.Message;
+                return "Não foi possivel cancelar mancebos.";
             }
         }
 
@@ -2097,13 +2272,13 @@ namespace SGRMA.BLL.Servico
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
-        public async Task<string> IncorporarMancebo(string situacao, DateTime anoincorp, string centronstrucaobasica, string sessao,ManceboDto mancebo)
+        public async Task<string> IncorporarMancebo(string situacao, DateTime anoincorp, string centronstrucaobasica, string sessao, ManceboDto mancebo)
         {
             try
             {
@@ -2153,16 +2328,16 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        public async Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia,string dataOcorrencia)
+        public async Task<List<ManceboDto>> GetManceboOcorrencia(string tipoocorrencia, string dataOcorrencia)
         {
             //var ano = DateTime.Now.ToString("yyyy-MM-dd");
             var qry = $"select mancebo.nim,mancebo.nome,ocorrencias.mancchave from mancebo join ocorrencias on mancebo.mancchave=ocorrencias.mancchave where ocorrencias.datainicio<='{dataOcorrencia}' and ocorrencias.descricao='{tipoocorrencia.Trim()}'";
             var ocorrenciaDt = await _manceboRepository.GetDataTable(qry);
-            var manceboDto =  GetOcorrencia(ocorrenciaDt);
+            var manceboDto = GetOcorrencia(ocorrenciaDt);
             return manceboDto;
         }
 
-        
+
 
         public async Task<List<ManceboDto>> GetConvocadoPcs(ManceboConvocacaoDto manceboConvocacao)
         {
@@ -2177,7 +2352,8 @@ namespace SGRMA.BLL.Servico
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Recprovchave))
             {
-                condicao = $"codprprov = {_provService.GetProvByChave(manceboConvocacao.Recprovchave.Trim()).Codprov} ";
+                var codprov = (await _provService.GetProvByChave(manceboConvocacao.Recprovchave.Trim()))?.Codprov ?? 0;
+                condicao = $"codprprov = {codprov} ";
             }
 
             if (!string.IsNullOrEmpty(manceboConvocacao.Prdist))
@@ -2218,7 +2394,7 @@ namespace SGRMA.BLL.Servico
             {
                 condicao = condicao + $" and year(datanasc) >={manceboConvocacao.DataNascInicio} and year(datanasc) <={manceboConvocacao.DataNascFim}";
             }
-            else if(manceboConvocacao.DataNascInicio != "undefined")
+            else if (manceboConvocacao.DataNascInicio != "undefined")
             {
                 condicao = condicao + $" and year(datanasc) ={manceboConvocacao.DataNascInicio}";
             }
@@ -2227,7 +2403,7 @@ namespace SGRMA.BLL.Servico
             {
                 condicao = condicao + $" and curso ='{manceboConvocacao.Curso.Trim()}'";
             }
-             qry = $"SELECT nim,nome,mancchave,cprm from mancebo  where {condicao} and situacao='Conscrito' ";
+            qry = $"SELECT nim,nome,mancchave,cprm from mancebo  where {condicao} and situacao='Conscrito' ";
 
 
             var manceboList = new List<ManceboDto>();
@@ -2275,7 +2451,7 @@ namespace SGRMA.BLL.Servico
             {
                 cond = cond + $" and niveltec='{nivelAcademico.Trim()}'";
             }
-            
+
             if (intervaloAnos && dataIncorpInicio != "undefined" && !string.IsNullOrEmpty(dataIncorpInicio) && dataIncorpFim != "undefined" && !string.IsNullOrEmpty(dataIncorpFim))
             {
                 cond = cond + $" and year(anoincorp) >={dataIncorpInicio} and year(anoincorp) <={dataIncorpFim}";
@@ -2296,22 +2472,43 @@ namespace SGRMA.BLL.Servico
         {
             try
             {
-                var cond = CheckInt(nimNome) ? $" nim={nimNome}" : $" lTrim(rTrim(nome)) like '%{nimNome.Trim()}%'";
-                var qry = "select * from mancebo where " + cond;
-                var manceboDt = await _manceboRepository.GetDataTable(qry);
-                var manceboDto = await GetMancDeclaracao(manceboDt);
-                return manceboDto;
+
+                var mancList = new List<Mancebo>();
+                if (!string.IsNullOrEmpty(nimNome))
+                {
+                    if (CheckIntOrString(nimNome))
+                    {
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nim.Equals(Convert.ToInt64(nimNome))))
+                            .ToListAsync();
+                        mancList = mancebo;
+
+                    }
+                    else if (IsBi(nimNome))
+                    {
+                        var mancebo = await (await _manceboRepository.Consultar(b => b.Bi.Trim().Equals(nimNome.Trim())))
+                            .ToListAsync();
+                        mancList = mancebo;
+                    }
+                    else
+                    {
+                        var mancebo = await (await _manceboRepository.Consultar(n => n.Nome.Trim().Contains(nimNome.Trim())))
+                            .ToListAsync();
+                        mancList = mancebo;
+                    }
+
+                }
+                return _mapper.Map<List<Mancebo>, List<ManceboDto>>(mancList);
 
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
-            }
-        }
+                throw new TaskCanceledException(ex.Message);
+    }
+}
 
         private async Task<List<ManceboDto>> GetMancDeclaracao(DataTable manceboDt)
         {
-            var manclist=new List<ManceboDto>();
+            var manclist = new List<ManceboDto>();
             foreach (var dr in manceboDt.AsEnumerable())
             {
                 var manc = GetManceboDt(dr);
@@ -2322,26 +2519,39 @@ namespace SGRMA.BLL.Servico
 
         public async Task<bool> CheckNumeroDocumentos(string numdoc)
         {
-            var qry = $"select numdoc from mancdoc where lTrim(rTrim(numdoc))='{numdoc}'";
-            var mancDt = await _mancdocRepository.GetDataTable(qry);
-            return mancDt.Rows.Count != 0;
+            var manc = await (await _manceboRepository.Consultar(x => x.Bi.Trim().Equals(numdoc))).AnyAsync();
+            var mancDoc = await (await _mancdocRepository.Consultar(m => m.Numdoc.Trim().Equals(numdoc))).AnyAsync();
+            return manc || mancDoc;
         }
 
         public async Task<ManceboDto> GetManceb(long nim)
         {
-            ManceboDto manceboDto;
             try
             {
-                var qry = $"select * from mancebo where nim like '%{nim}%'";
-                var manceboDt = await _manceboRepository.GetDataTable(qry);
-                manceboDto = await GetManceboDataTable(manceboDt);
+                var mancebo = await (await _manceboRepository.Consultar(m => m.Nim.Equals(nim))).FirstOrDefaultAsync();
+                var manceboDto = _mapper.Map<Mancebo, ManceboDto>(mancebo);
+                if (mancebo != null)
+                {
+                    var mancdoc = await (await _mancdocRepository.Consultar(d => d.Mancchave.Trim().Equals(mancebo.Mancchave)))
+                            .ToListAsync();
+                    var formac = await (await _formacRepository.Consultar(d => d.Mancchave.Trim().Equals(mancebo.Mancchave)))
+                        .ToListAsync();
+                    var manclingua = await (await _manclinguaRepository.Consultar(d => d.Mancchave.Trim().Equals(mancebo.Mancchave)))
+                        .ToListAsync();
+                    var mancfam = await (await _mancfamRepository.Consultar(d => d.Mancchave.Trim().Equals(mancebo.Mancchave)))
+                        .ToListAsync();
+                    manceboDto.Mancdoc = _mapper.Map<List<Mancdoc>, List<MancdocDto>>(mancdoc);
+                    manceboDto.Formac = _mapper.Map<List<Formac>, List<FormacDto>>(formac);
+                    manceboDto.Manclingua = _mapper.Map<List<Manclingua>, List<ManclinguaDto>>(manclingua);
+                    manceboDto.Mancfam = _mapper.Map<List<Mancfam>, List<MancfamDto>>(mancfam);
+                }
+                
 
                 return manceboDto.Nome != null ? manceboDto : null;
-
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2390,9 +2600,9 @@ namespace SGRMA.BLL.Servico
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2461,13 +2671,13 @@ namespace SGRMA.BLL.Servico
 
                 return manceboPcsList;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
 
             #endregion
-            
+
         }
 
         public async Task<List<List<ManceboPcs>>> EditalPcsProvincias(string prov, string sexo, string dataApresInicio, string dataApresFim,
@@ -2541,12 +2751,12 @@ namespace SGRMA.BLL.Servico
                                             var condicao = cond + $" and pics.prdist='{distritoDt.Rows[k]["descricao"].ToString()!.Trim()}' and pics.prpadm='{postoAdminDt.Rows[j]["pad"].ToString()!.Trim()}' and {periodo}  ORDER BY (pics.nome)";
                                             qry = $"select  centro,situacao,pics.cprm, UPPER(pics.nome) as nome,pics.nim,datanasc,mancebo.sexo,datapres,mancebo.prprov,mancebo.prdist,mancebo.prlocalid,pics.cprm,pics.prdist,pics.prpadm from pics join mancebo on mancebo.mancchave=pics.mancchave where centro=0 and situacao='Conscrito'" + condicao;
                                             var mancDt = _manceboRepository.GetDataTable(qry).Result;
-                                            if (mancDt.Rows.Count>0)
+                                            if (mancDt.Rows.Count > 0)
                                             {
                                                 var retorno = await GetManceboPcs(mancDt);
                                                 manceboPcsList.Add(retorno);
                                             }
-                                        
+
                                         }
                                     }
                                 }
@@ -2555,12 +2765,12 @@ namespace SGRMA.BLL.Servico
                     }
                 }
 
-            
+
                 return manceboPcsList;
             }
-            catch 
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
 
             #endregion
@@ -2592,7 +2802,7 @@ namespace SGRMA.BLL.Servico
                         cond += $" and sexo='F'";
                     }
                 }
-                
+
                 if (intervaloAnos)
                 {
                     cond += $" and convert(datetime, convert(varchar(10), p.qcdatahora, 102)) between convert(datetime,'{dataRecencInicio:yyyy/MM/dd}') and convert(datetime,'{dataRecenFim:yyyy/MM/dd}')";
@@ -2615,9 +2825,9 @@ namespace SGRMA.BLL.Servico
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
 
         }
@@ -2681,7 +2891,7 @@ namespace SGRMA.BLL.Servico
                         cond += $" and niveltec='{nivelAcademico.Trim()}'";
                     }
                 }
-                
+
 
                 if (intervaloAnos)
                 {
@@ -2709,9 +2919,9 @@ namespace SGRMA.BLL.Servico
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2771,7 +2981,7 @@ namespace SGRMA.BLL.Servico
                 {
                     cond += $" and destino='{destino.Trim()}'";
                 }
-                
+
 
 
                 var periodo = string.Empty;
@@ -2826,9 +3036,9 @@ namespace SGRMA.BLL.Servico
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2873,13 +3083,13 @@ namespace SGRMA.BLL.Servico
                     var retorno = await GetManceboEstatisticaIncorporacaoPorEspecialidade(mancDt);
                     manceboPcsList.Add(retorno);
                 }
-                
+
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2939,9 +3149,9 @@ namespace SGRMA.BLL.Servico
                 return manceboPcsList;
                 #endregion
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new TaskCanceledException(ex.Message);
             }
         }
 
@@ -2991,7 +3201,7 @@ namespace SGRMA.BLL.Servico
 
                 return provList;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
 
                 throw new TaskCanceledException(ex.Message);
@@ -3001,7 +3211,7 @@ namespace SGRMA.BLL.Servico
         public async Task<List<ManceboDto>> GetDesmobilizados(string prov, string dist, string postoadmin, string localid, string orgao, string unidadeOrgao,
             string dataDesmInicio, string dataDesmFim, bool intervaloAnos)
         {
-            var cond =string.Empty;
+            var cond = string.Empty;
             var periodo = string.Empty;
 
             if (!string.IsNullOrEmpty(prov))
@@ -3039,8 +3249,8 @@ namespace SGRMA.BLL.Servico
             var dataIni = dtpInicio.Year + "/" + dtpInicio.Month + "/" + dtpInicio.Day;
             var dataFi = dtpFim.Year + "/" + dtpFim.Month + "/" + dtpFim.Day;
             var qry = $"select nim,UPPER(nome) as nome,sexo,cprm,prprov, prdist,prpadm,prlocalid,situacao,orgaoDescricao,unidadeDescricao,ordemServico,convert(datetime,'{dataIni}') as anodesmobilizacaoInicio,convert(datetime,'{dataFi}') as anodesmobilizacaoFim from mancebo where situacao='Desmobilizado'" + cond + " order by nome";
-            
-            var mancs =await _manceboRepository.GetObjectList(qry);
+
+            var mancs = await _manceboRepository.GetObjectList(qry);
             var mancList = _mapper.Map<List<Mancebo>, List<ManceboDto>>(mancs);
             return mancList;
         }
@@ -3076,13 +3286,13 @@ namespace SGRMA.BLL.Servico
             List<ProvinciaDto> provList = new List<ProvinciaDto>();
             foreach (var dr in responseDt.AsEnumerable())
             {
-                var prov= GetProvincia(dr, descricao);
+                var prov = GetProvincia(dr, descricao);
                 provList.Add(prov);
             }
             return provList;
         }
 
-        private ProvinciaDto GetProvincia(DataRow dr,string descricao)
+        private ProvinciaDto GetProvincia(DataRow dr, string descricao)
         {
             var prov = new ProvinciaDto();
             prov.CaboDelgado = dr["CaboDelgado"].ToString();
@@ -3160,7 +3370,7 @@ namespace SGRMA.BLL.Servico
             var listaMancebo = new List<ManceboPcs>();
             foreach (var dr in dt.AsEnumerable())
             {
-                var mancPcs= GetMancPcs(dr);
+                var mancPcs = GetMancPcs(dr);
                 listaMancebo.Add(mancPcs);
             }
             return listaMancebo;
@@ -3181,7 +3391,7 @@ namespace SGRMA.BLL.Servico
             manc.Prlocalid = item["prlocalid"].ToString();
             return manc;
         }
-        
+
         private ManceboPcs GetMancProntoIncorporar(DataRow item)
         {
             var manc = new ManceboPcs();
@@ -3211,7 +3421,7 @@ namespace SGRMA.BLL.Servico
             manc.Situacao = item["situacao"].ToString();
             manc.Prprov = item["prprov"].ToString();
             manc.Prdist = item["prdist"].ToString();
-            manc.Prpadm = item["prpadm"].ToString(); 
+            manc.Prpadm = item["prpadm"].ToString();
             manc.Prlocalid = item["prlocalid"].ToString();
             return manc;
         }
@@ -3233,10 +3443,10 @@ namespace SGRMA.BLL.Servico
             manc.Especialdad = item["especialdad"].ToString();
             manc.Situacao = item["situacao"].ToString();
 
-            
+
             return manc;
         }
-        
+
 
         private ManceboPcs GetMancEstatisticaIncorporacaoPorEspecialidade(DataRow item)
         {
@@ -3266,24 +3476,6 @@ namespace SGRMA.BLL.Servico
             manc.Situacao = item["situacao"].ToString();
             return manc;
         }
-        
-
-
-        private async Task<ManceboDto> GetManceboDataTable(DataTable manceboDt)
-        {
-            var listMancebos = new List<ManceboDto>();
-            var total = manceboDt.Rows.Count;
-
-            foreach (DataRow mancebo in manceboDt.Rows)
-            {
-                var manceboDto = GetManceboDtDr(mancebo);
-                listMancebos.Add(manceboDto);
-            }
-
-            return listMancebos.Count > 0 ? listMancebos[0] : null;
-            
-        }
-
 
 
         private List<ManceboDto> GetManceboConvocadoPcs(DataTable manceboDt)
@@ -3353,7 +3545,7 @@ namespace SGRMA.BLL.Servico
         private ManceboDto ConvertDataTableToManceboDto(DataTable table)
         {
             var manceboDtoList = new List<ManceboDto>();
-            var manceboDto=new ManceboDto();
+            var manceboDto = new ManceboDto();
             foreach (DataRow item in table.Rows)
             {
                 var manc = GetManceboDt(item);
@@ -3369,7 +3561,7 @@ namespace SGRMA.BLL.Servico
             {
                 return manceboDto;
             }
-            
+
         }
 
         private ManceboDto GetManceboDt(DataRow dr)
@@ -3479,111 +3671,7 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        private ManceboDto GetManceboDtDr(DataRow dr)
-        {
 
-            var manc = new ManceboDto();
-            manc.Codmanc = !string.IsNullOrEmpty(dr["codmanc"].ToString()) ? Convert.ToDecimal(dr["codmanc"]) : 0;
-            manc.Mancchave = dr["mancchave"].ToString();
-            manc.Cprm = dr["cprm"].ToString();
-            manc.Nome = dr["nome"].ToString();
-            manc.Sexo = dr["sexo"].ToString();
-            manc.Altura = dr["altura"].ToString();
-            manc.Estcivil = dr["estcivil"].ToString();
-            manc.Peso = !string.IsNullOrEmpty(dr["peso"].ToString()) ? Convert.ToDecimal(dr["peso"]) : 0;
-            manc.Pai = dr["pai"].ToString();
-            manc.Mae = dr["mae"].ToString();
-            manc.Filhos = !string.IsNullOrEmpty(dr["filhos"].ToString()) ? Convert.ToDecimal(dr["filhos"]) : 0;
-            manc.Calcado = dr["calcado"].ToString();
-            manc.Nim = Convert.ToInt64(dr["nim"]);
-            manc.Idadincorp = !string.IsNullOrEmpty(dr["idadincorp"].ToString()) ? Convert.ToDecimal(dr["idadincorp"]) : 0;
-            manc.Volunt = dr["volunt"].ToString() != null && Convert.ToBoolean(dr["volunt"]);
-            manc.Anoincorp = dr["anoincorp"].ToString();
-            manc.Encfamil = !string.IsNullOrEmpty(dr["encfamil"].ToString()) ? Convert.ToDecimal(dr["encfamil"]) : 0;
-            manc.Tipconvoc = dr["tipconvoc"].ToString();
-            manc.Obsidade = !string.IsNullOrEmpty(dr["obsidade"].ToString()) ? Convert.ToDecimal(dr["obsidade"]) : 0;
-            manc.Datanasc = Convert.ToDateTime(dr["datanasc"]);
-            manc.Qcriou = dr["qcriou"].ToString();
-            manc.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            manc.Qalterou = dr["qalterou"].ToString();
-            manc.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-            manc.Recens = dr["recens"].ToString();
-            manc.Mpais = dr["mpais"].ToString();
-            manc.Codmpais = !string.IsNullOrEmpty(dr["codmpais"].ToString()) ? Convert.ToDecimal(dr["codmpais"]) : 0;
-            manc.Mprov = dr["mprov"].ToString();
-            manc.Codmprov = !string.IsNullOrEmpty(dr["codmprov"].ToString()) ? Convert.ToDecimal(dr["codmprov"]) : 0;
-            manc.Mdist = dr["mdist"].ToString();
-            manc.Codmdist = !string.IsNullOrEmpty(dr["codmdist"].ToString()) ? Convert.ToDecimal(dr["codmdist"]) : 0;
-            manc.Mpadm = dr["mpadm"].ToString();
-            manc.Codmpadm = !string.IsNullOrEmpty(dr["codmpadm"].ToString()) ? Convert.ToDecimal(dr["codmpadm"]) : 0;
-            manc.Mlocalid = dr["mlocalid"].ToString();
-            manc.Codmlocalid = !string.IsNullOrEmpty(dr["codmlocalid"].ToString()) ? Convert.ToDecimal(dr["codmlocalid"]) : 0;
-            manc.Npais = dr["npais"].ToString();
-            manc.Codnpais = !string.IsNullOrEmpty(dr["codnpais"].ToString()) ? Convert.ToDecimal(dr["codnpais"]) : 0;
-            manc.Nprov = dr["nprov"].ToString();
-            manc.Codnprov = !string.IsNullOrEmpty(dr["codnprov"].ToString()) ? Convert.ToDecimal(dr["codnprov"]) : 0;
-            manc.Ndist = dr["ndist"].ToString();
-            manc.Codndist = !string.IsNullOrEmpty(dr["codndist"].ToString()) ? Convert.ToDecimal(dr["codndist"]) : 0;
-            manc.Npadm = dr["npadm"].ToString();
-            manc.Codnpadm = !string.IsNullOrEmpty(dr["codnpadm"].ToString()) ? Convert.ToDecimal(dr["codnpadm"]) : 0;
-            manc.Nlocalid = dr["nlocalid"].ToString();
-            manc.Codnlocalid = !string.IsNullOrEmpty(dr["codnlocalid"].ToString()) ? Convert.ToDecimal(dr["codnlocalid"]) : 0;
-            manc.Prpais = dr["prpais"].ToString();
-            manc.Codprpais = !string.IsNullOrEmpty(dr["codprpais"].ToString()) ? Convert.ToDecimal(dr["codprpais"]) : 0;
-            manc.Prprov = dr["prprov"].ToString();
-            manc.Codprprov = !string.IsNullOrEmpty(dr["codprprov"].ToString()) ? Convert.ToDecimal(dr["codprprov"]) : 0;
-            manc.Prdist = dr["prdist"].ToString();
-            manc.Codprdist = !string.IsNullOrEmpty(dr["codprdist"].ToString()) ? Convert.ToDecimal(dr["codprdist"]) : 0;
-            manc.Prpadm = dr["prpadm"].ToString();
-            manc.Codprpadm = !string.IsNullOrEmpty(dr["codprpadm"].ToString()) ? Convert.ToDecimal(dr["codprpadm"]) : 0;
-            manc.Prlocalid = dr["prlocalid"].ToString();
-            manc.Codprlocalid = !string.IsNullOrEmpty(dr["codprlocalid"].ToString()) ? Convert.ToDecimal(dr["codprlocalid"]) : 0;
-            manc.Gruposang = dr["gruposang"].ToString();
-            manc.Morada = dr["morada"].ToString();
-            manc.Morquart = dr["morquart"].ToString();
-            manc.Morncasa = dr["morncasa"].ToString();
-            manc.Pais = dr["pais"].ToString();
-            manc.Nacional = dr["nacional"].ToString();
-            manc.Nascpd = dr["nascpd"].ToString();
-            manc.Codnpad = !string.IsNullOrEmpty(dr["codnpad"].ToString()) ? Convert.ToDecimal(dr["codnpad"]) : 0;
-            manc.Nasclocalid = dr["nasclocalid"].ToString();
-            manc.Nascquart = dr["nascquart"].ToString();
-            manc.Telef = !string.IsNullOrEmpty(dr["telef"].ToString()) ? Convert.ToDecimal(dr["telef"]) : 0;
-            manc.Email = dr["email"].ToString();
-            manc.Telef2 = !string.IsNullOrEmpty(dr["telef2"].ToString()) ? Convert.ToDecimal(dr["telef2"]) : 0;
-            manc.Nuit = !string.IsNullOrEmpty(dr["nuit"].ToString()) ? Convert.ToDecimal(dr["nuit"]) : 0;
-            manc.Situacao = dr["situacao"].ToString();
-            manc.Codsit = !string.IsNullOrEmpty(dr["codsit"].ToString()) ? Convert.ToDecimal(dr["codsit"]) : 0;
-            manc.Niveltec = dr["niveltec"].ToString();
-            manc.Codnivel = !string.IsNullOrEmpty(dr["codnivel"].ToString()) ? Convert.ToDecimal(dr["codnivel"]) : 0;
-            manc.Conjugue = dr["conjugue"].ToString();
-            manc.Bi = dr["bi"].ToString();
-            manc.Talao = dr["talao"].ToString();
-            manc.CeduloPessoal = dr["ceduloPessoal"].ToString();
-            manc.Gsangue = dr["gsangue"].ToString();
-            manc.Turno = dr["turno"].ToString();
-            manc.Cibm = dr["cibm"].ToString();
-            manc.Curso = dr["curso"].ToString();
-            manc.Codcprm = dr["codcprm"].ToString();
-            manc.Destino = dr["destino"].ToString();
-            manc.Opcaoanoincorporacao = dr["opcaoanoincorporacao"].ToString();
-            manc.OrgaoStamp = dr["orgaoStamp"].ToString();
-            manc.OrgaoDescricao = dr["orgaoDescricao"].ToString();
-            manc.UnidadeOrgaoStamp = dr["unidadeOrgaoStamp"].ToString();
-            manc.UnidadeDescricao = dr["unidadeDescricao"].ToString();
-            manc.Anodesmobilizacao = dr["anodesmobilizacao"].ToString();
-            manc.OrdemServico = dr["ordemServico"].ToString();
-            manc.UnidadeSen = dr["unidadeSen"].ToString();
-            manc.Patente = dr["patente"].ToString();
-            manc.EspecialidadeMilitar = dr["especialidadeMilitar"].ToString();
-            manc.Celula = dr["celula"].ToString();
-            manc.Mancdoc = GetMancdoc(dr["mancchave"].ToString());
-            manc.Formac = GetFormac(dr["mancchave"].ToString());
-            manc.Manclingua = GetMancLingua(dr["mancchave"].ToString());
-            manc.Mancfam = GetMancfam(dr["mancchave"].ToString());
-            return manc;
-
-        }
 
 
         private ManceboDto ConvertDataTableToManceboDtoIncorp(DataTable table)
@@ -3591,149 +3679,20 @@ namespace SGRMA.BLL.Servico
             var manceboDto = new ManceboDto();
             foreach (DataRow item in table.Rows)
             {
-                
+
                 manceboDto.Nim = Convert.ToInt64(item["nim"]);
                 manceboDto.Nome = item["nome"].ToString();
                 manceboDto.Mancchave = item["mancchave"].ToString();
                 manceboDto.Cprm = item["cprm"].ToString();
                 manceboDto.Situacao = item["situacao"].ToString();
-                
+
             }
 
             return manceboDto;
         }
 
-        private List<MancfamDto> GetMancfam(string mancchave)
-        {
-            var mancList = new List<MancfamDto>();
-            var qry = $"select * from Mancfam where lTrim(rTrim(mancchave)) ='{mancchave.Trim()}' order by codpad";
-            var mancfam = _mancfamRepository.GetObjectList(qry).Result;
-            return _mapper.Map<List<Mancfam>, List<MancfamDto>>(mancfam);
-            //var mancfamDt = _manceboRepository.GetDataTable(qry).Result;
-            //foreach (DataRow dr in mancfamDt.Rows)
-            //{
-            //    var mancfam = new MancfamDto();
-            //    mancfam.Nome = dr["nome"].ToString();
-            //    mancfam.Grau = dr["grau"].ToString();
-            //    mancfam.Grauchave= _unidadeService.GetUnidadechave(dr["grau"].ToString()).Result;
-            //    mancfam.Morada = dr["morada"].ToString();
-            //    mancfam.Prov = dr["prov"].ToString();
-            //    mancfam.Provfamchave= _provService.GetProvchaves(dr["prov"].ToString()).Result;
-            //    mancfam.Codprov = Convert.ToDecimal(dr["codprov"]);
-            //    mancfam.Dist = dr["dist"].ToString();
-            //    mancfam.Distfamchave= _distritoService.GetDistchave(dr["dist"].ToString()).Result;
-            //    mancfam.Coddist = Convert.ToDecimal(dr["coddist"]);
-            //    mancfam.Pad = dr["pad"].ToString();
-            //    mancfam.Padfamchave= _padService.GetPadchaveByPad(dr["pad"].ToString()).Result;
-            //    mancfam.Codpad = Convert.ToDecimal(dr["codpad"]);
-            //    mancfam.Ncasa = dr["ncasa"].ToString();
-            //    mancfam.Contacto = dr["contacto"].ToString();
-            //    mancfam.Mancchave = dr["mancchave"].ToString();
-            //    mancfam.Mancfamchave = dr["mancfamchave"].ToString();
-            //    mancfam.Contact = Convert.ToBoolean(dr["contact"]);
-            //    mancList.Add(mancfam);
-            //}
-            //return mancList;
 
-        }
-        private List<ManclinguaDto> GetMancLingua(string mancchave)
-        {
-            var manlingList = new List<ManclinguaDto>();
-            var qry = $"select * from Manclingua where lTrim(rTrim(mancchave)) ='{mancchave.Trim()}'";
-            var lingua = _manclinguaRepository.GetObjectList(qry).Result;
-            return _mapper.Map<List<Manclingua>, List<ManclinguaDto>>(lingua);
-            //var linguaDt = _manceboRepository.GetDataTable(qry).Result;
-            //foreach (DataRow dr in linguaDt.Rows)
-            //{
-            //    var manclingua = new ManclinguaDto();
-            //    manclingua.Lingua = dr["lingua"].ToString();
-            //    manclingua.Linguachave= _sitService.GetSitDescChave(dr["lingua"].ToString()).Result;
-            //    manclingua.Fala = dr["fala"].ToString();
-            //    manclingua.Falachave = _sitService.GetSitDescChave(dr["fala"].ToString()).Result;
-            //    manclingua.Leitura = dr["leitura"].ToString();
-            //    manclingua.Leiturachave = _sitService.GetSitDescChave(dr["leitura"].ToString()).Result;
-            //    manclingua.Escrita = dr["escrita"].ToString();
-            //    manclingua.Escritachave = _sitService.GetSitDescChave(dr["escrita"].ToString()).Result;
-            //    manclingua.Comp = dr["comp"].ToString();
-            //    manclingua.Compchave = _sitService.GetSitDescChave(dr["comp"].ToString()).Result;
-            //    manclingua.Materna = Convert.ToBoolean(dr["materna"]);
-            //    manclingua.Manclinguastamp = dr["manclinguastamp"].ToString();
-            //    manclingua.Mancchave = dr["mancchave"].ToString();
-            //    manlingList.Add(manclingua);
-            //}
-
-            //return manlingList;
-        }
-        private List<MancdocDto> GetMancdoc(string mancchave)
-        {
-            var mancdocList = new List<MancdocDto>();
-            var qry = $"select coddoc,mancchave,tipodoc,descricao,numdoc,dataemis,datavalid,localemis,classe,mancdocchave,ISNULL(tipoCartaConducao, 0 ) as tipoCartaConducao from mancdoc where lTrim(rTrim(mancchave))='{mancchave.Trim()}'";
-            //var mancdocDt = _manceboRepository.GetDataTable(qry).Result;
-            var mancdoc = _mancdocRepository.GetObjectList(qry).Result;
-            var doc = _mapper.Map<List<Mancdoc>, List<MancdocDto>>(mancdoc);
-            foreach (var item in doc)
-            {
-                item.Docchave = _docService.GetDocumentoDesc(item.Descricao).Result;
-                item.Localemis = _provService.GetProvchaves(item.Localemis).Result;
-            }
-            return doc;
-            //foreach (DataRow dr in mancdocDt.Rows)
-            //{
-            //    var mancdoc = new MancdocDto();
-            //    mancdoc.Coddoc = Convert.ToDecimal(dr["coddoc"]);
-            //    mancdoc.Mancchave = dr["mancchave"].ToString();
-            //    mancdoc.Tipodoc = dr["tipodoc"].ToString();
-            //    mancdoc.Descricao = dr["descricao"].ToString();
-            //    mancdoc.Numdoc = dr["numdoc"].ToString();
-            //    mancdoc.Dataemis = Convert.ToDateTime(dr["dataemis"]).ToString("dd/MM/yyyy");
-            //    mancdoc.Datavalid = Convert.ToDateTime(dr["datavalid"]).ToString("dd/MM/yyyy");
-            //    mancdoc.Localemis=_provService.GetProvchaves(dr["localemis"].ToString()).Result;
-            //    mancdoc.Classe = dr["classe"].ToString();
-            //    mancdoc.Mancdocchave = dr["mancdocchave"].ToString();
-            //    mancdoc.TipoCartaConducao = Convert.ToBoolean(dr["tipoCartaConducao"]);
-            //    mancdoc.Docchave = _docService.GetDocumentoDesc(mancdoc.Descricao).Result;
-
-
-            //    mancdocList.Add(mancdoc);
-            //}
-            //return mancdocList;
-        }
-
-        private List<FormacDto> GetFormac(string mancchave)
-        {
-            var qry = $"select * from formac where lTrim(rTrim(mancchave))='{mancchave.Trim()}'";
-            //var formacDt = _manceboRepository.GetDataTable(qry).Result;
-            var formac = _formacRepository.GetObjectList(qry).Result;
-            return _mapper.Map<List<Formac>, List<FormacDto>>(formac);
-            //var formacList = new List<FormacDto>();
-            //foreach (DataRow dr in formacDt.Rows)
-            //{
-            //    var formac = new FormacDto();
-            //    formac.Codformac = Convert.ToDecimal(dr["codformac"]);
-            //    formac.Formacchave = dr["formacchave"].ToString();
-            //    formac.Curso = dr["curso"].ToString();
-            //    formac.Cursochave = _cursoService.GetCursochave(dr["curso"].ToString()).Result;
-            //    formac.Datainic = dr["datainic"].ToString();
-            //    formac.Datafim = dr["datafim"].ToString();
-            //    formac.Nivel = dr["nivel"].ToString();
-            //    formac.Nivelchave = _nivelService.GetNivelDesc(dr["nivel"].ToString()).Result;
-            //    formac.Instit = dr["instit"].ToString();
-            //    formac.Unidchave = _unidadeService.GetUnidadechave(dr["instit"].ToString()).Result;
-            //    formac.Paisformac = dr["paisformac"].ToString();
-            //    formac.Paiseschave = _paisService.GetPaischave(dr["paisformac"].ToString()).Result;
-            //    formac.Qcriou = dr["qcriou"].ToString();
-            //    formac.Qcdatahora = Convert.ToDateTime(dr["qcdatahora"]);
-            //    formac.Qalterou = dr["qalterou"].ToString();
-            //    formac.Qadatahora = Convert.ToDateTime(dr["qadatahora"]);
-            //    formac.Mancchave = dr["mancchave"].ToString();
-            //    formac.Duracao = Convert.ToInt32(dr["duracao"]);
-            //    formac.Anofomacao = dr["anofomacao"].ToString();
-            //    formacList.Add(formac);
-            //}
-
-            //return formacList;
-        }
-        private Mancebo GetModelMancebo(ManceboDto modelo)
+        private async Task<Mancebo> GetModelMancebo(ManceboDto modelo)
         {
             var manc = new Mancebo();
             manc.Codmanc = modelo.Codmanc;
@@ -3758,31 +3717,33 @@ namespace SGRMA.BLL.Servico
             manc.Mpais = modelo.Mpais;
             manc.Codmpais = modelo.Codmpais;
             manc.Mprov = modelo.Mprov;
-            manc.Codmprov = GetCodprov(modelo.Mprovchave);
+            manc.Codmprov = await GetCodprov(modelo.Mprovchave);
             manc.Mdist = modelo.Mdist;
             manc.Codmdist = GetCoddist(modelo.Mdistchave);
             manc.Mpadm = modelo.Mpadm;
-            manc.Codmpadm = GetCodpad(modelo.Mpadchave);
+            var codPad = await GetCodpad(modelo.Mpadchave);
+            manc.Codmpadm = codPad;
             manc.Mlocalid = modelo.Mlocalid;
             manc.Codmlocalid = GetCodlocalid(modelo.Mlocalidchave);
             manc.Npais = modelo.Npais;
             manc.Codnpais = modelo.Codnpais;
             manc.Nprov = modelo.Nprov;
-            manc.Codnprov = GetCodprov(modelo.Nascprovchave);
+            manc.Codnprov = await GetCodprov(modelo.Nascprovchave);
             manc.Ndist = modelo.Ndist;
             manc.Codndist = GetCoddist(modelo.Nascdistchave);
             manc.Npadm = modelo.Npadm;
-            manc.Codnpadm = GetCodpad(modelo.Nascpadchave);
+            var pad = await GetCodpad(modelo.Nascpadchave);
+            manc.Codnpadm = pad;
             manc.Nlocalid = modelo.Nlocalid;
             manc.Codnlocalid = GetCodlocalid(modelo.Nasclocalidchave);
             manc.Prpais = modelo.Prpais;
             manc.Codprpais = modelo.Codprpais;
             manc.Prprov = modelo.Prprov;
-            manc.Codprprov = GetCodprov(modelo.Recprovchave);
+            manc.Codprprov = await GetCodprov(modelo.Recprovchave);
             manc.Prdist = modelo.Prdist;
             manc.Codprdist = GetCoddist(modelo.Recdistchave);
             manc.Prpadm = modelo.Prpadm;
-            manc.Codprpadm = GetCodpad(modelo.Recpadchave);
+            manc.Codprpadm = await GetCodpad(modelo.Recpadchave);
             manc.Prlocalid = modelo.Prlocalid;
             manc.Codprlocalid = GetCodlocalid(modelo.Reclocalidchave);
             manc.Gruposang = modelo.Gruposang;
@@ -3805,24 +3766,24 @@ namespace SGRMA.BLL.Servico
             manc.Codnivel = modelo.Codnivel;
             manc.Conjugue = modelo.Conjugue;
 
-            if (modelo.Mancdoc != null && modelo.Mancdoc.Count>0)
+            if (modelo.Mancdoc != null && modelo.Mancdoc.Count > 0)
             {
                 var doc = modelo.Mancdoc[0];
-                var docResult=ValidarBiTalaoCedula(doc);
+                var docResult = ValidarBiTalaoCedula(doc);
 
                 manc.Bi = docResult.bi;
                 manc.Talao = docResult.talao;
                 manc.CeduloPessoal = docResult.ceduloPessoal;
             }
 
-            
+
 
             manc.Gsangue = modelo.Gsangue;
             manc.FotoMacebo = modelo.FotoMacebo;
             manc.Turno = modelo.Turno;
             manc.Cibm = modelo.Cibm;
             manc.Curso = modelo.Curso;
-            manc.Codcprm = GetCodprov(modelo.Cprmchave).ToString(CultureInfo.InvariantCulture); 
+            manc.Codcprm = (await GetCodprov(modelo.Cprmchave)).ToString(CultureInfo.InvariantCulture);
             manc.Destino = modelo.Destino;
             manc.Teste = modelo.Teste;
             manc.Opcaoanoincorporacao = modelo.Opcaoanoincorporacao;
@@ -3836,33 +3797,40 @@ namespace SGRMA.BLL.Servico
             manc.Patente = modelo.Patente;
             manc.EspecialidadeMilitar = modelo.EspecialidadeMilitar;
             manc.Celula = modelo.Celula;
-            manc.Mancdocs = GetMancdocumento(modelo.Mancdoc);
+            manc.Mancdocs = await GetMancdocumento(modelo.Mancdoc);
             manc.Formacs = GetFormacs(modelo.Formac);
             manc.Manclinguas = GetManclingua(modelo.Manclingua);
-            manc.Mancfams = GetMancfams(modelo.Mancfam);
+            manc.Mancfams = await GetMancfams(modelo.Mancfam);
 
 
             return manc;
 
         }
 
-        
 
 
-        private long GetNim(string codCprm,DateTime datanasc)
+
+        private async Task<long> GetNim(string codCprm, DateTime datanasc)
         {
-            var qry = $"select isnull(MAX(CONVERT(int,SUBSTRING(Convert(varchar,nim),5,10))),0)+1 as nim  from mancebo where lTrim(rTrim(codcprm))={codCprm.Trim()}";
-            var nimDt = _manceboRepository.GetDataTable(qry).Result;
-            var num = nimDt.Rows[0]["nim"].ToString();
-            var ano = new DateTime(datanasc.Year + 18, 1, 1);
+            try
+            {
+                var qry = $"select isnull(MAX(CONVERT(int,SUBSTRING(Convert(varchar,nim),5,10))),0)+1 as nim  from mancebo where lTrim(rTrim(codcprm))={codCprm.Trim()}";
+                var nimDt = await _manceboRepository.GetDataTable(qry);
+                var num = nimDt.Rows[0]["nim"].ToString();
+                var ano = new DateTime(datanasc.Year + 18, 1, 1);
 
-            var nim = Pbl.GetNimMask(num, $"{codCprm.Trim()}", ano.Year.ToString().Substring(2, 2));
-            return Convert.ToInt64(nim);
+                var nim = Pbl.GetNimMask(num, $"{codCprm.Trim()}", ano.Year.ToString().Substring(2, 2));
+                return Convert.ToInt64(nim);
+            }
+            catch (Exception ex)
+            {
+                throw new TaskCanceledException(ex.Message);
+            }
         }
 
 
 
-        private bool ValidarDataNasc(DateTime datanasc,string nome)
+        private bool ValidarDataNasc(DateTime datanasc, string nome)
         {
             var anoMenorMaior = DateTime.Now.Year - datanasc.Year;
             bool valido = false;
@@ -3887,7 +3855,7 @@ namespace SGRMA.BLL.Servico
         private (string bi, string talao, string ceduloPessoal) ValidarBiTalaoCedula(MancdocDto mancdocDto)
         {
             string biDoc = string.Empty, talao = string.Empty, cedula = string.Empty;
-            mancdocDto.Descricao= _docService.GetDocByDocchave(mancdocDto.Docchave).Descricao;
+            mancdocDto.Descricao = _docService.GetDocByDocchave(mancdocDto.Docchave).Descricao;
             var list = new List<string>
             {
                 "A","B","C","D","E","F","G","H","I","J","K",
@@ -3939,8 +3907,8 @@ namespace SGRMA.BLL.Servico
                     var reg5 = new Regex("^\\d{13}$");
                     var reg6 = new Regex("^\\d{14}$");
                     var regx = new Regex("^\\d{15}$");
-                     if (reg.IsMatch(mancdocDto.Numdoc) || reg1.IsMatch(mancdocDto.Numdoc) || reg2.IsMatch(mancdocDto.Numdoc) || reg3.IsMatch(mancdocDto.Numdoc) || reg4.IsMatch(mancdocDto.Numdoc) || reg5.IsMatch(mancdocDto.Numdoc) || reg6.IsMatch(mancdocDto.Numdoc) || regx.IsMatch(mancdocDto.Numdoc))
-                    
+                    if (reg.IsMatch(mancdocDto.Numdoc) || reg1.IsMatch(mancdocDto.Numdoc) || reg2.IsMatch(mancdocDto.Numdoc) || reg3.IsMatch(mancdocDto.Numdoc) || reg4.IsMatch(mancdocDto.Numdoc) || reg5.IsMatch(mancdocDto.Numdoc) || reg6.IsMatch(mancdocDto.Numdoc) || regx.IsMatch(mancdocDto.Numdoc))
+
                     {
                         var ta = Convert.ToInt64(mancdocDto.Numdoc.Trim());
                         var tal = Convert.ToInt64(mancdocDto.Numdoc.Trim());
@@ -3982,7 +3950,7 @@ namespace SGRMA.BLL.Servico
                     var reg6 = new Regex("^\\d{7}$");
                     var reg7 = new Regex("^\\d{8}$");
                     var reg8 = new Regex("^\\d{9}$");
-                    if (reg.IsMatch(mancdocDto.Numdoc) || reg1.IsMatch(mancdocDto.Numdoc) ||  reg2.IsMatch(mancdocDto.Numdoc) || reg3.IsMatch(mancdocDto.Numdoc) || reg4.IsMatch(mancdocDto.Numdoc) || reg5.IsMatch(mancdocDto.Numdoc) || reg6.IsMatch(mancdocDto.Numdoc) || reg7.IsMatch(mancdocDto.Numdoc) || reg8.IsMatch(mancdocDto.Numdoc))
+                    if (reg.IsMatch(mancdocDto.Numdoc) || reg1.IsMatch(mancdocDto.Numdoc) || reg2.IsMatch(mancdocDto.Numdoc) || reg3.IsMatch(mancdocDto.Numdoc) || reg4.IsMatch(mancdocDto.Numdoc) || reg5.IsMatch(mancdocDto.Numdoc) || reg6.IsMatch(mancdocDto.Numdoc) || reg7.IsMatch(mancdocDto.Numdoc) || reg8.IsMatch(mancdocDto.Numdoc))
                     {
                         biDoc = "Não tem BI";
                         talao = "Não tem BI";
@@ -3992,7 +3960,7 @@ namespace SGRMA.BLL.Servico
                     {
                         throw new TaskCanceledException(@"O número da Cédula Pessoal deve ter de 1 até 9 Dígitos, por favor!");
                     }
-                       
+
                 }
                 catch (Exception ex)
                 {
@@ -4017,10 +3985,10 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private decimal GetCodpad(string recpadchave)
+        private async Task<decimal> GetCodpad(string recpadchave)
         {
-            var padDto = _padService.GetPadByChave(recpadchave);
-            if (padDto!=null)
+            var padDto = await _padService.GetPadByChave(recpadchave);
+            if (padDto != null)
             {
                 return padDto.Codpad;
             }
@@ -4033,7 +4001,7 @@ namespace SGRMA.BLL.Servico
         private decimal GetCoddist(string recdistchave)
         {
             var distDto = _distritoService.GetDistByChave(recdistchave);
-            if (distDto!=null)
+            if (distDto != null)
             {
                 return distDto.Coddist;
             }
@@ -4043,21 +4011,13 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        private decimal GetCodprov(string recprovchave)
+        private async Task<decimal> GetCodprov(string recprovchave)
         {
-            var provDto = _provService.GetProvByChave(recprovchave);
-            if (provDto!=null)
-            {
-                
-                return provDto.Codprov;
-            }
-            else
-            {
-                return 0;
-            }
+            var codprov = (await _provService.GetProvByChave(recprovchave))?.Codprov ?? 0;
+            return codprov;
         }
 
-        private List<Mancdoc> GetMancdocumento(List<MancdocDto> mancdocList)
+        private async Task<List<Mancdoc>> GetMancdocumento(List<MancdocDto> mancdocList)
         {
             var mdocList = new List<Mancdoc>();
             if (mancdocList != null)
@@ -4072,7 +4032,7 @@ namespace SGRMA.BLL.Servico
                     mancdoc.Numdoc = mancdocDto.Numdoc;
                     mancdoc.Dataemis = Convert.ToDateTime(!string.IsNullOrEmpty(mancdocDto.Dataemis) ? mancdocDto.Dataemis : "01-01-1753");
                     mancdoc.Datavalid = Convert.ToDateTime(!string.IsNullOrEmpty(mancdocDto.Datavalid) ? mancdocDto.Datavalid : "01-01-1753");
-                    mancdoc.Localemis = _provService.GetProvByChave(mancdocDto.Localemis).Descricao;
+                    mancdoc.Localemis = (await _provService.GetProvByChave(mancdocDto.Localemis))?.Descricao ?? "";
                     mancdoc.Classe = string.IsNullOrEmpty(mancdocDto.Classe) ? "" : mancdocDto.Classe;
                     mancdoc.TipoCartaConducao = mancdocDto.TipoCartaConducao;
                     mancdoc.Mancdocchave = string.IsNullOrEmpty(mancdocDto.Mancdocchave) ? Pbl.Stamp() : mancdocDto.Mancdocchave;
@@ -4102,7 +4062,7 @@ namespace SGRMA.BLL.Servico
                     {
                         formac.Curso = curso.Descricao?.Trim();
                     }
-                    
+
                     formac.Datainic = Convert.ToDateTime(!string.IsNullOrEmpty(formDto.Datainic) ? formDto.Datainic : "01-01-1753");
                     formac.Datafim = Convert.ToDateTime(!string.IsNullOrEmpty(formDto.Datafim) ? formDto.Datafim : "01-01-1753");
                     formac.Nivel = _nivelService.GetNiveByChave(formDto.Nivelchave).Descricao;
@@ -4126,7 +4086,7 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        
+
 
         private List<Manclingua> GetManclingua(List<ManclinguaDto> modeloManclingua)
         {
@@ -4143,7 +4103,7 @@ namespace SGRMA.BLL.Servico
                     manclingua.Comp = _sitService.GetSitByChave(manclinguaDto.Compchave).Descricao?.Trim();
                     manclingua.Materna = manclinguaDto.Materna;
                     manclingua.Manclinguastamp = string.IsNullOrEmpty(manclinguaDto.Manclinguastamp) ? Pbl.Stamp() : manclinguaDto.Manclinguastamp?.Trim();
-                
+
                     manclingua.Mancchave = manclinguaDto.Mancchave?.Trim();
                     mancLinguaList.Add(manclingua);
                 }
@@ -4155,7 +4115,7 @@ namespace SGRMA.BLL.Servico
                 return mancLinguaList;
             }
         }
-        private List<Mancfam> GetMancfams(List<MancfamDto> modeloMancfam)
+        private async Task<List<Mancfam>> GetMancfams(List<MancfamDto> modeloMancfam)
         {
             var mancfamList = new List<Mancfam>();
             if (modeloMancfam != null)
@@ -4166,12 +4126,13 @@ namespace SGRMA.BLL.Servico
                     mancfam.Nome = mancfamDto.Nome;
                     mancfam.Grau = _unidadeService.GetUnidadeByChave(mancfamDto.Grauchave).Descricao?.Trim();
                     mancfam.Morada = mancfamDto.Morada;
-                    mancfam.Prov = _provService.GetProvByChave(mancfamDto.Provfamchave).Descricao?.Trim();
-                    mancfam.Codprov = _provService.GetProvByChave(mancfamDto.Provfamchave).Codprov;
+                    mancfam.Prov = (await _provService.GetProvByChave(mancfamDto.Provfamchave))?.Descricao ?? "";
+                    mancfam.Codprov = (await _provService.GetProvByChave(mancfamDto.Provfamchave))?.Codprov ?? 0;
                     mancfam.Dist = _distritoService.GetDistByChave(mancfamDto.Distfamchave).Descricao?.Trim();
                     mancfam.Coddist = _distritoService.GetDistByChave(mancfamDto.Distfamchave).Coddist;
-                    mancfam.Pad = _padService.GetPadByChave(mancfamDto.Padfamchave).Pad?.Trim();
-                    mancfam.Codpad = _padService.GetPadByChave(mancfamDto.Padfamchave).Codpad;
+                    var pad = await _padService.GetPadByChave(mancfamDto.Padfamchave);
+                    mancfam.Pad = pad.Pad?.Trim();
+                    mancfam.Codpad = pad.Codpad;
                     mancfam.Ncasa = mancfamDto.Ncasa?.Trim();
                     mancfam.Contacto = mancfamDto.Contacto?.Trim();
                     mancfam.Mancchave = mancfamDto.Mancchave?.Trim();
@@ -4188,7 +4149,7 @@ namespace SGRMA.BLL.Servico
             }
         }
 
-        
+
 
         private string GetAnoFormacao(string anofomacao)
         {
@@ -4219,6 +4180,6 @@ namespace SGRMA.BLL.Servico
         }
 
 
-        
+
     }
 }

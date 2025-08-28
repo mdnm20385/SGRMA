@@ -72,6 +72,9 @@ namespace SGRMA.DTO
         public string Nascquart { get; set; }
         public decimal? Telef { get; set; }
         public string Email { get; set; }
+        public string DataProntoClassificar { get; set; }
+        public string DataConvocacaoPcs { get; set; }
+        public string DataRecrutaIncorporado { get; set; }
         public decimal? Telef2 { get; set; }
         public decimal? Nuit { get; set; }
         public string Situacao { get; set; }

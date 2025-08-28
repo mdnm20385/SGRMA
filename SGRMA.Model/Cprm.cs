@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 #nullable disable
 
@@ -14,6 +15,7 @@ namespace SGRMA.Model
         public string Telefax { get; set; }
         public string Email { get; set; }
         public string Telefone { get; set; }
+        [Column("nr_rua_avenida")]
         public string NrRuaAvenida { get; set; }
         public string Qcriou { get; set; }
         public DateTime Qcdatahora { get; set; }

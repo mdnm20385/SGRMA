@@ -50,7 +50,7 @@ namespace SGRMA.Api.Controllers
             var rsp = new Response<List<PcsManceboDto>>();
             try
             {
-                rsp.Value = await _picService.GetPics(nimNome, login, rol,false);
+                rsp.Value = await _picService.GetPics(nimNome, login, rol);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -64,12 +64,12 @@ namespace SGRMA.Api.Controllers
         [Authorize]
         [HttpGet]
         [Route("GetPicByNim")]
-        public async Task<IActionResult> GetPicByNim(string nim)
+        public async Task<IActionResult> GetPicByNim(string nim, string login, string rol)
         {
             var rsp = new Response<List<PcsManceboDto>>();
             try
             {
-                rsp.Value = await _picService.GetPics(nim, "", "", true);
+                rsp.Value = await _picService.GetPics(nim, login, rol);
                 rsp.Status = true;
             }
             catch (Exception ex)
@@ -89,7 +89,27 @@ namespace SGRMA.Api.Controllers
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _recenService.GetNomeContralador(prov, "and lTrim(rTrim(funcao)) ='Chefe da Seccao de Testes Psicotecnica'");
+                rsp.Value = await _recenService.GetNomeContralador(prov, "Chefe da Seccao de Testes Psicotecnica");
+            }
+            catch (Exception ex)
+            {
+                rsp.Status = false;
+                rsp.Msg = ex.Message;
+            }
+
+            return Ok(rsp);
+        }
+
+        [Authorize]
+        [HttpGet]
+        [Route("GetControladorByNome")]
+        public async Task<IActionResult> GetControladorByNomes(string nome)
+        {
+            var rsp = new Response<List<RecenDto>>();
+            try
+            {
+                rsp.Status = true;
+                rsp.Value = await _recenService.GetControladorByNome(nome);
             }
             catch (Exception ex)
             {
@@ -109,7 +129,7 @@ namespace SGRMA.Api.Controllers
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _recenService.GetNomeContralador(prov, "and lTrim(rTrim(funcao)) ='Chefe da Seccao Medica'");
+                rsp.Value = await _recenService.GetNomeContralador(prov, "Chefe da Seccao Medica");
             }
             catch (Exception ex)
             {
@@ -129,7 +149,7 @@ namespace SGRMA.Api.Controllers
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _recenService.GetNomeContralador(prov, "and lTrim(rTrim(funcao)) ='Chefe da Seccao de Orientacao'");
+                rsp.Value = await _recenService.GetNomeContralador(prov, "Chefe da Seccao de Orientacao");
             }
             catch (Exception ex)
             {
@@ -149,7 +169,7 @@ namespace SGRMA.Api.Controllers
             try
             {
                 rsp.Status = true;
-                rsp.Value = await _recenService.GetNomeContralador(prov, $"and year(qcdatahora)='{DateTime.Now.Year}' and activarDesactivar=1");
+                rsp.Value = await _recenService.GetNomeContralador(prov, "Presidente da Junta");
             }
             catch (Exception ex)
             {
